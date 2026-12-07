@@ -27,7 +27,7 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 
 ### T4 — documentación y verificación (done)
 - `docs/operacion.md` §13 «Incorporar un release completo» (PowerShell y bash, códigos de salida, sin transacción conjunta, idempotencia, `diff`/`provisional`, banderas, `content_digest`, `--graph`); `README.md` la referencia.
-- D11: `test_14` de 006 compara el merge-base con la punta de 006 (`origin/feature/006-cross-module-acceptance`, ancestro estricto de HEAD) en vez de HEAD; sin esto CA-14 fallaría ante cualquier feature posterior que agregue código. `pytest test_02 test_14` + contratos de arquitectura/composición/capas/módulo → 120 passed.
+- D11: `test_14` de 006 compara el merge-base con la punta de 006 (`origin/feature/006-cross-module-acceptance`, ancestro estricto de HEAD) en vez de HEAD; sin esto CA-14 fallaría ante cualquier feature posterior que agregue código. Comprobado sobre `4299da2`: `CROSS_ACCEPTANCE_TIP=HEAD` (comportamiento anterior) → `test_14` FAIL (el diff incluye `src/gi_common_reference/release/`); por defecto (punta de 006) → PASS. `pytest test_02 test_14` + contratos de arquitectura/composición/capas/módulo → 120 passed.
 - `ruff format --check .`, `ruff check .`, `mypy` (strict, 281 archivos): PASS.
 - Ensayo con el release real de PREP v1.0.0 (`gi-common-reference-prep` `main` `8716e00`, sin modificarlo) sobre `postgres:16-alpine` descartable en `127.0.0.1`, roles del runbook, `alembic upgrade head`, rol `reference_loader`:
   1. `diff` en base vacía → exit 0; `SIN DIFF` en Locales/Regions; Countries, Currencies y Units `RECHAZADO (provisional)` (sin snapshot de Locale/Regions).
@@ -42,4 +42,4 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 - Copia de snapshots y banderas al repositorio: tarea del mantenedor, fuera de alcance (spec, «Casos límite»).
 
 ## Regresión
-- `pytest tests/unit tests/contract tests/integration/test_release_incorporation.py tests/integration/test_runbook.py`: ver resultado abajo.
+- `pytest tests/unit tests/contract tests/integration/test_release_incorporation.py tests/integration/test_runbook.py` (`PYTHONUTF8=1`, revisión `53c6886` + docs) → **2798 passed**, 0 failed, 722 s.
