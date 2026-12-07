@@ -13,5 +13,5 @@ Contrato de cada asset:
   fragmentos locales `#id`.
 - La fuente y la licencia se declaran en la procedencia del snapshot (rol `flags`).
 
-Hasta que el dataset de PREP aporte los SVG reales, este directorio solo contiene este archivo. Las
-pruebas usan fixtures sintéticos en `tests/fixtures/flags/`.
+Contiene las 249 banderas del release PREP v1.0.0 (`catalogs/countries/country-snapshot.v1.flags`),
+copiadas sin modificar. Las pruebas usan fixtures sintéticos en `tests/fixtures/flags/`.

@@ -221,6 +221,9 @@ def test_missing_flags_are_a_clear_countries_rejection(url: str, tmp_path: Path)
     """CA-7: Countries declara banderas que el paquete instalado no trae."""
     with_flags = countries_fx.build_snapshot(1)
     assert with_flags["flags"], "el builder de 003 declara banderas"
+    for item in with_flags["flags"]:  # el paquete ya trae las banderas reales: nombres ausentes
+        item["asset_path"] = "missing-" + item["asset_path"]
+    with_flags = countries_fx.seal(with_flags)
     catalogs = write_release(tmp_path, {**cross.snapshots(), "countries": with_flags})
     done = release(url, "incorporate", str(catalogs))
     assert done.returncode == 1, done.stdout + done.stderr
