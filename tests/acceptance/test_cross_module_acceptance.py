@@ -74,6 +74,28 @@ def base_ref() -> str:
     raise RuntimeError("sin revisión base")
 
 
+TIP_006 = "origin/feature/006-cross-module-acceptance"
+
+
+def tip_of_006() -> str | None:
+    """Punta de 006 si ya es un ancestro estricto de HEAD (006 mergeada y HEAD es posterior);
+    `None` mientras se trabaja sobre 006 (se compara HEAD y el árbol de trabajo, como antes).
+    `CROSS_ACCEPTANCE_TIP` la fija explícitamente."""
+    configured = os.environ.get("CROSS_ACCEPTANCE_TIP")
+    if configured:
+        return configured
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+
+    tip, head = git("rev-parse", "--verify", "--quiet", TIP_006), git("rev-parse", "HEAD")
+    if tip.returncode != 0 or tip.stdout.strip() == head.stdout.strip():
+        return None
+    if git("merge-base", "--is-ancestor", TIP_006, "HEAD").returncode != 0:
+        return None
+    return tip.stdout.strip()
+
+
 def data(body: dict[str, Any]) -> Any:
     return body.get("data", body)
 
@@ -650,9 +672,14 @@ def test_14_006_does_not_modify_product_code_or_existing_tests(
     """CA-14: 006 solo agrega pruebas, documentación, el grafo y su spec: código, migraciones,
     contratos y pruebas existentes de 001–005 quedan idénticos. Se compara contra el merge-base
     con la base (lo que 006 introduce, incluido el árbol de trabajo), no contra su punta: la rama
-    base puede avanzar (p. ej. registrar su revisión) sin que 006 haya modificado nada."""
+    base puede avanzar (p. ej. registrar su revisión) sin que 006 haya modificado nada.
+
+    Una vez mergeada 006, el extremo es la punta de 006 (`tip_of_006`), no HEAD: las features
+    posteriores (p. ej. 007, que agrega `src/gi_common_reference/release/`) cambian código por
+    diseño y CA-14 sigue garantizando solo lo que 006 introdujo (D11 de `specs/007-*/plan.md`)."""
+    tip = tip_of_006()
     fork = subprocess.run(
-        ["git", "merge-base", base_ref(), "HEAD"],
+        ["git", "merge-base", base_ref(), tip or "HEAD"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -674,7 +701,7 @@ def test_14_006_does_not_modify_product_code_or_existing_tests(
         "specs/005-units-of-measure",
     )
     diff = subprocess.run(
-        ["git", "diff", "--stat", base, "--", *paths],
+        ["git", "diff", "--stat", base, *([tip] if tip else []), "--", *paths],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -683,7 +710,16 @@ def test_14_006_does_not_modify_product_code_or_existing_tests(
     assert diff.returncode == 0, diff.stderr
     assert diff.stdout.strip() == "", diff.stdout
     touched = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=MDR", base, "--", "tests"],
+        [
+            "git",
+            "diff",
+            "--name-only",
+            "--diff-filter=MDR",
+            base,
+            *([tip] if tip else []),
+            "--",
+            "tests",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -693,7 +729,8 @@ def test_14_006_does_not_modify_product_code_or_existing_tests(
     assert touched.stdout.strip() == "", touched.stdout
     reference_stack.evidence.commands.append(
         {
-            "command": f"git diff --stat {base} -- <código, migraciones, contratos, specs 001-005>",
+            "command": f"git diff --stat {base}{' ' + tip if tip else ''} -- "
+            "<código, migraciones, contratos, specs 001-005>",
             "exit_code": diff.returncode,
             "stdout": diff.stdout.strip(),
             "stderr": "",
