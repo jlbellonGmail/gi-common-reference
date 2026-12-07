@@ -145,3 +145,21 @@ select
   puede unificar con `ALTER TABLE … OWNER TO reference_owner`.
 - **Actualizar Postgres en Supabase.** El panel ofrece una versión más nueva. Conviene hacerlo con
   tiempo y con un backup previo, y después repetir la consulta de comprobación.
+
+## Antes: crear la versión nueva en PREP
+
+Este documento empieza cuando el release ya existe. Cómo se produce una versión nueva de un
+catálogo (fuente oficial, `build`, verificación, PR y release con tag `vX.Y.Z`) está en PREP:
+[`docs/nueva-version-de-catalogos.md`](https://github.com/jlbellonGmail/gi-common-reference-prep/blob/develop/docs/nueva-version-de-catalogos.md).
+
+Al cargar, usar siempre el `catalogs/` del **tag** de PREP, no el de `develop`:
+
+```powershell
+git -C D:\proyectos\gi-common-reference-prep checkout vX.Y.Z
+```
+
+Al terminar, volver PREP a `develop`:
+
+```powershell
+git -C D:\proyectos\gi-common-reference-prep checkout develop
+```
