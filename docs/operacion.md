@@ -419,3 +419,47 @@ JOIN reference.unit u ON u.unit_id = a.unit_id
 JOIN reference.quantity_kind k ON k.quantity_kind_id = a.quantity_kind_id
 ORDER BY k.code, u.symbol COLLATE "C", u.unit_id;
 ```
+
+## 13. Incorporar un release completo
+
+PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+
+PowerShell:
+
+```powershell
+$env:REFERENCE_DATABASE_URL = 'postgresql://reference_loader:...@host:5432/base'
+python -m gi_common_reference.release.cli diff ruta\al\release\catalogs
+python -m gi_common_reference.release.cli incorporate ruta\al\release\catalogs
+Remove-Item Env:REFERENCE_DATABASE_URL
+```
+
+bash:
+
+```bash
+export REFERENCE_DATABASE_URL='postgresql://reference_loader:...@host:5432/base'
+python -m gi_common_reference.release.cli diff ruta/al/release/catalogs
+python -m gi_common_reference.release.cli incorporate ruta/al/release/catalogs
+unset REFERENCE_DATABASE_URL
+```
+
+Qué hace `incorporate`:
+
+1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare exactamente los catálogos del grafo, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
+2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → currencies → units`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 9 y 11 (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
+3. Se detiene en el primer `RECHAZADO` (con el catálogo y sus violaciones) o error operativo; lo siguiente queda `NO EJECUTADO`.
+4. Si no se detuvo, ejecuta `currencies check-integrity`.
+5. Imprime un resumen de una línea por catálogo y la integridad, y `RESULTADO`.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | cada snapshot `INCORPORADO` o `NO-OP`, e `INTEGRO` |
+| 1 | `RECHAZADO` en un catálogo (se detiene) o `INTEGRIDAD VIOLADA` |
+| 2 | error operativo: variable ausente, índice o grafo inválidos, `sha256` distinto, falla de una CLI o de la base |
+
+**No hay una transacción conjunta.** Cada catálogo es atómico por separado (lo garantiza su CLI); si el release se detiene en Countries, Locales y Regions quedan incorporados. El comando es idempotente: corregida la causa, volver a ejecutarlo da `NO-OP` en lo ya incorporado y continúa con lo pendiente. Lo mismo tras un corte de conexión.
+
+**`diff` no escribe.** Ejecuta `diff` en Countries, Currencies y Units y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
+
+**Banderas.** Siguen siendo package-data de Countries (ver «Banderas» en la sección 7): este comando **no** las copia. Copiar los SVG de la carpeta `assets` del índice (`catalogs/countries/country-snapshot.v1.flags`) a `src/gi_common_reference/countries/assets/flags/` y reinstalar el paquete es tarea del mantenedor, antes de incorporar. Si faltan, Countries se rechaza con `RF-49 … el asset no existe en el repositorio` y el comando agrega una nota que lo explica.
+
+El comando no recalcula el `content_digest` (lo verifica la CLI de cada catálogo) ni imprime la URL de conexión: hereda la política de las CLIs y, por defensa, reemplaza la URL o su contraseña si aparecieran en la salida. Para cambiar un solo catálogo se siguen usando las CLIs individuales. El grafo se lee de `docs/dependency-graph.json` de esta copia del repositorio; `--graph <ruta>` permite otro.

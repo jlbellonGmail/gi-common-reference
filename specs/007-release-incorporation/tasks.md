@@ -1,0 +1,13 @@
+# Tasks 007 — Incorporar un release completo de PREP
+
+- [x] **T1. Índice del release y grafo de dependencias.** RF-2, RF-3, RF-4, CA-4, CA-6
+  - Done when: (sin dependencias; archivos permitidos: `src/gi_common_reference/release/{__init__,manifest,graph}.py`, `tests/unit/release/test_manifest.py`, `tests/unit/release/test_graph.py`) `read_release` valida el índice (catálogos = grafo, rutas seguras, formato sha256) y verifica el sha256 de cada archivo; `load_graph` devuelve el orden validado contra `dependsOn`. Pruebas: sha256 distinto, archivo ausente, ruta con `..`/absoluta/fuera de `catalogs/`, catálogo faltante o sobrante, versiones ascendentes; grafo con otro orden válido, dependencia tardía, ciclo, módulo desconocido, CLI con nombre no permitido.
+
+- [x] **T2. Orquestador y CLI del release.** RF-1, RF-5, RF-6, RF-7, RF-9, RF-10, RF-11, RF-12, RF-13, RF-14, CA-6, CA-8, CA-9
+  - Done when: (depende de T1; archivos permitidos: `src/gi_common_reference/release/{orchestrator,cli}.py`, `tests/unit/release/test_orchestrator.py`, `tests/unit/release/test_cli.py`) `run_release` ejecuta los pasos con un runner inyectable, se detiene en el primer rechazo/error, aplica `provisional` en `diff`, ejecuta `check-integrity` y resume; `cli.main` valida entorno, índice y grafo antes de ejecutar subprocesos. Pruebas con runner falso: orden, parada, códigos de salida, salida no reconocida, `diff` sin parada y `provisional`, integridad violada, resumen, nota de banderas, reemplazo de la URL, sin variable → 2 sin invocar; capacidades `diff`/`check-integrity` = parsers reales.
+
+- [x] **T3. Integración contra Postgres real.** CA-1, CA-2, CA-3, CA-4, CA-5, CA-7, CA-8
+  - Done when: (depende de T2; archivos permitidos: `tests/integration/test_release_incorporation.py`) el comando como subproceso sobre una base nueva migrada (Postgres 16, testcontainers) con un release sintético de los cinco catálogos (builders de `tests/fixtures`/006): orden, NO-OP al re-ejecutar, parada en rechazo y reanudación, sha256 distinto sin escrituras, `diff` sin escrituras y con `NO-OP` tras incorporar, bandera faltante con nota, sin URL en la salida.
+
+- [x] **T4. Documentación y verificación.** RF-8, RF-15, CA-10
+  - Done when: (depende de T2; archivos permitidos: `docs/operacion.md`, `README.md`, `tests/acceptance/test_cross_module_acceptance.py` (solo `test_14`, D11), `specs/007-release-incorporation/status.md`) sección «Incorporar un release completo» con PowerShell y bash, códigos de salida, no-atomicidad conjunta, `diff` y banderas; `ruff`, `mypy` strict, pruebas afectadas y `sdd validate 007-release-incorporation` en verde; ensayo con el release real de PREP v1.0.0; evidencia en `status.md`.
