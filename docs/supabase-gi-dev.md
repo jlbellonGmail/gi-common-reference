@@ -10,7 +10,7 @@ con lo que cambia en Supabase.
 
 ## Estado actual
 
-Registro del 2026-12-07.
+Registro inicial del 2026-12-07; conexión restringida verificada el 2026-12-08.
 
 | Qué | Valor |
 |---|---|
@@ -37,6 +37,33 @@ Registro del 2026-12-07.
 7. **Seguridad.** Se cambió la contraseña de `postgres`, porque había quedado expuesta en una
    conversación.
 
+## Rol de carga habilitado (2026-12-08)
+
+//NUEVO
+
+La carga habitual usa el rol PostgreSQL `reference_loader`; su usuario de conexión en el
+Session pooler es `reference_loader.gletzbwuvmwjkmoufmyj`. Se estableció una contraseña
+exclusiva. Guardarla en el documento privado o gestor de contraseñas; no registrarla aquí.
+Las migraciones conservan su conexión administrativa separada.
+
+Evidencia operativa ejecutada por José Luis y compartida en esta sesión:
+
+- Login con contraseña como `reference_loader`: `SELECT current_user` confirmó la identidad.
+- Rol con `LOGIN`; sin `SUPERUSER`, `CREATEDB`, `CREATEROLE`, `REPLICATION` ni `BYPASSRLS`.
+- Permisos comprobados: USAGE en `reference`, SELECT en `country`, INSERT en
+  `country_snapshot` y UPDATE de `country.alpha2`.
+- Restricciones comprobadas: sin DELETE ni TRUNCATE en `country`, sin CREATE en el schema
+  `reference` y sin membresía en `reference_owner`.
+- `release.cli diff`: Locales v2 y Regions v1 SIN DIFF (no ofrecen esa operación);
+  Countries v1, Currencies v1 y Units v1 NO-OP; integridad INTEGRO; código 0.
+- `release.cli incorporate`: Locales v2, Regions v1, Countries v1, Currencies v1 y
+  Units v1 NO-OP; integridad INTEGRO; código 0. Cinco archivos verificados contra
+  los SHA-256 de `index.json`.
+
+Esta prueba confirma conexión, controles de permisos enumerados y ejecución del release ya
+incorporado. No ejercitó una carga con cambios ni constituye una auditoría exhaustiva de
+todos los permisos. La comprobación del tag local de PREP no formó parte de esta evidencia.
+
 ## Paso a paso para la próxima vez
 
 Todo se hace en **una terminal PowerShell** (Warp), **una línea por vez**, desde la carpeta del
@@ -52,46 +79,38 @@ cd D:\proyectos\gi-common-reference
 git checkout develop; git pull
 ```
 
-**1. Contraseña.** Usar la de `postgres` que está en Drive, entre comillas simples. Si contiene una
-`'`, escribirla doble (`''`).
+**1. Conexiones separadas.** Las URLs no contienen contraseñas. Para cargar:
 
 ```powershell
-$env:PGPASSWORD = 'CONTRASEÑA_DE_POSTGRES'
+$env:REFERENCE_DATABASE_URL = 'postgresql://reference_loader.gletzbwuvmwjkmoufmyj@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require'
 ```
 
-**2. Conexión.** La URL va sin contraseña; se usa la misma para migrar y para cargar.
+**2. Migraciones (solo si corresponde).** Requieren la contraseña administrativa de
+`postgres`, distinta de la del loader. No usar esta URL para cargar catálogos.
 
 ```powershell
-$env:REFERENCE_MIGRATION_DATABASE_URL = "postgresql://postgres.gletzbwuvmwjkmoufmyj@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
+$env:REFERENCE_MIGRATION_DATABASE_URL = 'postgresql://postgres.gletzbwuvmwjkmoufmyj@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require'
+& '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de postgres para migraciones: '); subprocess.run([sys.executable, '-m', 'alembic', 'upgrade', 'head'], check=True); subprocess.run([sys.executable, '-m', 'alembic', 'current'], check=True)"
 ```
 
-```powershell
-$env:REFERENCE_DATABASE_URL = $env:REFERENCE_MIGRATION_DATABASE_URL
-```
+`alembic current` tiene que mostrar `(head)`. El proceso Python y sus hijos reciben la
+contraseña; al terminar no queda en el entorno de PowerShell.
 
-**3. Migraciones.** Solo hace algo si el repositorio trae migraciones nuevas. Cuando todo sale bien
-no imprime nada.
-
-```powershell
-.venv\Scripts\alembic upgrade head
-```
-
-```powershell
-.venv\Scripts\alembic current
-```
-
-Tiene que mostrar `(head)`.
+**3. Contraseñas fuera del historial.** Los siguientes comandos piden la contraseña de
+`reference_loader` con `getpass`, sin mostrarla, y la pasan por `PGPASSWORD` únicamente
+al proceso Python y sus hijos. No pegar la contraseña como comando ni enviarla al asistente
+de Warp. Repetir la entrada en cada ejecución. No imprimir el entorno.
 
 **4. Vista previa del release.** No escribe nada en la base.
 
 ```powershell
-.venv\Scripts\python -m gi_common_reference.release.cli diff D:\proyectos\gi-common-reference-prep\catalogs
+& '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de reference_loader: '); resultado = subprocess.run([sys.executable, '-m', 'gi_common_reference.release.cli', 'diff', r'D:\proyectos\gi-common-reference-prep\catalogs']); sys.exit(resultado.returncode)"
 ```
 
-**5. Carga.**
+**5. Carga.** Revisar la vista previa y el tag de PREP antes de ejecutar.
 
 ```powershell
-.venv\Scripts\python -m gi_common_reference.release.cli incorporate D:\proyectos\gi-common-reference-prep\catalogs
+& '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de reference_loader: '); resultado = subprocess.run([sys.executable, '-m', 'gi_common_reference.release.cli', 'incorporate', r'D:\proyectos\gi-common-reference-prep\catalogs']); sys.exit(resultado.returncode)"
 ```
 
 Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
@@ -105,7 +124,7 @@ Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
 **6. Limpiar la terminal.**
 
 ```powershell
-Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL
+Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL -ErrorAction SilentlyContinue
 ```
 
 ## Comprobar el estado desde el navegador
@@ -127,7 +146,7 @@ select
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `fe_sendauth: no password supplied` | En Warp, `Read-Host` no recibe lo pegado y la contraseña queda vacía. | Usar `$env:PGPASSWORD = '...'` (paso 1). |
+| `fe_sendauth: no password supplied` | En Warp, `Read-Host` no recibe lo pegado y la contraseña queda vacía. | Usar los comandos con `getpass` y `PGPASSWORD` dentro de Python (pasos 2–5). |
 | Aparecen `>` y la terminal no responde | Se pegaron varias líneas juntas y quedó una comilla o un paréntesis abierto. | `Ctrl+C` o pestaña nueva (`Ctrl+T`); pegar de a una línea. |
 | `permission denied for schema reference` | `postgres` no hereda los permisos de `reference_owner`. | Una vez, como `postgres`: `grant reference_owner to postgres with inherit true, set true;` (ya aplicado en gi-dev). |
 | `PGOPTIONS="-c role=…"` no cambia el rol | El pooler de Supabase descarta esa opción. | No usarlo; usar el `grant` de arriba. |
@@ -137,9 +156,6 @@ select
 
 ## Pendientes (no urgentes)
 
-- **Rol de carga.** La carga se hizo con `postgres`. El runbook prevé el rol `reference_loader`, que
-  tiene menos permisos. Para usarlo se necesita su contraseña y el usuario
-  `reference_loader.gletzbwuvmwjkmoufmyj` en `REFERENCE_DATABASE_URL`.
 - **Dueño de las tablas.** Las tablas de las migraciones `0002`–`0005` quedaron con dueño
   `postgres`; las de `0001` tienen dueño `reference_owner`. Funciona igual, pero no es uniforme. Se
   puede unificar con `ALTER TABLE … OWNER TO reference_owner`.
