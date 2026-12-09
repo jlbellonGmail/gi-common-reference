@@ -90,8 +90,19 @@ $env:REFERENCE_DATABASE_URL = 'postgresql://reference_loader.gletzbwuvmwjkmoufmy
 
 ```powershell
 $env:REFERENCE_MIGRATION_DATABASE_URL = 'postgresql://postgres.gletzbwuvmwjkmoufmyj@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require'
+$env:REFERENCE_MIGRATION_ROLE = 'reference_owner'
 & '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de postgres para migraciones: '); subprocess.run([sys.executable, '-m', 'alembic', 'upgrade', 'head'], check=True); subprocess.run([sys.executable, '-m', 'alembic', 'current'], check=True)"
 ```
+
+//NUEVO
+
+`REFERENCE_MIGRATION_ROLE=reference_owner` requiere el soporte de `migrations/env.py` de este
+cambio. Alembic ejecuta `SET ROLE reference_owner` en su conexión antes de cualquier DDL:
+los objetos nuevos quedan a nombre del dueño, aunque el pooler autentique como `postgres`.
+No usar `PGOPTIONS` para seleccionar el rol. Si el usuario no puede asumirlo, la migración falla
+antes de crear objetos. Sin la variable se conserva el comportamiento previo para otros entornos.
+En una base nueva, el administrador prepara el rol, el schema y la extensión `btree_gist`
+antes de migrar; no ampliar los permisos del loader para hacerlo.
 
 `alembic current` tiene que mostrar `(head)`. El proceso Python y sus hijos reciben la
 contraseña; al terminar no queda en el entorno de PowerShell.
@@ -124,7 +135,7 @@ Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
 **6. Limpiar la terminal.**
 
 ```powershell
-Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL -ErrorAction SilentlyContinue
+Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL, Env:REFERENCE_MIGRATION_ROLE -ErrorAction SilentlyContinue
 ```
 
 ## Comprobar el estado desde el navegador
@@ -154,13 +165,32 @@ select
 | La sugerencia de Warp «Use the provided password…» | Es el asistente de IA de Warp. | No aceptarla: le enviaría la contraseña. |
 | Panel «Last migration: No migrations» | Ese dato es de las migraciones propias de Supabase, no de las de este repositorio. | Ignorarlo; usar `alembic current`. |
 
+## Propietarios unificados
+
+//NUEVO
+
+José Luis ejecutó una transacción que cambió a `reference_owner` el dueño de las tablas,
+la vista y las funciones de `reference` que pertenecían a `postgres`. El schema ya pertenecía
+a `reference_owner`. La consulta posterior sobre las relaciones de tipos r/p/v/m/S/f y todas
+las rutinas devolvió `relaciones_pendientes = 0` y `rutinas_pendientes = 0`.
+La versión del servidor consultada fue `17.6`.
+
+Después se repitió `release.cli incorporate` con `reference_loader`: Locales v2, Regions v1,
+Countries v1, Currencies v1 y Units v1 dieron NO-OP; integridad INTEGRO y código 0.
+La ejecución se verificó sobre el release existente; no ejercitó una carga de datos nuevos
+ni sustituye las pruebas de permisos de escritura y de lectura de la API.
+
+Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
+`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La nueva ruta de
+migración debe validarse antes de dar por finalizada la prevención; la prueba NO-OP anterior
+no ejecutó esa ruta.
+
 ## Pendientes (no urgentes)
 
-- **Dueño de las tablas.** Las tablas de las migraciones `0002`–`0005` quedaron con dueño
-  `postgres`; las de `0001` tienen dueño `reference_owner`. Funciona igual, pero no es uniforme. Se
-  puede unificar con `ALTER TABLE … OWNER TO reference_owner`.
-- **Actualizar Postgres en Supabase.** El panel ofrece una versión más nueva. Conviene hacerlo con
-  tiempo y con un backup previo, y después repetir la consulta de comprobación.
+- **Actualizar Postgres en Supabase.** La consulta posterior informa PostgreSQL `17.6` y José Luis
+  confirma que el panel todavía ofrece actualizar de `17.6.1.166` a `17.12.0.002`. Sigue pendiente: verificar versión destino,
+  advertencias y respaldo/recuperación; ejecutar en una ventana de indisponibilidad adecuada y
+  repetir los controles de propietarios, permisos, migración e integridad.
 
 ## Antes: crear la versión nueva en PREP
 
