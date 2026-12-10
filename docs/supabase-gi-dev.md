@@ -185,12 +185,28 @@ Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
 migración debe validarse antes de dar por finalizada la prevención; la prueba NO-OP anterior
 no ejecutó esa ruta.
 
-## Pendientes (no urgentes)
+## Actualización de PostgreSQL y restauración de prueba
 
-- **Actualizar Postgres en Supabase.** La consulta posterior informa PostgreSQL `17.6` y José Luis
-  confirma que el panel todavía ofrece actualizar de `17.6.1.166` a `17.12.0.002`. Sigue pendiente: verificar versión destino,
-  advertencias y respaldo/recuperación; ejecutar en una ventana de indisponibilidad adecuada y
-  repetir los controles de propietarios, permisos, migración e integridad.
+//NUEVO
+
+El panel de gi-dev confirmó la actualización de `17.6.1.166` a `17.12.0.002`.
+La consulta posterior en gi-dev devolvió PostgreSQL 17.12, migración 0005, 249 países y
+0 filas en `country_currency_integrity_violation`. No se repitió aún la conexión ni la
+incorporación con `reference_loader` después del upgrade.
+
+Antes de actualizar se exportaron roles, estructura y datos en archivos privados mediante
+Supabase CLI. Posteriormente se restauraron en una base Supabase local aislada. La consulta
+local confirmó migración 0005, 249 países, 5 regiones, 17 subregiones, 176 monedas,
+50 unidades y 0 filas en la vista de integridad. La carga usó
+`session_replication_role=replica`, por lo que esa operación no verifica las restricciones
+y triggers deshabilitados durante la carga. Estas comprobaciones no prueban recuperación
+completa de servicios, configuraciones, objetos de Storage, secretos o claves de cifrado.
+
+## Pendientes de verificación
+
+- Repetir conexión e incorporación NO-OP con `reference_loader` después del upgrade.
+- Verificar la nueva ruta de migración con `REFERENCE_MIGRATION_ROLE=reference_owner`
+  en una base descartable y aprobar las pruebas de integración y revisión del cambio.
 
 ## Antes: crear la versión nueva en PREP
 
