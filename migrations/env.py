@@ -59,10 +59,12 @@ def run_migrations_online() -> None:
         with connection:
             if role is not None:
                 connection.execute(text("SET ROLE reference_owner"))
-                owner_ok = connection.scalar(text(
-                    "SELECT EXISTS (SELECT 1 FROM pg_namespace "
-                    "WHERE nspname = 'reference' AND nspowner = current_user::regrole)"
-                ))
+                owner_ok = connection.scalar(
+                    text(
+                        "SELECT EXISTS (SELECT 1 FROM pg_namespace "
+                        "WHERE nspname = 'reference' AND nspowner = current_user::regrole)"
+                    )
+                )
                 if not owner_ok:
                     raise RuntimeError(
                         "el schema reference debe existir y pertenecer a reference_owner"
