@@ -23,6 +23,7 @@ def prepare(monkeypatch: pytest.MonkeyPatch) -> tuple[MagicMock, MagicMock, Magi
     migrate = MagicMock()
     monkeypatch.setattr(context, "run_migrations", migrate)
     connection = MagicMock()
+    connection.scalar.return_value = True
     engine = MagicMock()
     connection.engine = engine
     engine.connect.return_value = connection
@@ -41,7 +42,6 @@ def test_owner_role_is_selected_before_schema_ddl(monkeypatch: pytest.MonkeyPatc
     execute_env()
     assert [str(call.args[0]) for call in connection.execute.call_args_list] == [
         "SET ROLE reference_owner",
-        "CREATE SCHEMA IF NOT EXISTS reference",
     ]
     connection.commit.assert_called_once()
     migrate.assert_called_once()
@@ -78,6 +78,17 @@ def test_set_role_failure_stops_migrations(monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(RuntimeError, match="permission denied"):
         execute_env()
     assert connection.execute.call_count == 1
+    connection.commit.assert_not_called()
+    migrate.assert_not_called()
+    connection.engine.dispose.assert_called_once()
+
+
+def test_missing_or_wrong_schema_owner_stops_migrations(monkeypatch: pytest.MonkeyPatch) -> None:
+    connection, migrate, _ = prepare(monkeypatch)
+    monkeypatch.setenv("REFERENCE_MIGRATION_ROLE", "reference_owner")
+    connection.scalar.return_value = False
+    with pytest.raises(RuntimeError, match="debe existir y pertenecer"):
+        execute_env()
     connection.commit.assert_not_called()
     migrate.assert_not_called()
     connection.engine.dispose.assert_called_once()
