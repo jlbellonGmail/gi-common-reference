@@ -33,9 +33,9 @@ def test_migration_role_owns_all_reference_objects(
         with pytest.raises(DBAPIError, match="permission denied"):
             command.upgrade(alembic_config(limited), "head")
         with psycopg.connect(url, autocommit=True) as admin:
-            assert admin.execute(
-                "SELECT to_regclass('reference.alembic_version')"
-            ).fetchone() == (None,)
+            assert admin.execute("SELECT to_regclass('reference.alembic_version')").fetchone() == (
+                None,
+            )
             admin.execute("GRANT reference_owner TO migration_test")
         command.upgrade(alembic_config(limited), "head")
         with psycopg.connect(url) as admin:
