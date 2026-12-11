@@ -181,8 +181,10 @@ La ejecución se verificó sobre el release existente; no ejercitó una carga de
 ni sustituye las pruebas de permisos de escritura y de lectura de la API.
 
 Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
-`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La prueba de integración ejecutada por José Luis sobre el commit `ac24f28` migró una base
-PostgreSQL descartable y verificó los propietarios: `1 passed`. La ejecución contra gi-dev
+`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La prueba ejecutada por José Luis sobre `541db1b` verificó nueve casos (unitarios e integración):
+`9 passed`. En PostgreSQL descartable, un login sin membresía no pudo asumir el rol; con la
+membresía pudo migrar y todos los objetos comprobados quedaron a nombre de `reference_owner`.
+La prueba no ejercitó la migración mediante el pooler de gi-dev. La ejecución contra gi-dev
 con esta nueva ruta y la revisión del cambio siguen pendientes.
 
 ## Actualización de PostgreSQL y restauración de prueba
