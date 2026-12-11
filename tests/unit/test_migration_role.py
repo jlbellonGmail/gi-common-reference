@@ -60,9 +60,7 @@ def test_unconfigured_role_keeps_existing_behavior(monkeypatch: pytest.MonkeyPat
 @pytest.mark.parametrize(
     "role", ["", "postgres", "reference_loader", "reference_owner; RESET ROLE"]
 )
-def test_invalid_role_fails_before_connecting(
-    monkeypatch: pytest.MonkeyPatch, role: str
-) -> None:
+def test_invalid_role_fails_before_connecting(monkeypatch: pytest.MonkeyPatch, role: str) -> None:
     _, migrate, factory = prepare(monkeypatch)
     monkeypatch.setenv("REFERENCE_MIGRATION_ROLE", role)
     with pytest.raises(RuntimeError, match="solo admite reference_owner"):
