@@ -191,8 +191,9 @@ no ejecutó esa ruta.
 
 El panel de gi-dev confirmó la actualización de `17.6.1.166` a `17.12.0.002`.
 La consulta posterior en gi-dev devolvió PostgreSQL 17.12, migración 0005, 249 países y
-0 filas en `country_currency_integrity_violation`. No se repitió aún la conexión ni la
-incorporación con `reference_loader` después del upgrade.
+0 filas en `country_currency_integrity_violation`. Después del upgrade, `release.cli incorporate`
+con `reference_loader` verificó los cinco snapshots, devolvió cinco NO-OP, integridad INTEGRO
+y código 0. La prueba NO-OP no ejercitó escritura de datos nuevos.
 
 Antes de actualizar se exportaron roles, estructura y datos en archivos privados mediante
 Supabase CLI. Posteriormente se restauraron en una base Supabase local aislada. La consulta
@@ -204,7 +205,6 @@ completa de servicios, configuraciones, objetos de Storage, secretos o claves de
 
 ## Pendientes de verificación
 
-- Repetir conexión e incorporación NO-OP con `reference_loader` después del upgrade.
 - Verificar la nueva ruta de migración con `REFERENCE_MIGRATION_ROLE=reference_owner`
   en una base descartable y aprobar las pruebas de integración y revisión del cambio.
 
