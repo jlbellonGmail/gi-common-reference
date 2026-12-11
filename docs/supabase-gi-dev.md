@@ -90,8 +90,19 @@ $env:REFERENCE_DATABASE_URL = 'postgresql://reference_loader.gletzbwuvmwjkmoufmy
 
 ```powershell
 $env:REFERENCE_MIGRATION_DATABASE_URL = 'postgresql://postgres.gletzbwuvmwjkmoufmyj@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require'
+$env:REFERENCE_MIGRATION_ROLE = 'reference_owner'
 & '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de postgres para migraciones: '); subprocess.run([sys.executable, '-m', 'alembic', 'upgrade', 'head'], check=True); subprocess.run([sys.executable, '-m', 'alembic', 'current'], check=True)"
 ```
+
+//NUEVO
+
+`REFERENCE_MIGRATION_ROLE=reference_owner` requiere el soporte de `migrations/env.py` de este
+cambio. Alembic ejecuta `SET ROLE reference_owner` en su conexión antes de cualquier DDL:
+los objetos nuevos quedan a nombre del dueño, aunque el pooler autentique como `postgres`.
+No usar `PGOPTIONS` para seleccionar el rol. Si el usuario no puede asumirlo, la migración falla
+antes de crear objetos. Sin la variable se conserva el comportamiento previo para otros entornos.
+En una base nueva, el administrador prepara el rol, el schema y la extensión `btree_gist`
+antes de migrar; no ampliar los permisos del loader para hacerlo.
 
 `alembic current` tiene que mostrar `(head)`. El proceso Python y sus hijos reciben la
 contraseña; al terminar no queda en el entorno de PowerShell.
@@ -124,7 +135,7 @@ Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
 **6. Limpiar la terminal.**
 
 ```powershell
-Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL -ErrorAction SilentlyContinue
+Remove-Item Env:PGPASSWORD, Env:REFERENCE_DATABASE_URL, Env:REFERENCE_MIGRATION_DATABASE_URL, Env:REFERENCE_MIGRATION_ROLE -ErrorAction SilentlyContinue
 ```
 
 ## Comprobar el estado desde el navegador
@@ -154,13 +165,49 @@ select
 | La sugerencia de Warp «Use the provided password…» | Es el asistente de IA de Warp. | No aceptarla: le enviaría la contraseña. |
 | Panel «Last migration: No migrations» | Ese dato es de las migraciones propias de Supabase, no de las de este repositorio. | Ignorarlo; usar `alembic current`. |
 
-## Pendientes (no urgentes)
+## Propietarios unificados
 
-- **Dueño de las tablas.** Las tablas de las migraciones `0002`–`0005` quedaron con dueño
-  `postgres`; las de `0001` tienen dueño `reference_owner`. Funciona igual, pero no es uniforme. Se
-  puede unificar con `ALTER TABLE … OWNER TO reference_owner`.
-- **Actualizar Postgres en Supabase.** El panel ofrece una versión más nueva. Conviene hacerlo con
-  tiempo y con un backup previo, y después repetir la consulta de comprobación.
+//NUEVO
+
+José Luis ejecutó una transacción que cambió a `reference_owner` el dueño de las tablas,
+la vista y las funciones de `reference` que pertenecían a `postgres`. El schema ya pertenecía
+a `reference_owner`. La consulta posterior sobre las relaciones de tipos r/p/v/m/S/f y todas
+las rutinas devolvió `relaciones_pendientes = 0` y `rutinas_pendientes = 0`.
+La versión del servidor consultada fue `17.6`.
+
+Después se repitió `release.cli incorporate` con `reference_loader`: Locales v2, Regions v1,
+Countries v1, Currencies v1 y Units v1 dieron NO-OP; integridad INTEGRO y código 0.
+La ejecución se verificó sobre el release existente; no ejercitó una carga de datos nuevos
+ni sustituye las pruebas de permisos de escritura y de lectura de la API.
+
+Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
+`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La prueba ejecutada por José Luis sobre `541db1b` verificó nueve casos (unitarios e integración):
+`9 passed`. En PostgreSQL descartable, un login sin membresía no pudo asumir el rol; con la
+membresía pudo migrar y todos los objetos comprobados quedaron a nombre de `reference_owner`.
+La prueba no ejercitó la migración mediante el pooler de gi-dev. La ejecución contra gi-dev
+con esta nueva ruta y la revisión del cambio siguen pendientes.
+
+## Actualización de PostgreSQL y restauración de prueba
+
+//NUEVO
+
+El panel de gi-dev confirmó la actualización de `17.6.1.166` a `17.12.0.002`.
+La consulta posterior en gi-dev devolvió PostgreSQL 17.12, migración 0005, 249 países y
+0 filas en `country_currency_integrity_violation`. Después del upgrade, `release.cli incorporate`
+con `reference_loader` verificó los cinco snapshots, devolvió cinco NO-OP, integridad INTEGRO
+y código 0. La prueba NO-OP no ejercitó escritura de datos nuevos.
+
+Antes de actualizar se exportaron roles, estructura y datos en archivos privados mediante
+Supabase CLI. Posteriormente se restauraron en una base Supabase local aislada. La consulta
+local confirmó migración 0005, 249 países, 5 regiones, 17 subregiones, 176 monedas,
+50 unidades y 0 filas en la vista de integridad. La carga usó
+`session_replication_role=replica`, por lo que esa operación no verifica las restricciones
+y triggers deshabilitados durante la carga. Estas comprobaciones no prueban recuperación
+completa de servicios, configuraciones, objetos de Storage, secretos o claves de cifrado.
+
+## Pendientes de verificación
+
+- Revisar el cambio y comprobar la nueva ruta en gi-dev cuando corresponda una migración.
 
 ## Antes: crear la versión nueva en PREP
 
