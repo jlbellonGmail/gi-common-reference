@@ -181,9 +181,9 @@ La ejecución se verificó sobre el release existente; no ejercitó una carga de
 ni sustituye las pruebas de permisos de escritura y de lectura de la API.
 
 Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
-`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La nueva ruta de
-migración debe validarse antes de dar por finalizada la prevención; la prueba NO-OP anterior
-no ejecutó esa ruta.
+`REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La prueba de integración ejecutada por José Luis sobre el commit `ac24f28` migró una base
+PostgreSQL descartable y verificó los propietarios: `1 passed`. La ejecución contra gi-dev
+con esta nueva ruta y la revisión del cambio siguen pendientes.
 
 ## Actualización de PostgreSQL y restauración de prueba
 
@@ -205,8 +205,7 @@ completa de servicios, configuraciones, objetos de Storage, secretos o claves de
 
 ## Pendientes de verificación
 
-- Verificar la nueva ruta de migración con `REFERENCE_MIGRATION_ROLE=reference_owner`
-  en una base descartable y aprobar las pruebas de integración y revisión del cambio.
+- Revisar el cambio y comprobar la nueva ruta en gi-dev cuando corresponda una migración.
 
 ## Antes: crear la versión nueva en PREP
 
