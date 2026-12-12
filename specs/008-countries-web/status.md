@@ -9,6 +9,11 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 ## Gates
 - `node .ai-native/ai-native.mjs sdd validate 008-countries-web`: PASS (nivel normal).
 - Regresión del repositorio (Python sin cambios): `pytest tests/unit tests/contract` → 2793 passed; `ruff check .` y `ruff format --check .` → PASS.
+- `node .ai-native/ai-native.mjs status --check` → PASS. Antes hubo que ejecutar `sync` del release fijado: el estado activo se registra por ruta en la caché del usuario, y el worktree es una ruta nueva. El árbol no cambió.
+- `l3 --base origin/develop --require-base --cache ~/.ai-native/cache` → todos los controles PASS o NOT_APPLICABLE, salvo `product`:
+  - Resultado: FAIL, «setup `python -m pip install --quiet . -r requirements-dev.txt` exit 1».
+  - Causa: el perfil `python-service` espera `requirements-dev.txt`, que nunca existió en este repositorio (tampoco en `develop` `66a0bef`). Es preexistente y ajeno a 008, y no se corrige aquí porque está fuera de alcance.
+  - Las pruebas de producto equivalentes sí se ejecutaron (línea anterior).
 
 ## Evidencia por task (ejecutada el 12/12/2026, Windows 11, Node 26.12.1)
 
