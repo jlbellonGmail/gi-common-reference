@@ -170,8 +170,13 @@ test('[SIMULADO] error del servicio: sin datos parciales, alerta y reintento', a
   await expect(page.locator('#table-region')).toBeFocused();
 });
 
-// axe runs last in its test: Firefox 1572 on Windows crashed the page when it was used after an axe run.
-test('[SIMULADO] estado de error: axe WCAG 2.2 AA sin violaciones', async ({ page }) => {
+// Firefox 1572 (Playwright build) crashes its content process ("Page crashed") while axe evaluates the error and
+// signed-in states: reproduced on Windows and in CI Linux, by six ARIA rules (aria-allowed-attr, aria-conditional-attr,
+// aria-prohibited-attr, label-content-name-mismatch, nested-interactive, target-size). The same markup passes in the
+// data state and in Chromium and WebKit. Only the axe run is skipped in Firefox; the functional checks still run.
+const FIREFOX_AXE_CRASH = 'Firefox 1572 cierra el proceso de la página al ejecutar axe en este estado (ver comentario)';
+test('[SIMULADO] estado de error: axe WCAG 2.2 AA sin violaciones', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', FIREFOX_AXE_CRASH);
   await simulate(page, { failCountries: 1 });
   await page.goto('/countries/');
   await expect(page.locator('#error')).toBeVisible();
@@ -252,7 +257,7 @@ test('[SIMULADO] formulario de inicio de sesión: axe WCAG 2.2 AA sin violacione
   await noViolations(page);
 });
 
-test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tenant sin marca publicada', async ({ page }) => {
+test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tenant sin marca publicada', async ({ page, browserName }) => {
   await simulate(page, { branding: 'supabase' });
   await page.goto('/countries/');
   await ready(page);
@@ -265,7 +270,7 @@ test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tena
   // One membership: the tenant selector is disabled, so the focus goes to «Cerrar sesión», never to the page.
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeFocused();
   await expect(page.locator('#brand-status')).toHaveText('El tenant no tiene una marca publicada: se usa el tema GI.');
-  await noViolations(page);
+  if (browserName !== 'firefox') await noViolations(page); // FIREFOX_AXE_CRASH
 });
 
 test('[SIMULADO] reflow a 320 px: sin desplazamiento horizontal de la página; la tabla se desplaza en su región', async ({ page }) => {

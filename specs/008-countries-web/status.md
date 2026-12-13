@@ -15,40 +15,89 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
   - Causa: el perfil `python-service` espera `requirements-dev.txt`, que nunca existió en este repositorio (tampoco en `develop` `66a0bef`). Es preexistente y ajeno a 008, y no se corrige aquí porque está fuera de alcance.
   - Las pruebas de producto equivalentes sí se ejecutaron (línea anterior).
 
-## Evidencia por task (ejecutada el 12/12/2026, Windows 11, Node 26.12.1)
+## Evidencia por task (12–13/12/2026; Windows 11 y CI Linux, Node 26.12.1)
+
+Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES_REQUESTED, sin bloqueantes. Los hallazgos importantes y los menores aplicables se corrigieron en `c7c6706` y en el commit siguiente: ver la tabla final.
 
 ### T1 — contrato, fuente y búsqueda (done)
-- `npm test` → 19/19 PASS. Incluye 7 pruebas de contrato contra `contracts/*-api.v1.openapi.json`. Encontraron que `Region.code` y `Subregion.code` admiten `null` en el contrato, y el cliente se corrigió en consecuencia.
+- `npm test` → 27/27 PASS en local y en CI Linux.
+  - Contrato contra `contracts/*-api.v1.openapi.json`: 7 pruebas. Encontraron que `Region.code` y `Subregion.code` admiten `null` y el cliente se corrigió.
+  - Fuente y búsqueda: 7 pruebas.
+  - Proxy: 7 pruebas.
+  - Artefacto: 6 pruebas.
 
 ### T2 — artefacto, build y servidor (done)
-- `node scripts/verify-vendor.mjs --installed` → PASS: 3 tarballs, commit `97e354320210`, paquetes instalados y no enlaces.
-- `npm run build` → OK desde los paquetes instalados (`dist/build-info.json` registra los sha256 y el commit).
-- Proxy: 5 pruebas `[SIMULADO]` en `test/serve.test.ts`, que cubren la lista blanca, las cookies solo hacia branding y el 503 sin branding.
+- `verify-vendor --installed` → PASS. Verifica:
+  - que `SHA256SUMS` lista exactamente los tres paquetes;
+  - el sha256 de cada tarball;
+  - que el lockfile y `node_modules/.package-lock.json` estén fijados al sha512 de cada tarball;
+  - que los paquetes estén instalados y no sean enlaces;
+  - que la procedencia sea `97e3543` con el árbol limpio.
+- `test/vendor.test.ts` prueba cada camino de fallo de CA-6: tarball alterado, sin listar, lista parcial o vacía, procedencia inválida, lockfile o instalación de otro tarball, paquete ausente, enlazado o de otra versión.
+- Proxy: lista blanca, cookies solo hacia branding, 503 sin branding, CSP y `nosniff`. Traversal codificado (`%2f`, `%5c`, `%2e%2e`) y `%zz` dan 404; un upstream cortado da 502.
 
 ### T3 — pantalla y marca (done)
-- Verificada en navegador contra los servicios reales (ver T4 `[REAL]`).
+- Verificada en navegador contra los servicios reales (T4 `[REAL]`) y con sesión simulada (T4 `[SIMULADO]`).
+- Los manejadores se registran antes de la primera carga.
+- Los filtros de la URL valen solo para la primera carga.
+- «Limpiar filtros» conserva el tema.
+- Foco a un control visible tras iniciar sesión o reintentar.
+- Una falla del tema GI no detiene el catálogo.
+- Regiones inactivas nombran a los países inactivos sin ofrecerse como filtro.
 
-### T4 — navegador y CI (done localmente; CI Linux en el PR)
-- `npx playwright test` `[SIMULADO]` → 27/27 PASS: 9 pruebas por navegador en Chromium, Firefox y WebKit, con 2 workers.
-  - Durante la corrida, una sonda de control registró 2 pausas del loopback de esta estación, sin fallos.
-  - En corridas anteriores, las pausas medidas de 10 a 30 s causaron timeouts. No se agregaron reintentos.
-- Firefox 1572 en Windows cerraba la página (`Page crashed`, reproducido 3/3) cuando `focus()` o `evaluate` corrían inmediatamente después de axe en la misma prueba. Axe en modo oscuro y el recorrido con teclado quedaron como pruebas separadas, y cada una pasa 3/3.
-- `npm run e2e:real` `[REAL]` → 4/4 PASS contra la API de Reference (127.0.0.1:55480, release PREP v1.0.0 incorporado, `INTEGRO`) y el servicio de branding sobre Supabase gi-dev (variante GI core):
-  - CA-1: 249 países, snapshot de la API, AR = «Argentina» en `es` y `en`.
-  - CA-2: Américas + «América Latina y el Caribe». La URL enviada lleva `region_id`/`subregion_id`, el conteo coincide con la API y cada fila tiene esa región y subregión.
+### T4 — navegador y CI (done)
+- `npx playwright test` `[SIMULADO]` en Chromium, Firefox y WebKit: 14 pruebas por navegador; 41 PASS y 1 omitida, local y en CI Linux (ver run abajo).
+  - axe WCAG 2.2 AA en datos (claro y oscuro), vacío, error, formulario de inicio de sesión y sesión iniciada.
+  - Teclado y reflow a 320 px.
+  - Error con reintento y foco, y respuesta fuera de contrato.
+  - Filtros e idioma.
+  - Sesión con tenant sin marca.
+- **Omisión declarada.** Firefox 1572 (build de Playwright) cierra el proceso de la página («Page crashed») mientras axe evalúa los estados de error y de sesión iniciada.
+  - Se reproduce en Windows y en CI Linux.
+  - Bisección: lo disparan seis reglas ARIA de axe (aria-allowed-attr, aria-conditional-attr, aria-prohibited-attr, label-content-name-mismatch, nested-interactive y target-size) sobre los controles del formulario de filtros.
+  - El mismo marcado pasa axe en el estado de datos en Firefox, y en todos los estados en Chromium y WebKit.
+  - Solo se omite la ejecución de axe en esos dos estados en Firefox: la prueba de error queda omitida y la de sesión ejecuta sus comprobaciones funcionales sin axe. No hay reintentos.
+- Las pausas del loopback de la estación Windows causaron timeouts en algunas corridas locales. Una sonda de control lo midió en paralelo. En CI no ocurre.
+- `npm run e2e:real` `[REAL]` → 4/4 PASS sobre `c7c6706`, contra la API de Reference (release PREP v1.0.0 incorporado, `INTEGRO`) y el servicio de branding sobre Supabase gi-dev:
+  - CA-1: 249 países, snapshot de la API y AR = «Argentina» en `es` y `en`.
+  - CA-2: Américas + «América Latina y el Caribe». `region_id` y `subregion_id` se envían, el conteo coincide con la API y cada fila respeta el filtro.
   - CA-3:
-    - Con admin.b, `data-gi-brand-revision` es igual a la revisión activa.
-    - Se publica una nueva revisión del Tenant B de prueba y la pantalla la muestra.
-    - viewer.a sigue con la marca de A y recibe 403 al tema de B.
-    - Al restaurar la revisión anterior (rollback), la pantalla vuelve a ella.
-    - El catálogo no cambia.
+    - Con admin.b, la revisión activa se refleja en `data-gi-brand-revision`.
+    - Al publicar una nueva revisión de B, la pantalla la muestra.
+    - viewer.a conserva la marca de A y recibe 403 al tema de B.
+    - El rollback a la revisión previa se refleja.
+    - Si algo falla, la revisión de prueba se restaura en `finally`.
   - Sin membresía: tema GI y mismo catálogo.
-- `.github/workflows/web.yml`: resultado en el PR.
+  - Sin configuración, `e2e:real` falla en lugar de omitirse.
+- CI Linux `.github/workflows/web.yml`:
+  - Run 49041235870 sobre `da0d7c3`: 19/19 y 27/27 PASS.
+  - Run 49060837581 sobre `c7c6706`: 27/27 unitarias; 40 PASS y 2 FAIL por el cierre de Firefox, que motivó la omisión declarada.
+  - El run final se cita en el PR.
+- `npm run typecheck` (TypeScript estricto) → PASS en local y en CI.
 
 ### T5 — documentación (done)
-- `web/README.md` (uso, pruebas, `[SIMULADO]`/`[REAL]`, reemplazo por GI DataGrid y licencias) y referencia desde `README.md`.
-- Licencias verificadas en `node_modules`: esbuild MIT, TypeScript Apache-2.0, Playwright Apache-2.0, axe-core MPL-2.0, @types/node MIT e Inter OFL-1.1. Los paquetes del Design System son propios de GI. No hay costos adicionales de licencias.
+- `web/README.md`: uso, pruebas, `[SIMULADO]`/`[REAL]` y licencias. También el reemplazo por GI DataGrid: renderizador, marcado de la tabla y su llamada en `main.ts`.
+- Licencias verificadas en `node_modules`: esbuild MIT, TypeScript Apache-2.0, Playwright Apache-2.0, axe-core MPL-2.0, @types/node MIT, Inter OFL-1.1. Sin costos adicionales.
+
+### Hallazgos de la revisión y su resolución
+| Hallazgo | Resolución |
+| --- | --- |
+| Filtros de URL reaplicados | Corregido + prueba |
+| Handlers tras el primer await | Corregido |
+| Limpiar filtros y tema | Corregido + prueba |
+| Foco tras login o reintento | Corregido + pruebas |
+| Falla del tema GI deja la pantalla muerta | Corregido |
+| Verificación del artefacto solo por versión | sha512 + pruebas de fallo (CA-6) |
+| axe solo en el estado de datos | axe en error, vacío y login (Firefox: omisión declarada) |
+| Regiones inactivas como «Sin traducción» | Corregido + prueba |
+| L3 `product` | Ver Gates: preexistente, decisión humana |
+| `e2e:real` verde sin ejecutar | Corregido |
+| Rollback fuera de `finally` | Corregido |
+| `%zz` → 500, UUID en mayúsculas, upstream cortado | Corregidos + pruebas |
+| README de DataGrid | Precisado |
+| CI duplicado en `feature/**` | Retirado el push en ramas de feature |
 
 ## Pendientes declarados
+- No se corrigieron (menores): logo oscuro (`logo/dark`) no se usa; el cuerpo usa la familia de `body-md` (Geist) y solo se distribuye Inter, así que cae a la sans-serif del sistema; acciones de CI fijadas por tag y no por SHA.
 - Si el Design System cambia `packages/` antes de su merge, hay que regenerar los tarballs con `npm run pack:consumer -- --out <web/vendor/gi-design-system>` y reinstalarlos. Después de `97e3543` no hubo cambios en `packages/`.
 - La aceptación `[REAL]` no corre en CI porque necesita la API con el release incorporado y el servicio de branding con usuarios de prueba. Se ejecuta según `web/README.md`.
