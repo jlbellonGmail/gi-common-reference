@@ -10,10 +10,13 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 - `node .ai-native/ai-native.mjs sdd validate 008-countries-web`: PASS (nivel normal).
 - Regresión del repositorio (Python sin cambios): `pytest tests/unit tests/contract` → 2793 passed; `ruff check .` y `ruff format --check .` → PASS.
 - `node .ai-native/ai-native.mjs status --check` → PASS. Antes hubo que ejecutar `sync` del release fijado: el estado activo se registra por ruta en la caché del usuario, y el worktree es una ruta nueva. El árbol no cambió.
-- `l3 --base origin/develop --require-base --cache ~/.ai-native/cache` → todos los controles PASS o NOT_APPLICABLE, salvo `product`:
-  - Resultado: FAIL, «setup `python -m pip install --quiet . -r requirements-dev.txt` exit 1».
-  - Causa: el perfil `python-service` espera `requirements-dev.txt`, que nunca existió en este repositorio (tampoco en `develop` `66a0bef`). Es preexistente y ajeno a 008, y no se corrige aquí porque está fuera de alcance.
-  - Las pruebas de producto equivalentes sí se ejecutaron (línea anterior).
+- `l3 --base origin/develop --require-base --cache ~/.ai-native/cache` (13/12/2026, venv descartable con Python 3.14) → todos los controles PASS o NOT_APPLICABLE, salvo `product`, que sigue en **FAIL**:
+  - Antes fallaba en la instalación: el perfil `python-service` ejecuta `python -m pip install . -r requirements-dev.txt` y ese archivo nunca existió (tampoco en `develop` `66a0bef`). Se agregó `requirements-dev.txt`, que remite a los extras `dev` de `pyproject.toml` con `constraints.txt`; la instalación del perfil ahora termina bien.
+  - Ahora falla en las pruebas: `pytest -q` exit SIGTERM. L3 corta a los 10 min (fijo en v4.0.1 y v4.0.2; el lock no lo configura) y la suite completa tarda 32 min 35 s en esta estación.
+  - La suite completa, ejecutada sin ese límite con la instalación del perfil: 3608 passed, 7 failed.
+    - 5 fallan solo porque el perfil instala el paquete sin `-e`: la CLI busca `docs/dependency-graph.json` junto al paquete instalado. Con la instalación editable de `docs/desarrollo.md` pasan (5/5). `requirements-dev.txt` no puede forzar `-e`: pip rechaza `.` y `-e .` juntos.
+    - 2 fallan también con la instalación editable (`test_cross_module_acceptance::test_09…` y `test_currency_acceptance::test_09…`): en Windows la salida de las CLI hijas no se decodifica con la misma codificación con la que se escribió. Es código de producto ajeno a 008 y no se corrige aquí.
+  - Para cerrar `product` hace falta una decisión fuera de 008: un límite de tiempo configurable o un comando de prueba acotado en el perfil (AI-NATIVE), y CI Python en Linux para este repositorio, que hoy no tiene.
 
 ## Evidencia por task (12–13/12/2026; Windows 11 y CI Linux, Node 26.12.1)
 
@@ -90,7 +93,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 | Verificación del artefacto solo por versión | sha512 + pruebas de fallo (CA-6) |
 | axe solo en el estado de datos | axe en error, vacío y login (Firefox: omisión declarada) |
 | Regiones inactivas como «Sin traducción» | Corregido + prueba |
-| L3 `product` | Ver Gates: preexistente, decisión humana |
+| L3 `product` | Instalación corregida (`requirements-dev.txt`); sigue FAIL por el límite de 10 min y causas ajenas a 008 (ver Gates) |
 | `e2e:real` verde sin ejecutar | Corregido |
 | Rollback fuera de `finally` | Corregido |
 | `%zz` → 500, UUID en mayúsculas, upstream cortado | Corregidos + pruebas |
