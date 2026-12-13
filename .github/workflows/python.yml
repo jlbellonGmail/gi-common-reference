@@ -1,0 +1,55 @@
+# CI Linux de las pruebas Python: los dos pasos del control `product` de AI-NATIVE (perfil python-service), la
+# instalación del perfil y `pytest -q`, en Ubuntu y sin el límite fijo de 10 minutos del gate L3. Este job NO es
+# el gate: el control `product` sigue en FAIL hasta que la plataforma publique el cambio y este repositorio lo adopte.
+#   v4.0.1     el perfil fijado hoy en ai-native.lock.json: pip install . -r requirements-dev.txt
+#   propuesto  el perfil del PR de AI-NATIVE (feature/l3-product-timeout): pip install -e . -r requirements-dev.txt,
+#              con el proyecto como `-e .[dev]` en requirements-dev (pip rechaza `-e .` junto con `.`)
+name: python
+
+on:
+  push:
+    branches: [develop, main]
+    paths-ignore: ['web/**']
+  pull_request:
+    paths-ignore: ['web/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  product:
+    name: product (${{ matrix.profile }}) — pytest -q en Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [v4.0.1, propuesto]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.14' }
+      - name: Instalación del perfil (${{ matrix.profile }})
+        env: { PROFILE: '${{ matrix.profile }}' }
+        run: |
+          if [ "$PROFILE" = "v4.0.1" ]; then
+            python -m pip install --quiet . -r requirements-dev.txt
+          else
+            sed 's/^\.\[dev\]$/-e .[dev]/' requirements-dev.txt > requirements-dev.editable.txt
+            grep -qx -- '-e .\[dev\]' requirements-dev.editable.txt
+            python -m pip install --quiet -e . -r requirements-dev.editable.txt
+          fi
+      - name: pytest -q
+        run: pytest -q --junitxml=pytest-${{ matrix.profile }}.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-${{ matrix.profile }}
+          path: pytest-${{ matrix.profile }}.xml
+          if-no-files-found: ignore
+          retention-days: 14
