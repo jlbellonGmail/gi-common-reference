@@ -1,6 +1,7 @@
 // [SIMULADO] The built Countries screen with SIMULATED Reference and branding responses (fixtures below, not the
 // catalog). Proves behavior, parameters sent, states, keyboard and accessibility in Chromium, Firefox and WebKit.
 import AxeBuilder from '@axe-core/playwright';
+import axe from 'axe-core';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const ES = '7d74e7f4-4dd7-4a85-a540-09d2393b9a91';
@@ -10,6 +11,7 @@ const EUROPE = '00000000-0000-4000-8000-0000000000e1';
 const SOUTH = '00000000-0000-4000-8000-0000000000b1';
 const SOUTH_EU = '00000000-0000-4000-8000-0000000000b2';
 const RETIRED = '00000000-0000-4000-8000-0000000000c1';
+const RETIRED_SUB = '00000000-0000-4000-8000-0000000000c2';
 const TENANT = '0e300000-0000-4000-8000-0000000000ff';
 const names: Record<string, Record<string, [string | null, string | null]>> = {
   [ES]: { AR: ['Argentina', 'República Argentina'], PE: ['Perú', 'República del Perú'], ES: ['España', 'Reino de España'], XK: [null, null], YU: ['Yugoslavia', null] },
@@ -42,7 +44,10 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
     if (url.pathname === '/v1/regions' && p.get('status') === 'inactive') return json(route, { snapshot_version: 1, data: [
       { region_id: RETIRED, code: null, status: 'inactive', replacement_region_id: null, name: lid ? 'Región retirada (simulada)' : null },
     ] });
-    if (url.pathname === '/v1/subregions' && p.get('status') === 'inactive') return json(route, { snapshot_version: 1, data: [] });
+    // An inactive subregion of an active region: it names nothing here, and must never be offered as a filter.
+    if (url.pathname === '/v1/subregions' && p.get('status') === 'inactive') return json(route, { snapshot_version: 1, data: [
+      { subregion_id: RETIRED_SUB, region_id: AMERICAS, code: null, status: 'inactive', replacement_subregion_id: null, name: lid ? 'Subregión retirada (simulada)' : null },
+    ] });
     if (url.pathname === '/v1/regions') return json(route, { snapshot_version: 1, data: [
       { region_id: AMERICAS, code: '019', status: 'active', replacement_region_id: null, name: lid === EN ? 'Americas' : lid ? 'Américas' : null },
       { region_id: EUROPE, code: '150', status: 'active', replacement_region_id: null, name: lid === EN ? 'Europe' : lid ? 'Europa' : null },
@@ -87,7 +92,14 @@ const themed = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 };
-const noViolations = async (page: Page) => { await themed(page); expect((await new AxeBuilder({ page }).withTags(axeTags).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]); };
+// `disabled`: run every rule of the WCAG 2.2 AA tags except these, named one by one (see FIREFOX_AXE_CRASH_RULES).
+const noViolations = async (page: Page, disabled: string[] = []) => {
+  await themed(page);
+  const builder = new AxeBuilder({ page });
+  if (disabled.length) builder.withRules(axe.getRules(axeTags).map((r) => r.ruleId).filter((id) => !disabled.includes(id)));
+  else builder.withTags(axeTags);
+  expect((await builder.analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+};
 const ready = (page: Page) => expect(page.locator('#countries')).toHaveAttribute('aria-busy', 'false');
 const rowNames = (page: Page) => page.locator('#countries-body th[scope=row]').allTextContents();
 
@@ -136,6 +148,7 @@ test('[SIMULADO] búsqueda local sin acentos y por códigos; filtros envían sol
   await page.getByLabel('Región', { exact: true }).selectOption({ label: 'Américas' });
   await ready(page);
   await expect(page.locator('#result-count')).toHaveText('2 de 2 países');
+  // Only active subregions, also after a region change (the inactive one of Américas is not offered).
   await expect(page.getByLabel('Subregión').locator('option')).toHaveText(['Todas', 'América del Sur']);
   await page.getByLabel('Subregión').selectOption({ label: 'América del Sur' });
   await ready(page);
@@ -181,12 +194,15 @@ test('[SIMULADO] error del servicio: sin datos parciales, alerta y reintento', a
 });
 
 // Firefox 1572 (Playwright build) crashes its content process ("Page crashed") while axe evaluates the error and
-// signed-in states: reproduced on Windows and in CI Linux, by six ARIA rules (aria-allowed-attr, aria-conditional-attr,
-// aria-prohibited-attr, label-content-name-mismatch, nested-interactive, target-size). The same markup passes in the
-// data state and in Chromium and WebKit. Only the axe run is skipped in Firefox; the functional checks still run.
-const FIREFOX_AXE_CRASH = 'Firefox 1572 cierra el proceso de la página al ejecutar axe en este estado (ver comentario)';
+// signed-in states: reproduced on Windows and in CI Linux. Each of six ARIA rules alone crashes it (bisected rule by
+// rule, 13/12/2026); they pass on the same markup in Chromium and WebKit. Signed in, Firefox runs every other WCAG 2.2
+// AA rule, selected by name. In the error state it still crashes reproducibly with those six left out (while the same
+// rules on a fresh page of the same state do not): there only the axe run is skipped in Firefox, declared in spec CA-4.
+// No retries anywhere.
+const FIREFOX_AXE_CRASH_RULES = ['aria-allowed-attr', 'aria-conditional-attr', 'aria-prohibited-attr', 'label-content-name-mismatch', 'nested-interactive', 'target-size'];
+const axeRulesFor = (browserName: string) => (browserName === 'firefox' ? FIREFOX_AXE_CRASH_RULES : []);
 test('[SIMULADO] estado de error: axe WCAG 2.2 AA sin violaciones', async ({ page, browserName }) => {
-  test.skip(browserName === 'firefox', FIREFOX_AXE_CRASH);
+  test.skip(browserName === 'firefox', 'Firefox 1572 cierra el proceso de la página al ejecutar axe en el estado de error (ver comentario y CA-4)');
   await simulate(page, { failCountries: 1 });
   await page.goto('/countries/');
   await expect(page.locator('#error')).toBeVisible();
@@ -291,7 +307,7 @@ test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tena
   // One membership: the tenant selector is disabled, so the focus goes to «Cerrar sesión», never to the page.
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeFocused();
   await expect(page.locator('#brand-status')).toHaveText('El tenant no tiene una marca publicada: se usa el tema GI.');
-  if (browserName !== 'firefox') await noViolations(page); // FIREFOX_AXE_CRASH
+  await noViolations(page, axeRulesFor(browserName));
 });
 
 test('[SIMULADO] reflow a 320 px: sin desplazamiento horizontal de la página; la tabla se desplaza en su región', async ({ page }) => {

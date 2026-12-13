@@ -30,13 +30,14 @@ GI-COMMON-REFERENCE expone catálogos globales por HTTP y no tenía interfaz. DE
 - RF-11. La pantalla SHALL cumplir WCAG 2.2 AA en sus estados (carga, datos, vacío, error), operarse con teclado y adaptarse a 320 px de ancho sin desplazamiento horizontal de la página.
 - RF-12. El servidor de la pantalla SHALL actuar como proxy de solo lectura hacia la API de Reference (lista blanca de rutas `GET` y parámetros del contrato) y como proxy acotado de la sesión y los temas del servicio de branding; SHALL NOT exponer otras rutas.
 - RF-13. Las pruebas con datos simulados SHALL identificarse como `[SIMULADO]`; la aceptación SHALL usar el catálogo real (release PREP incorporado) e identificarse como `[REAL]`.
+- RF-14. (Requisito del repositorio, no de la pantalla; agregado el 13/12/2026 para el gate L3 de AI-NATIVE.) El repositorio SHALL ejecutar en CI Linux la instalación del perfil `python-service` y `pytest -q`, y SHALL informar el control `product` como FAIL mientras falle; ese CI es diagnóstico y no reemplaza al gate.
 
 ## Criterios de aceptación
 
 - CA-1. `[REAL]` Con el release PREP v1.0.0 incorporado, la pantalla muestra los 249 países de `status=all` y la versión de snapshot de la API; `AR` aparece como «Argentina» en `es` y «Argentina» en `en`.
 - CA-2. `[REAL]` Filtrar por la región Américas y una de sus subregiones hace que cada fila tenga esa región y subregión, y la URL de la API incluye `region_id`/`subregion_id`.
 - CA-3. `[REAL]` Con sesión de un tenant de prueba, la pantalla aplica la revisión publicada de su marca (atributo `data-gi-brand-revision` igual a la revisión activa del servicio de branding) y, tras publicar otra revisión, al recargar muestra la nueva.
-- CA-4. `[SIMULADO]` Teclado, axe WCAG 2.2 AA sin violaciones en claro y oscuro, reflow a 320 px, error de API con reintento, respuesta incompleta rechazada, nombre sin traducción indicado, estado inactivo y búsqueda sin diacríticos, en Chromium, Firefox y WebKit.
+- CA-4. `[SIMULADO]` Teclado, axe WCAG 2.2 AA sin violaciones en claro y oscuro, reflow a 320 px, error de API con reintento, respuesta incompleta rechazada, nombre sin traducción indicado, estado inactivo y búsqueda sin diacríticos, en Chromium, Firefox y WebKit. Excepción declarada (13/12/2026): Firefox 1572 de Playwright cierra la página con seis reglas ARIA de axe; con sesión iniciada corre todas las demás reglas WCAG 2.2 AA, y en el estado de error se omite la ejecución de axe en Firefox. Esas reglas y ese estado se verifican en Chromium y WebKit sobre el mismo marcado.
 - CA-5. Las pruebas unitarias verifican que cada campo y parámetro que usa el cliente existe en el OpenAPI publicado con el tipo esperado.
 - CA-6. El build falla si un tarball no coincide con `SHA256SUMS` o si un paquete `@gi/*` instalado es un enlace.
 

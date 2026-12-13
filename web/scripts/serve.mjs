@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const web = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const dist = join(web, 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const THEME_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,7 +36,7 @@ export function allowedReference(method, url) {
   if (method !== 'GET') return false;
   const route = REFERENCE_ROUTES.find((r) => r.path.test(url.pathname));
   if (!route) return false;
-  for (const [k, v] of url.searchParams) if (!route.params[k]?.test(v) || url.searchParams.getAll(k).length > 1) return false;
+  for (const [k, v] of url.searchParams) if (!Object.hasOwn(route.params, k) || !route.params[k].test(v) || url.searchParams.getAll(k).length > 1) return false;
   return true;
 }
 export const allowedBranding = (method, url) => url.search === '' && BRANDING_ROUTES.some((r) => r.method === method && r.path.test(url.pathname));
@@ -63,6 +64,9 @@ function forward(upstream, req, res, path, body, { cookies }) {
   const r = (u.protocol === 'https:' ? httpsRequest : httpRequest)(u, { method: req.method, headers, timeout: 15_000 }, (up) => {
     const out = { 'content-type': up.headers['content-type'] ?? 'application/octet-stream', 'cache-control': up.headers['cache-control'] ?? 'no-store', 'x-content-type-options': 'nosniff' };
     if (up.headers['content-security-policy']) out['content-security-policy'] = up.headers['content-security-policy'];
+    // Theme files (CSS, JSON, SVG and PNG logos) never run as a document of this origin, whatever the upstream sends:
+    // a second policy only narrows the first one.
+    if (path.startsWith('/api/themes/')) out['content-security-policy'] = [out['content-security-policy'], THEME_CSP].filter(Boolean);
     if (cookies && up.headers['set-cookie']) out['set-cookie'] = up.headers['set-cookie'];
     const chunks = [];
     up.on('data', (c) => chunks.push(c));
@@ -96,7 +100,11 @@ function serveStatic(res, pathname, dist) {
  * or out (login CSRF), because the forwarded request always looks like JSON upstream. The browser tells the origin
  * (Origin, Sec-Fetch-Site); the body must already be JSON.
  */
+/** This server listens on loopback only; a Host that is not loopback is a DNS-rebinding attempt. */
+export const loopbackHost = (host) => /^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/i.test(host ?? '');
+
 export function sameOriginJson(req) {
+  if (!loopbackHost(req.headers.host)) return false;
   const site = req.headers['sec-fetch-site'];
   if (site !== undefined && site !== 'same-origin' && site !== 'none') return false;
   const origin = req.headers.origin;
@@ -115,6 +123,7 @@ export function createCountriesServer({ referenceUrl = process.env.GI_REFERENCE_
       }
       if (url.pathname.startsWith('/api/')) {
         if (!allowedBranding(req.method, url)) return send(res, 404, { error: 'not available through this screen' });
+        if (!loopbackHost(req.headers.host)) return send(res, 421, { error: 'unexpected host' });
         // Without a branding service the screen uses the GI theme; the session endpoint says so.
         if (!brandingUrl) return send(res, 503, { backend: 'none', error: 'branding service not configured' });
         if (req.method === 'POST' && !sameOriginJson(req)) return send(res, 403, { error: 'cross-site or non-JSON request refused' });

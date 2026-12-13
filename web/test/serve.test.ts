@@ -20,6 +20,8 @@ test('[SIMULADO] lista blanca de Reference: solo GET, rutas y parámetros del co
   assert.ok(ok('GET', '/v1/locales/by-code/es'));
   for (const p of ['/v1/countries?status=retired', '/v1/countries?q=peru', `/v1/countries?region_id=${U}&region_id=${U}`, '/v1/countries/by-alpha2/AR', '/v1/currencies', '/v1/conversions', '/v1/countries?region_id=x', '/v1/openapi/countries.json']) assert.equal(ok('GET', p), false, p);
   assert.equal(ok('POST', '/v1/countries?status=all'), false);
+  // Keys inherited from Object.prototype are not parameters of any route: refused, never a TypeError (500).
+  for (const k of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) assert.equal(ok('GET', `/v1/countries?${k}=x`), false, k);
 });
 
 test('[SIMULADO] lista blanca de branding: sesión y temas publicados; nada que edite una marca', () => {
@@ -97,6 +99,26 @@ test('[SIMULADO] branding: un POST de otro sitio o sin JSON se rechaza y no lleg
   assert.equal(seen.brand.length, before, 'ninguno llegó al servicio de branding');
   const host = new URL(base).host;
   assert.equal((await post({ 'content-type': 'application/json', origin: `http://${host}`, 'sec-fetch-site': 'same-origin' })).status, 200, 'la propia pantalla sí');
+});
+
+test('[SIMULADO] branding: un Host que no es loopback (DNS rebinding) se rechaza y no llega al servicio', async () => {
+  const before = seen.brand.length;
+  const { request } = await import('node:http');
+  const status = (path: string, host: string, method = 'GET') => new Promise<number>((resolve, reject) => {
+    const r = request(base + path, { method, headers: { host, 'content-type': 'application/json', origin: `http://${host}`, 'sec-fetch-site': 'same-origin' } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); });
+    r.on('error', reject);
+    r.end(method === 'POST' ? '{}' : undefined);
+  });
+  assert.equal(await status('/api/branding/session', 'evil.example:4180'), 421);
+  assert.equal(await status('/api/branding/login', 'evil.example:4180', 'POST'), 421);
+  assert.equal(seen.brand.length, before, 'ninguno llegó al servicio de branding');
+  assert.equal(await status('/api/branding/session', `localhost:${new URL(base).port}`), 200, 'loopback sí');
+});
+
+test('[SIMULADO] archivos de tema: CSP propia con sandbox, aunque el servicio no envíe ninguna', async () => {
+  const r = await fetch(`${base}/api/themes/${U}/r3/logo-light.0123456789ab.svg`);
+  assert.match(r.headers.get('content-security-policy') ?? '', /default-src 'none'.*sandbox/);
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
 });
 
 test('[SIMULADO] UUID en mayúsculas es válido en la lista blanca (el cliente acepta ambos)', () => {

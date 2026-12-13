@@ -39,7 +39,8 @@ export async function readSession(): Promise<Session> {
 }
 
 export const signIn = async (email: string, password: string) => (await json('/api/branding/login', { method: 'POST', body: JSON.stringify({ email, password }) })).status === 200;
-export const signOut = async () => { await json('/api/branding/logout', { method: 'POST', body: '{}' }); };
+/** True when the session ended; false when the branding service could not end it in Auth (it stays signed in). */
+export const signOut = async (): Promise<boolean> => (await json('/api/branding/logout', { method: 'POST', body: '{}' }).catch(() => ({ status: 0 }))).status === 200;
 /** Chooses the active tenant among the session's memberships; the branding service re-checks it on every request. */
 export function chooseTenant(tenantId: string) {
   if (TENANT.test(tenantId)) document.cookie = `gi_sb_tenant=${encodeURIComponent(tenantId)}; Path=/; SameSite=Strict`;

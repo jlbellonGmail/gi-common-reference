@@ -15,5 +15,5 @@
 - [x] **T5. Documentación y estado.** RF-13
   - Done when: (archivos: `web/README.md`, `README.md`, `.gitattributes`, `.gitignore`, `specs/008-countries-web/status.md`) uso, pruebas, datos `[SIMULADO]`/`[REAL]` y forma de reemplazar la tabla por GI DataGrid documentados; evidencia en `status.md`.
 
-- [x] **T6. Control `product` de AI-NATIVE: instalación del perfil y pruebas Python en Linux.** (fuera de los RF de la pantalla; requisito del gate L3 del repositorio)
+- [x] **T6. Control `product` de AI-NATIVE: instalación del perfil y pruebas Python en Linux.** RF-14
   - Done when: (archivos: `requirements-dev.txt`, `.github/workflows/python.yml`, `specs/008-countries-web/status.md`) la instalación del perfil `python-service` termina bien; `pytest -q` corre en Linux con el perfil fijado y con el propuesto, con cada falla atribuida a su causa; `status.md` informa `product` como FAIL mientras el gate falle.

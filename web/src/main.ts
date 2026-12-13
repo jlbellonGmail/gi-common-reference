@@ -19,6 +19,8 @@ const localeIds = new Map<Locale, string | undefined>();
 let rows: Country[] = [];
 let snapshot: number | null | undefined;
 let lookups: Lookups = { regions: new Map(), subregions: new Map() };
+// Only active subregions are offered as filters; lookups also keeps inactive ones to name inactive countries.
+let activeSubregions: Subregion[] = [];
 /** Locale whose region lookups are loaded; until a load completes them, every load asks for them again. */
 let lookupsFor: string | undefined;
 let session: Session = { backend: 'none', signedIn: false, tenantId: null, memberships: [] };
@@ -131,6 +133,7 @@ async function load({ lookupsToo = false } = {}): Promise<boolean | undefined> {
       if (seq !== loadSeq) return;
       lookups = { regions: new Map([...oldRegions, ...regions].map((r) => [r.region_id, r])), subregions: new Map([...oldSubregions, ...subregions].map((s) => [s.subregion_id, s])) };
       fillRegions(regions, controls.region.value || initialRegion);
+      activeSubregions = subregions;
       fillSubregions(subregions, controls.subregion.value || initialSubregion);
       initialRegion = '';
       initialSubregion = '';
@@ -190,13 +193,13 @@ function wire() {
   $('filters').addEventListener('submit', (e) => e.preventDefault());
   controls.search.addEventListener('input', () => { if (rows.length || snapshot !== undefined) render(); });
   controls.status.addEventListener('change', () => void load());
-  controls.region.addEventListener('change', () => { fillSubregions([...lookups.subregions.values()], ''); void load(); });
+  controls.region.addEventListener('change', () => { fillSubregions(activeSubregions, ''); void load(); });
   controls.subregion.addEventListener('change', () => void load());
   controls.locale.addEventListener('change', () => { locale = isLocale(controls.locale.value) ? controls.locale.value : 'es'; translatePage(); describeBrand(); showSession(); void load({ lookupsToo: true }); });
   controls.scheme.addEventListener('change', () => { scheme = controls.scheme.value as typeof scheme; void brand?.setScheme(scheme); });
   $('filters').addEventListener('reset', () => {
     // After the browser resets the fields: back to the defaults, keeping language and theme.
-    setTimeout(() => { controls.locale.value = locale; controls.scheme.value = scheme; controls.status.value = 'active'; controls.region.value = ''; fillSubregions([...lookups.subregions.values()], ''); void load(); });
+    setTimeout(() => { controls.locale.value = locale; controls.scheme.value = scheme; controls.status.value = 'active'; controls.region.value = ''; fillSubregions(activeSubregions, ''); void load(); });
   });
   // The retry button disappears with the error: on success the focus moves to the results, never to the page.
   $('retry').addEventListener('click', async () => {
@@ -210,7 +213,12 @@ function wire() {
     $('login-error').textContent = ok ? '' : tr('session.failed');
     if (ok) { await refreshBrand(); (($<HTMLSelectElement>('tenant').disabled ? $('sign-out') : $('tenant')) as HTMLElement).focus(); }
   });
-  $('sign-out').addEventListener('click', async () => { await signOut(); await refreshBrand(); $('login-email').focus(); });
+  $('sign-out').addEventListener('click', async () => {
+    // A logout the service could not complete leaves the session open: say so, and keep the button to retry.
+    if (!(await signOut())) { $('brand-status').textContent = tr('session.signOutFailed'); return; }
+    await refreshBrand();
+    $('login-email').focus();
+  });
   $('tenant').addEventListener('change', async () => { chooseTenant($<HTMLSelectElement>('tenant').value); await refreshBrand(); });
 }
 
