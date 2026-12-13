@@ -24,7 +24,7 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES_REQUESTED, sin bloqueantes. Los hallazgos importantes y los menores aplicables se corrigieron en `c7c6706` y en el commit siguiente. Segunda revisión independiente sobre `f149b77` (13/12/2026): CHANGES_REQUESTED, sin bloqueantes (1 HIGH, 3 MEDIUM, 3 LOW), corregidos en `3f95e80`, `da7c56d` y `3ef8731`. Ver la tabla final.
 
 ### T1 — contrato, fuente y búsqueda (done)
-- `npm test` → 28/28 PASS en local y en CI Linux (27 hasta la segunda revisión; se sumó la de CSRF de sesión).
+- `npm test` → 28/28 PASS en local y en CI Linux (run 49100861642; 27 hasta la segunda revisión, se sumó la de CSRF de sesión).
   - Contrato contra `contracts/*-api.v1.openapi.json`: 7 pruebas. Encontraron que `Region.code` y `Subregion.code` admiten `null` y el cliente se corrigió.
   - Fuente y búsqueda: 7 pruebas.
   - Proxy: 7 pruebas.
@@ -51,7 +51,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 - Un filtro cambiado durante la primera carga ya no deja vacías las listas de región y subregión: se vuelven a pedir mientras falten para el idioma (prueba `[SIMULADO]` que falla sin el cambio).
 
 ### T4 — navegador y CI (done)
-- `npx playwright test` `[SIMULADO]` en Chromium, Firefox y WebKit: 15 pruebas por navegador; 44 PASS y 1 omitida en CI Linux (ver run abajo).
+- `npx playwright test` `[SIMULADO]` en Chromium, Firefox y WebKit: 15 pruebas por navegador. CI Linux run 49100861642 sobre `9471b7b`: 44 PASS y 1 omitida; el run sobre el último commit se cita en el PR.
   - axe WCAG 2.2 AA en datos (claro y oscuro), vacío, error, formulario de inicio de sesión y sesión iniciada.
   - Teclado y reflow a 320 px.
   - Error con reintento y foco, y respuesta fuera de contrato.
@@ -63,7 +63,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
   - El mismo marcado pasa axe en el estado de datos en Firefox, y en todos los estados en Chromium y WebKit.
   - Solo se omite la ejecución de axe en esos dos estados en Firefox: la prueba de error queda omitida y la de sesión ejecuta sus comprobaciones funcionales sin axe. No hay reintentos.
 - Las pausas del loopback de la estación Windows causaron timeouts en algunas corridas locales (de nuevo el 13/12: 19 `page.goto` vencidos en una corrida completa local, en pruebas no tocadas). La evidencia de los tres navegadores es el CI Linux.
-- axe espera el tema aplicado (`data-gi-brand-revision` en `#app`), las fuentes y las animaciones: el catálogo y el motor de tema cargan en paralelo y WebKit informó una vez `color-contrast` en el estado de error con la página aún sin tema (run 49099817078 sobre `da7c56d`, mismo código web que pasó en `3f95e80`). Es la espera de un estado, no un reintento.
+- WebKit informó una vez `color-contrast` en el estado de error (run 49099817078 sobre `da7c56d`, mismo código web que pasó en `3f95e80`). Causa no demostrada; hipótesis: la página sin tema todavía (el catálogo y el motor de tema cargan en paralelo) o un color a mitad de una transición de 150 ms. Todas las pruebas de axe esperan ahora una página asentada: tema aplicado (`data-gi-brand-revision` en `#app`, que `brand.ts` pone en todos los caminos), fuentes cargadas y ninguna animación en curso. Es la espera de un estado, no un reintento. Local, un worker: 11 PASS y 1 omitida.
 - `npm run e2e:real` `[REAL]` → 4/4 PASS sobre `c7c6706`, y de nuevo 4/4 el 13/12/2026 sobre `3f95e80` con la demo conjunta y el rol de la API de marca acotado a branding (`gi_branding_runtime`), contra la API de Reference (release PREP v1.0.0 incorporado, `INTEGRO`) y el servicio de branding sobre Supabase gi-dev:
   - CA-1: 249 países, snapshot de la API y AR = «Argentina» en `es` y `en`.
   - CA-2: Américas + «América Latina y el Caribe». `region_id` y `subregion_id` se envían, el conteo coincide con la API y cada fila respeta el filtro.
@@ -78,7 +78,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 - CI Linux `.github/workflows/web.yml`:
   - Run 49041235870 sobre `da0d7c3`: 19/19 y 27/27 PASS.
   - Run 49060837581 sobre `c7c6706`: 27/27 unitarias; 40 PASS y 2 FAIL por el cierre de Firefox, que motivó la omisión declarada.
-  - Run 49098090241 sobre `3f95e80`: verde. El run final se cita en el PR.
+  - Run 49098090241 sobre `3f95e80` y run 49100861642 sobre `9471b7b`: 28/28 unitarias, 44 PASS y 1 omitida en navegadores. El run final se cita en el PR.
 - `npm run typecheck` (TypeScript estricto) → PASS en local y en CI.
 
 ### T5 — documentación (done)
@@ -113,4 +113,5 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 ## Pendientes declarados
 - No se corrigieron (menores): logo oscuro (`logo/dark`) no se usa; el cuerpo usa la familia de `body-md` (Geist) y solo se distribuye Inter, así que cae a la sans-serif del sistema; acciones de CI fijadas por tag y no por SHA.
 - Si el Design System cambia `packages/` antes de su merge, hay que regenerar los tarballs con `npm run pack:consumer -- --out <web/vendor/gi-design-system>` y reinstalarlos. Después de `97e3543` solo cambió `packages/branding` (rol de la API acotado), que no está vendorizado.
+- `python.yml`, perfil v4.0.1, queda en rojo a propósito mientras `product` falle. `develop` no tiene protección de rama ni checks requeridos (consultado el 13/12/2026), así que no bloquea el merge; si se vuelve requerido, decidir si esa pata pasa a `continue-on-error`.
 - La aceptación `[REAL]` no corre en CI porque necesita la API con el release incorporado y el servicio de branding con usuarios de prueba. Se ejecuta según `web/README.md`.

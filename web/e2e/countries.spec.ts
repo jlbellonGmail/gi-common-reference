@@ -77,12 +77,15 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
   return sim;
 }
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-// axe judges the page once its theme is applied: the catalog loads in parallel with the theme engine (main.ts), so a
-// fast state (an error) can appear before the GI theme is in place. The screen marks the applied theme on #app with
-// data-gi-brand-revision (brand.ts); fonts and running animations are awaited too. A wait for a state, not a retry.
+// axe judges a settled page. The catalog loads in parallel with the theme engine (main.ts) and the components have
+// 150 ms colour transitions, so color-contrast could read an untheme'd page or a colour mid-transition (WebKit reported
+// color-contrast once in CI on code that had passed; the exact cause is not proven). Settled means: the theme applied
+// (#app[data-gi-brand-revision], set by brand.ts on every path), fonts loaded and no animation or transition running.
+// A wait for a state, not a retry.
 const themed = async (page: Page) => {
   await expect(page.locator('#app[data-gi-brand-revision]')).toHaveCount(1);
-  await page.evaluate(async () => { await document.fonts.ready; await Promise.all(document.getAnimations().map((x) => x.finished.catch(() => undefined))); });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 };
 const noViolations = async (page: Page) => { await themed(page); expect((await new AxeBuilder({ page }).withTags(axeTags).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]); };
 const ready = (page: Page) => expect(page.locator('#countries')).toHaveAttribute('aria-busy', 'false');
@@ -105,8 +108,7 @@ test('[SIMULADO] tabla accesible de solo consulta con datos del contrato, orden 
   const countries = sim.requests.find((u) => u.pathname === '/v1/countries')!;
   expect(Object.fromEntries(countries.searchParams)).toEqual({ status: 'active', locale_id: ES });
   expect(sim.requests.every((u) => !u.searchParams.has('tenant_id')), 'el catálogo global nunca recibe tenant').toBe(true);
-  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  await noViolations(page);
 });
 
 test('[SIMULADO] búsqueda local sin acentos y por códigos; filtros envían solo parámetros del contrato', async ({ page }) => {
@@ -205,8 +207,7 @@ test('[SIMULADO] modo oscuro: axe WCAG 2.2 AA sin violaciones', async ({ page })
   await page.goto('/countries/');
   await ready(page);
   await expect(page.locator('#app')).toHaveAttribute('data-gi-scheme', 'dark');
-  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  await noViolations(page);
 });
 
 test('[SIMULADO] teclado: los controles y la región de la tabla se recorren en orden con Tab', async ({ page }) => {
