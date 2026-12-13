@@ -50,6 +50,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Release de AI-NATIVE fijada en el lock, en la caché
+        # sync verifica las attestations de la release con gh (igual que l3-consumer.yml de AI-NATIVE)
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           commit=$(node -p "require('./ai-native.lock.json').platform.commit")
           git init -q "$RUNNER_TEMP/ai-native"
