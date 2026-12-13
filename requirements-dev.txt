@@ -1,0 +1,6 @@
+# Dependencias de desarrollo: las mismas que `pip install -c constraints.txt -e ".[dev]"` (docs/desarrollo.md).
+# Las usa el control `product` del perfil python-service de AI-NATIVE:
+#   python -m pip install . -r requirements-dev.txt && pytest -q
+# La lista vive en pyproject.toml ([project.optional-dependencies].dev) y las versiones en constraints.txt.
+-c constraints.txt
+.[dev]
