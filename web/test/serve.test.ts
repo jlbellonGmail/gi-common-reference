@@ -2,6 +2,9 @@
 // session/theme routes; cookies travel only to and from the branding service. Upstreams are SIMULATED servers.
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 // @ts-expect-error plain ESM script without types
 import { allowedBranding, allowedReference, createCountriesServer } from '../scripts/serve.mjs';
@@ -64,15 +67,36 @@ test('[SIMULADO] proxy: rutas fuera de la lista no llegan a los servicios', asyn
 });
 
 test('[SIMULADO] estáticos: CSP estricta, nosniff y ningún archivo fuera de dist (traversal codificado, %zz)', async () => {
-  const page = await fetch(`${base}/countries/`);
-  if (page.status === 200) {
+  // A fixture build with a secret NEXT TO dist: every traversal below would reach it if the guard failed.
+  const tmp = mkdtempSync(join(tmpdir(), 'countries-dist-'));
+  mkdirSync(join(tmp, 'dist'));
+  writeFileSync(join(tmp, 'dist', 'index.html'), '<!doctype html><title>fixture</title>');
+  writeFileSync(join(tmp, 'secret.txt'), 'do not serve');
+  const fixture = createCountriesServer({ referenceUrl: 'http://127.0.0.1:9', brandingUrl: undefined, distDir: join(tmp, 'dist') });
+  const url = await listen(fixture);
+  try {
+    const page = await fetch(`${url}/countries/`);
+    assert.equal(page.status, 200);
+    assert.equal(await page.text(), '<!doctype html><title>fixture</title>');
     assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'self'; script-src 'self'.*object-src 'none'.*frame-ancestors 'none'/);
     assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
-  } else assert.equal(page.status, 404, 'sin build: 404');
-  for (const p of ['/countries/..%2f..%2fpackage.json', '/countries/%2e%2e/%2e%2e/package.json', '/countries/..%5c..%5cpackage.json', '/countries/%zz', '/package.json']) {
-    const r = await fetch(`${base}${p}`);
-    assert.equal(r.status, 404, p);
-  }
+    for (const p of ['/countries/..%2fsecret.txt', '/countries/%2e%2e/secret.txt', '/countries/..%5csecret.txt', '/countries/%zz', '/secret.txt']) {
+      const r = await fetch(`${url}${p}`);
+      assert.equal(r.status, 404, p);
+      assert.doesNotMatch(await r.text(), /do not serve/, p);
+    }
+  } finally { fixture.close(); rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('[SIMULADO] branding: un POST de otro sitio o sin JSON se rechaza y no llega al servicio', async () => {
+  const before = seen.brand.length;
+  const post = (headers: Record<string, string>) => fetch(`${base}/api/branding/login`, { method: 'POST', headers, body: '{"email":"x@y.example","password":"p"}' });
+  assert.equal((await post({ 'content-type': 'text/plain' })).status, 403, 'formulario text/plain');
+  assert.equal((await post({ 'content-type': 'application/json', origin: 'http://evil.example' })).status, 403, 'Origin ajeno');
+  assert.equal((await post({ 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' })).status, 403, 'Sec-Fetch-Site cross-site');
+  assert.equal(seen.brand.length, before, 'ninguno llegó al servicio de branding');
+  const host = new URL(base).host;
+  assert.equal((await post({ 'content-type': 'application/json', origin: `http://${host}`, 'sec-fetch-site': 'same-origin' })).status, 200, 'la propia pantalla sí');
 });
 
 test('[SIMULADO] UUID en mayúsculas es válido en la lista blanca (el cliente acepta ambos)', () => {

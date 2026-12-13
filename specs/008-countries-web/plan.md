@@ -23,6 +23,7 @@
 | Servidor | `web/scripts/serve.mjs` | Estáticos con CSP estricta; proxy `GET` con lista blanca hacia Reference; proxy acotado de sesión y temas hacia branding. |
 | Pruebas | `web/test/*.test.ts`, `web/e2e/*.spec.ts` | Unitarias y de contrato (Node), `[SIMULADO]` en tres navegadores, `[REAL]` contra los servicios reales. |
 | CI | `.github/workflows/web.yml` | Linux: instalación con lockfile, typecheck, unitarias, build y Playwright `[SIMULADO]` en tres navegadores. |
+| CI Python (control `product`) | `.github/workflows/python.yml`, `requirements-dev.txt` | Linux: la instalación del perfil `python-service` de AI-NATIVE y `pytest -q`, con el perfil fijado (v4.0.1) y con el propuesto en jlbellonGmail/ai-native#200. Diagnóstico: no es el gate L3. |
 
 ## Decisiones
 

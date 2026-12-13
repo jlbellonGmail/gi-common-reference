@@ -77,7 +77,7 @@ function forward(upstream, req, res, path, body, { cookies }) {
   r.end(body);
 }
 
-function serveStatic(res, pathname) {
+function serveStatic(res, pathname, dist) {
   if (!pathname.startsWith('/countries/')) return false;
   let rel;
   try { rel = decodeURIComponent(pathname.slice('/countries/'.length)); } catch { return false; }
@@ -91,7 +91,20 @@ function serveStatic(res, pathname) {
   return true;
 }
 
-export function createCountriesServer({ referenceUrl = process.env.GI_REFERENCE_URL ?? 'http://127.0.0.1:55480', brandingUrl = process.env.GI_BRANDING_URL } = {}) {
+/**
+ * A POST to the branding service only from this screen itself: a cross-site page could otherwise sign a visitor in
+ * or out (login CSRF), because the forwarded request always looks like JSON upstream. The browser tells the origin
+ * (Origin, Sec-Fetch-Site); the body must already be JSON.
+ */
+export function sameOriginJson(req) {
+  const site = req.headers['sec-fetch-site'];
+  if (site !== undefined && site !== 'same-origin' && site !== 'none') return false;
+  const origin = req.headers.origin;
+  if (origin !== undefined && origin !== `http://${req.headers.host}`) return false;
+  return /^application\/json(;|$)/i.test(req.headers['content-type'] ?? '');
+}
+
+export function createCountriesServer({ referenceUrl = process.env.GI_REFERENCE_URL ?? 'http://127.0.0.1:55480', brandingUrl = process.env.GI_BRANDING_URL, distDir = dist } = {}) {
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
@@ -104,10 +117,11 @@ export function createCountriesServer({ referenceUrl = process.env.GI_REFERENCE_
         if (!allowedBranding(req.method, url)) return send(res, 404, { error: 'not available through this screen' });
         // Without a branding service the screen uses the GI theme; the session endpoint says so.
         if (!brandingUrl) return send(res, 503, { backend: 'none', error: 'branding service not configured' });
+        if (req.method === 'POST' && !sameOriginJson(req)) return send(res, 403, { error: 'cross-site or non-JSON request refused' });
         const body = req.method === 'POST' ? await readBody(req) : undefined;
         return forward(brandingUrl, req, res, url.pathname, body, { cookies: true });
       }
-      if (req.method === 'GET' && serveStatic(res, url.pathname)) return;
+      if (req.method === 'GET' && serveStatic(res, url.pathname, distDir)) return;
       send(res, 404, 'not found', { 'content-type': 'text/plain; charset=utf-8' });
     } catch (e) {
       if (!res.headersSent) send(res, e?.status === 413 ? 413 : 500, { error: e?.status === 413 ? 'too large' : 'error' });

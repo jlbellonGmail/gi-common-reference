@@ -27,13 +27,14 @@ const country = (c: (typeof base)[number], locale?: string) => ({
   name: locale ? names[locale]![c.alpha2]![0] : null, official_name: locale ? names[locale]![c.alpha2]![1] : null,
 });
 
-interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean; branding: 'none' | 'supabase'; signedIn: boolean }
+interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean; branding: 'none' | 'supabase'; signedIn: boolean; regionsDelayMs: number }
 async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
-  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, branding: 'none', signedIn: false, ...opts };
+  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, branding: 'none', signedIn: false, regionsDelayMs: 0, ...opts };
   const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-  await page.route('**/v1/**', (route) => {
+  await page.route('**/v1/**', async (route) => {
     const url = new URL(route.request().url());
     sim.requests.push(url);
+    if (url.pathname === '/v1/regions' && sim.regionsDelayMs) await new Promise((r) => setTimeout(r, sim.regionsDelayMs));
     const p = url.searchParams;
     const lid = p.get('locale_id') ?? undefined;
     if (url.pathname === '/v1/locales/by-code/es') return json(route, { snapshot_version: 2, data: { locale_id: ES, code: 'es', status: 'active', iana_deprecated: false, replacement_locale_id: null } });
@@ -232,6 +233,18 @@ test('[SIMULADO] los filtros de la dirección valen solo para la primera carga',
   await expect(page.getByLabel('Region', { exact: true })).toHaveValue('');
   expect(sim.requests.filter((u) => u.pathname === '/v1/countries').at(-1)!.searchParams.has('region_id')).toBe(false);
   await expect(page.locator('#result-count')).toHaveText('4 of 4 countries');
+});
+
+test('[SIMULADO] un filtro cambiado durante la primera carga no deja vacías las listas de región y subregión', async ({ page }) => {
+  await simulate(page, { regionsDelayMs: 1500 });
+  await page.goto('/countries/');
+  // The first load is still waiting for the regions: this load aborts it.
+  await page.getByLabel('Estado').selectOption('all');
+  await ready(page);
+  await expect(page.locator('#result-count')).toHaveText('5 de 5 países');
+  await expect(page.getByLabel('Región', { exact: true }).locator('option')).toHaveText(['Todas', 'Américas', 'Europa']);
+  await expect(page.getByLabel('Subregión').locator('option')).toHaveText(['Todas', 'América del Sur', 'Europa meridional']);
+  await expect(page.locator('#countries-body tr', { hasText: 'Argentina' })).toContainText('Américas');
 });
 
 test('[SIMULADO] limpiar filtros conserva el tema elegido', async ({ page }) => {

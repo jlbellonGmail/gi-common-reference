@@ -1,9 +1,14 @@
 # CI Linux de las pruebas Python: los dos pasos del control `product` de AI-NATIVE (perfil python-service), la
 # instalación del perfil y `pytest -q`, en Ubuntu y sin el límite fijo de 10 minutos del gate L3. Este job NO es
 # el gate: el control `product` sigue en FAIL hasta que la plataforma publique el cambio y este repositorio lo adopte.
-#   v4.0.1     el perfil fijado hoy en ai-native.lock.json: pip install . -r requirements-dev.txt
-#   propuesto  el perfil del PR de AI-NATIVE (feature/l3-product-timeout): pip install -e . -r requirements-dev.txt,
-#              con el proyecto como `-e .[dev]` en requirements-dev (pip rechaza `-e .` junto con `.`)
+#   v4.0.1     el perfil fijado hoy en ai-native.lock.json: pip install . -r requirements-dev.txt. Diagnóstico ROJO
+#              esperado: 5 pruebas de tests/integration/test_release_incorporation.py fallan instaladas sin -e (la
+#              CLI busca docs/dependency-graph.json junto al paquete). Muestra por qué el perfil debe cambiar.
+#   propuesto  el perfil del PR de AI-NATIVE jlbellonGmail/ai-native#200: pip install -e . -r requirements-dev.txt,
+#              con el proyecto como `-e .[dev]` en requirements-dev (pip rechaza `-e .` junto con `.`). Es la que debe
+#              quedar en verde.
+# Requisitos de la suite (docs/desarrollo.md): la release de AI-NATIVE del lock en la caché (pruebas de contrato) y
+# la rama origin/develop (pruebas de aceptación que comparan contra ella).
 name: python
 
 on:
@@ -21,35 +26,54 @@ concurrency:
   group: python-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NODE_VERSION: 26.12.1
+
 jobs:
-  product:
-    name: product (${{ matrix.profile }}) — pytest -q en Linux
+  pytest:
+    name: pytest -q en Linux, perfil ${{ matrix.profile }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         profile: [v4.0.1, propuesto]
+    env:
+      PROFILE: ${{ matrix.profile }}
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: origin/develop para las pruebas de aceptación
+        run: git rev-parse --verify -q refs/remotes/origin/develop || git fetch --no-tags origin develop:refs/remotes/origin/develop
       - uses: actions/setup-python@v6
         with: { python-version: '3.14' }
-      - name: Instalación del perfil (${{ matrix.profile }})
-        env: { PROFILE: '${{ matrix.profile }}' }
+      - uses: actions/setup-node@v5
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - name: Release de AI-NATIVE fijada en el lock, en la caché
+        run: |
+          commit=$(node -p "require('./ai-native.lock.json').platform.commit")
+          git init -q "$RUNNER_TEMP/ai-native"
+          git -C "$RUNNER_TEMP/ai-native" fetch -q --depth 1 https://github.com/jlbellonGmail/ai-native.git "$commit"
+          git -C "$RUNNER_TEMP/ai-native" checkout -q FETCH_HEAD
+          node "$RUNNER_TEMP/ai-native/runtime/bootstrap/cli.mjs" sync --project .
+          git diff --exit-code
+      - name: Instalación del perfil
         run: |
           if [ "$PROFILE" = "v4.0.1" ]; then
             python -m pip install --quiet . -r requirements-dev.txt
           else
-            sed 's/^\.\[dev\]$/-e .[dev]/' requirements-dev.txt > requirements-dev.editable.txt
-            grep -qx -- '-e .\[dev\]' requirements-dev.editable.txt
+            sed 's/^\.\[dev\]$/-e .[dev]/' requirements-dev.txt > "$RUNNER_TEMP/requirements-dev.editable.txt"
+            grep -qx -- '-e .\[dev\]' "$RUNNER_TEMP/requirements-dev.editable.txt"
+            cp "$RUNNER_TEMP/requirements-dev.editable.txt" requirements-dev.editable.txt
             python -m pip install --quiet -e . -r requirements-dev.editable.txt
+            rm requirements-dev.editable.txt
           fi
       - name: pytest -q
-        run: pytest -q --junitxml=pytest-${{ matrix.profile }}.xml
+        run: pytest -q --junitxml="$RUNNER_TEMP/pytest-$PROFILE.xml"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pytest-${{ matrix.profile }}
-          path: pytest-${{ matrix.profile }}.xml
+          path: ${{ runner.temp }}/pytest-${{ matrix.profile }}.xml
           if-no-files-found: ignore
           retention-days: 14

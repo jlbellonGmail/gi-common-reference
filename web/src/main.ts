@@ -19,6 +19,8 @@ const localeIds = new Map<Locale, string | undefined>();
 let rows: Country[] = [];
 let snapshot: number | null | undefined;
 let lookups: Lookups = { regions: new Map(), subregions: new Map() };
+/** Locale whose region lookups are loaded; until a load completes them, every load asks for them again. */
+let lookupsFor: string | undefined;
 let session: Session = { backend: 'none', signedIn: false, tenantId: null, memberships: [] };
 let brandState: BrandState = { kind: 'gi', reason: 'no-session' };
 let loadSeq = 0;
@@ -104,7 +106,11 @@ function showError(e: unknown) {
   $<HTMLTableElement>('countries').setAttribute('aria-busy', 'false');
 }
 
-/** Loads the locale id, the region lookups and the countries; the last request wins, a failure shows no data. */
+/**
+ * Loads the locale id, the region lookups and the countries; the last request wins, a failure shows no data. The
+ * lookups are also loaded whenever the current locale has none yet: a load that aborts an earlier one (a filter
+ * changed while the page was still loading) must not leave the region and subregion lists empty.
+ */
 async function load({ lookupsToo = false } = {}): Promise<boolean | undefined> {
   const seq = ++loadSeq;
   inflight?.abort();
@@ -116,7 +122,7 @@ async function load({ lookupsToo = false } = {}): Promise<boolean | undefined> {
   try {
     if (!localeIds.has(locale)) localeIds.set(locale, await source.localeId(locale, ctl.signal));
     const lid = localeIds.get(locale);
-    if (lookupsToo) {
+    if (lookupsToo || lookupsFor !== locale) {
       // Inactive regions name the region of inactive countries; only active ones are offered as filters.
       const [regions, oldRegions, subregions, oldSubregions] = await Promise.all([
         source.regions(lid, ctl.signal), source.regions(lid, ctl.signal, 'inactive'),
@@ -128,6 +134,7 @@ async function load({ lookupsToo = false } = {}): Promise<boolean | undefined> {
       fillSubregions(subregions, controls.subregion.value || initialSubregion);
       initialRegion = '';
       initialSubregion = '';
+      lookupsFor = locale;
     }
     const result = await source.countries(query(), ctl.signal);
     if (seq !== loadSeq) return false;
