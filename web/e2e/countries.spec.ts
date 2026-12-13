@@ -77,7 +77,14 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
   return sim;
 }
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const noViolations = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(axeTags).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+// axe judges the page once its theme is applied: the catalog loads in parallel with the theme engine (main.ts), so a
+// fast state (an error) can appear before the GI theme is in place. The screen marks the applied theme on #app with
+// data-gi-brand-revision (brand.ts); fonts and running animations are awaited too. A wait for a state, not a retry.
+const themed = async (page: Page) => {
+  await expect(page.locator('#app[data-gi-brand-revision]')).toHaveCount(1);
+  await page.evaluate(async () => { await document.fonts.ready; await Promise.all(document.getAnimations().map((x) => x.finished.catch(() => undefined))); });
+};
+const noViolations = async (page: Page) => { await themed(page); expect((await new AxeBuilder({ page }).withTags(axeTags).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]); };
 const ready = (page: Page) => expect(page.locator('#countries')).toHaveAttribute('aria-busy', 'false');
 const rowNames = (page: Page) => page.locator('#countries-body th[scope=row]').allTextContents();
 
