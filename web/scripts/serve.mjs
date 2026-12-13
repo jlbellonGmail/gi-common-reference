@@ -14,7 +14,7 @@ const web = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const dist = join(web, 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Reference routes this screen uses, each with the query parameters its contract defines and a value check. */
 export const REFERENCE_ROUTES = [
@@ -66,7 +66,11 @@ function forward(upstream, req, res, path, body, { cookies }) {
     if (cookies && up.headers['set-cookie']) out['set-cookie'] = up.headers['set-cookie'];
     const chunks = [];
     up.on('data', (c) => chunks.push(c));
-    up.on('end', () => { const b = Buffer.concat(chunks); res.writeHead(up.statusCode ?? 502, { ...out, 'content-length': b.length }); res.end(b); });
+    up.on('end', () => { if (up.complete) { const b = Buffer.concat(chunks); res.writeHead(up.statusCode ?? 502, { ...out, 'content-length': b.length }); res.end(b); } });
+    // An upstream that drops the connection mid-body: 502, never a truncated body nor a hanging request.
+    const fail = () => { if (!res.headersSent) send(res, 502, { error: 'upstream unavailable' }); };
+    up.on('aborted', fail);
+    up.on('error', fail);
   });
   r.on('timeout', () => r.destroy(new Error('timeout')));
   r.on('error', () => { if (!res.headersSent) send(res, 502, { error: 'upstream unavailable' }); });
@@ -75,7 +79,9 @@ function forward(upstream, req, res, path, body, { cookies }) {
 
 function serveStatic(res, pathname) {
   if (!pathname.startsWith('/countries/')) return false;
-  let file = normalize(join(dist, decodeURIComponent(pathname.slice('/countries/'.length))));
+  let rel;
+  try { rel = decodeURIComponent(pathname.slice('/countries/'.length)); } catch { return false; }
+  let file = normalize(join(dist, rel));
   if (!file.startsWith(dist + sep) && file !== dist) return false;
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) return false;

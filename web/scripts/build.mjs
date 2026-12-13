@@ -20,6 +20,10 @@ cpSync(join(web, 'src', 'app.css'), join(dist, 'assets', 'app.css'));
 cpSync(join(nm, '@gi/components/dist/components.css'), join(dist, 'assets', 'components.css'));
 // Only the GI theme ships with the screen: tenant brands come from the branding service, never from this bundle.
 cpSync(join(nm, '@gi/tokens/dist/themes/gi'), join(dist, 'themes', 'gi'), { recursive: true });
+// The current GI revision's manifest at a fixed path, so the screen never hardcodes a revision number.
+const giRevisions = readdirSync(join(dist, 'themes', 'gi')).map((d) => /^r(\d+)$/.exec(d)?.[1]).filter(Boolean).map(Number).sort((a, b) => b - a);
+if (!giRevisions.length) throw new Error('@gi/tokens ships no GI theme revision');
+cpSync(join(dist, 'themes', 'gi', `r${giRevisions[0]}`, 'manifest.json'), join(dist, 'themes', 'gi', 'manifest.json'));
 
 // Inter Variable (OFL-1.1), woff2 only, the UI font decided in DESIGN-02.
 const inter = join(nm, '@fontsource-variable/inter');

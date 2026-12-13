@@ -6,7 +6,7 @@ import type { Country, Region, StatusFilter, Subregion } from './countries/contr
 import { searchCountries, sortByName } from './countries/search.ts';
 import { httpCountriesSource, SourceError, type CountriesQuery } from './countries/source.ts';
 import { renderCountriesTable } from './countries/table.ts';
-import { chooseTenant, createBrand, readSession, signIn, signOut, type BrandState, type Session } from './brand.ts';
+import { chooseTenant, createBrand, readSession, signIn, signOut, type BrandController, type BrandState, type Session } from './brand.ts';
 import { intlLocale, isLocale, t, type Key, type Locale } from './i18n.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,6 +22,11 @@ let lookups: Lookups = { regions: new Map(), subregions: new Map() };
 let session: Session = { backend: 'none', signedIn: false, tenantId: null, memberships: [] };
 let brandState: BrandState = { kind: 'gi', reason: 'no-session' };
 let loadSeq = 0;
+let brand: BrandController | undefined;
+let scheme: 'system' | 'light' | 'dark' = 'system';
+// Filters from the address apply to the first load only; afterwards the controls are the source of truth.
+let initialRegion = url.searchParams.get('region') ?? '';
+let initialSubregion = url.searchParams.get('subregion') ?? '';
 let inflight: AbortController | undefined;
 
 const controls = {
@@ -100,7 +105,7 @@ function showError(e: unknown) {
 }
 
 /** Loads the locale id, the region lookups and the countries; the last request wins, a failure shows no data. */
-async function load({ lookupsToo = false } = {}) {
+async function load({ lookupsToo = false } = {}): Promise<boolean | undefined> {
   const seq = ++loadSeq;
   inflight?.abort();
   const ctl = new AbortController();
@@ -112,20 +117,28 @@ async function load({ lookupsToo = false } = {}) {
     if (!localeIds.has(locale)) localeIds.set(locale, await source.localeId(locale, ctl.signal));
     const lid = localeIds.get(locale);
     if (lookupsToo) {
-      const [regions, subregions] = await Promise.all([source.regions(lid, ctl.signal), source.subregions(lid, undefined, ctl.signal)]);
+      // Inactive regions name the region of inactive countries; only active ones are offered as filters.
+      const [regions, oldRegions, subregions, oldSubregions] = await Promise.all([
+        source.regions(lid, ctl.signal), source.regions(lid, ctl.signal, 'inactive'),
+        source.subregions(lid, undefined, ctl.signal), source.subregions(lid, undefined, ctl.signal, 'inactive'),
+      ]);
       if (seq !== loadSeq) return;
-      lookups = { regions: new Map(regions.map((r) => [r.region_id, r])), subregions: new Map(subregions.map((s) => [s.subregion_id, s])) };
-      fillRegions(regions, controls.region.value || url.searchParams.get('region') || '');
-      fillSubregions(subregions, controls.subregion.value || url.searchParams.get('subregion') || '');
+      lookups = { regions: new Map([...oldRegions, ...regions].map((r) => [r.region_id, r])), subregions: new Map([...oldSubregions, ...subregions].map((s) => [s.subregion_id, s])) };
+      fillRegions(regions, controls.region.value || initialRegion);
+      fillSubregions(subregions, controls.subregion.value || initialSubregion);
+      initialRegion = '';
+      initialSubregion = '';
     }
     const result = await source.countries(query(), ctl.signal);
-    if (seq !== loadSeq) return;
+    if (seq !== loadSeq) return false;
     rows = result.countries;
     snapshot = result.snapshotVersion;
     render();
+    return true;
   } catch (e) {
-    if ((e as Error).name === 'AbortError' || seq !== loadSeq) return;
+    if ((e as Error).name === 'AbortError' || seq !== loadSeq) return false;
     showError(e);
+    return false;
   }
 }
 
@@ -157,11 +170,41 @@ function showSession() {
   sel.disabled = session.memberships.length < 2;
 }
 
-async function refreshBrand(brand: Awaited<ReturnType<typeof createBrand>>) {
+async function refreshBrand() {
   session = await readSession();
   showSession();
+  if (!brand) { brandState = { kind: 'gi', reason: 'unavailable' }; describeBrand(); return; }
   brandState = await brand.apply(session);
   describeBrand();
+}
+
+/** Every handler is in place before the first request, so nothing the user does while loading is lost. */
+function wire() {
+  $('filters').addEventListener('submit', (e) => e.preventDefault());
+  controls.search.addEventListener('input', () => { if (rows.length || snapshot !== undefined) render(); });
+  controls.status.addEventListener('change', () => void load());
+  controls.region.addEventListener('change', () => { fillSubregions([...lookups.subregions.values()], ''); void load(); });
+  controls.subregion.addEventListener('change', () => void load());
+  controls.locale.addEventListener('change', () => { locale = isLocale(controls.locale.value) ? controls.locale.value : 'es'; translatePage(); describeBrand(); showSession(); void load({ lookupsToo: true }); });
+  controls.scheme.addEventListener('change', () => { scheme = controls.scheme.value as typeof scheme; void brand?.setScheme(scheme); });
+  $('filters').addEventListener('reset', () => {
+    // After the browser resets the fields: back to the defaults, keeping language and theme.
+    setTimeout(() => { controls.locale.value = locale; controls.scheme.value = scheme; controls.status.value = 'active'; controls.region.value = ''; fillSubregions([...lookups.subregions.values()], ''); void load(); });
+  });
+  // The retry button disappears with the error: on success the focus moves to the results, never to the page.
+  $('retry').addEventListener('click', async () => {
+    if (await load({ lookupsToo: true })) ($('table-region').hidden ? $('result-count') : $('table-region')).focus();
+  });
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ok = await signIn($<HTMLInputElement>('login-email').value, $<HTMLInputElement>('login-password').value).catch(() => false);
+    $<HTMLInputElement>('login-password').value = '';
+    $('login-error').hidden = ok;
+    $('login-error').textContent = ok ? '' : tr('session.failed');
+    if (ok) { await refreshBrand(); (($<HTMLSelectElement>('tenant').disabled ? $('sign-out') : $('tenant')) as HTMLElement).focus(); }
+  });
+  $('sign-out').addEventListener('click', async () => { await signOut(); await refreshBrand(); $('login-email').focus(); });
+  $('tenant').addEventListener('change', async () => { chooseTenant($<HTMLSelectElement>('tenant').value); await refreshBrand(); });
 }
 
 async function main() {
@@ -170,31 +213,15 @@ async function main() {
   if (initialStatus && STATUS.includes(initialStatus as StatusFilter)) controls.status.value = initialStatus;
   controls.locale.value = locale;
   controls.search.value = url.searchParams.get('q') ?? '';
-  const brand = await createBrand($('app'), (code) => { $('brand-status').textContent = tr('brand.error', { code }); });
-  await Promise.all([refreshBrand(brand), load({ lookupsToo: true })]);
-
-  controls.search.addEventListener('input', () => { if (rows.length || snapshot !== undefined) render(); });
-  controls.status.addEventListener('change', () => void load());
-  controls.region.addEventListener('change', () => { fillSubregions([...lookups.subregions.values()], ''); void load(); });
-  controls.subregion.addEventListener('change', () => void load());
-  controls.locale.addEventListener('change', () => { locale = isLocale(controls.locale.value) ? controls.locale.value : 'es'; translatePage(); describeBrand(); showSession(); void load({ lookupsToo: true }); });
-  controls.scheme.addEventListener('change', () => void brand.setScheme(controls.scheme.value as 'system' | 'light' | 'dark'));
-  $('filters').addEventListener('submit', (e) => e.preventDefault());
-  $('filters').addEventListener('reset', () => {
-    // After the browser resets the fields: back to the defaults, keeping language and theme.
-    setTimeout(() => { controls.locale.value = locale; controls.status.value = 'active'; controls.region.value = ''; fillSubregions([...lookups.subregions.values()], ''); void load(); });
-  });
-  $('retry').addEventListener('click', () => void load({ lookupsToo: true }));
-  $('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const ok = await signIn($<HTMLInputElement>('login-email').value, $<HTMLInputElement>('login-password').value).catch(() => false);
-    $<HTMLInputElement>('login-password').value = '';
-    $('login-error').hidden = ok;
-    $('login-error').textContent = ok ? '' : tr('session.failed');
-    if (ok) { await refreshBrand(brand); $('tenant').focus(); }
-  });
-  $('sign-out').addEventListener('click', async () => { await signOut(); await refreshBrand(brand); $('login-email').focus(); });
-  $('tenant').addEventListener('change', async () => { chooseTenant($<HTMLSelectElement>('tenant').value); await refreshBrand(brand); });
+  wire();
+  // The catalog does not wait for the brand, and a brand failure does not stop the catalog.
+  const data = load({ lookupsToo: true });
+  try {
+    brand = await createBrand($('app'), (code) => { $('brand-status').textContent = tr('brand.error', { code }); });
+  } catch {
+    brand = undefined;
+  }
+  await Promise.all([refreshBrand(), data]);
 }
 
 void main();

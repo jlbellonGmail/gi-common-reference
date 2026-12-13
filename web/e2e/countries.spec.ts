@@ -9,6 +9,8 @@ const AMERICAS = '00000000-0000-4000-8000-0000000000a1';
 const EUROPE = '00000000-0000-4000-8000-0000000000e1';
 const SOUTH = '00000000-0000-4000-8000-0000000000b1';
 const SOUTH_EU = '00000000-0000-4000-8000-0000000000b2';
+const RETIRED = '00000000-0000-4000-8000-0000000000c1';
+const TENANT = '0e300000-0000-4000-8000-0000000000ff';
 const names: Record<string, Record<string, [string | null, string | null]>> = {
   [ES]: { AR: ['Argentina', 'República Argentina'], PE: ['Perú', 'República del Perú'], ES: ['España', 'Reino de España'], XK: [null, null], YU: ['Yugoslavia', null] },
   [EN]: { AR: ['Argentina', 'Argentine Republic'], PE: ['Peru', 'Republic of Peru'], ES: ['Spain', 'Kingdom of Spain'], XK: [null, null], YU: ['Yugoslavia', null] },
@@ -18,16 +20,16 @@ const base = [
   { alpha2: 'PE', alpha3: 'PER', numeric_code: '604', calling_code: '51', region_id: AMERICAS, subregion_id: SOUTH, status: 'active' },
   { alpha2: 'ES', alpha3: 'ESP', numeric_code: '724', calling_code: '34', region_id: EUROPE, subregion_id: SOUTH_EU, status: 'active' },
   { alpha2: 'XK', alpha3: 'XKX', numeric_code: '000', calling_code: null, region_id: EUROPE, subregion_id: null, status: 'active' },
-  { alpha2: 'YU', alpha3: 'YUG', numeric_code: '891', calling_code: null, region_id: null, subregion_id: null, status: 'inactive' },
+  { alpha2: 'YU', alpha3: 'YUG', numeric_code: '891', calling_code: null, region_id: RETIRED, subregion_id: null, status: 'inactive' },
 ] as const;
 const country = (c: (typeof base)[number], locale?: string) => ({
   country_id: `00000000-0000-4000-8000-${c.numeric_code.padStart(12, '0')}`, ...c, replacement_country_ids: [],
   name: locale ? names[locale]![c.alpha2]![0] : null, official_name: locale ? names[locale]![c.alpha2]![1] : null,
 });
 
-interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean }
+interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean; branding: 'none' | 'supabase'; signedIn: boolean }
 async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
-  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, ...opts };
+  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, branding: 'none', signedIn: false, ...opts };
   const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/v1/**', (route) => {
     const url = new URL(route.request().url());
@@ -36,6 +38,10 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
     const lid = p.get('locale_id') ?? undefined;
     if (url.pathname === '/v1/locales/by-code/es') return json(route, { snapshot_version: 2, data: { locale_id: ES, code: 'es', status: 'active', iana_deprecated: false, replacement_locale_id: null } });
     if (url.pathname === '/v1/locales/by-code/en') return json(route, { snapshot_version: 2, data: { locale_id: EN, code: 'en', status: 'active', iana_deprecated: false, replacement_locale_id: null } });
+    if (url.pathname === '/v1/regions' && p.get('status') === 'inactive') return json(route, { snapshot_version: 1, data: [
+      { region_id: RETIRED, code: null, status: 'inactive', replacement_region_id: null, name: lid ? 'Región retirada (simulada)' : null },
+    ] });
+    if (url.pathname === '/v1/subregions' && p.get('status') === 'inactive') return json(route, { snapshot_version: 1, data: [] });
     if (url.pathname === '/v1/regions') return json(route, { snapshot_version: 1, data: [
       { region_id: AMERICAS, code: '019', status: 'active', replacement_region_id: null, name: lid === EN ? 'Americas' : lid ? 'Américas' : null },
       { region_id: EUROPE, code: '150', status: 'active', replacement_region_id: null, name: lid === EN ? 'Europe' : lid ? 'Europa' : null },
@@ -54,10 +60,23 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
     }
     return json(route, { detail: 'not simulated' }, 404);
   });
-  // No branding service in these tests: the screen must keep the GI theme and say why.
-  await page.route('**/api/**', (route) => json(route, { backend: 'none', error: 'branding service not configured' }, 503));
+  // Branding: none (GI theme, and the screen says why) or a SIMULATED Supabase session with one membership whose
+  // tenant has no published brand (the real brand path is the [REAL] acceptance).
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (sim.branding === 'none') return json(route, { backend: 'none', error: 'branding service not configured' }, 503);
+    if (path === '/api/branding/login') { sim.signedIn = true; return json(route, { ok: true }); }
+    if (path === '/api/branding/logout') { sim.signedIn = false; return json(route, { ok: true }); }
+    if (path === '/api/branding/session') return sim.signedIn
+      ? json(route, { backend: 'supabase', email: 'persona@ejemplo.example', tenantId: TENANT, memberships: [{ tenantId: TENANT, role: 'viewer', name: 'Tenant simulado' }] })
+      : json(route, { backend: 'supabase', error: 'no session' }, 401);
+    if (path === `/api/themes/${TENANT}/active`) return json(route, { error: 'no active revision' }, 404);
+    return json(route, { error: 'not simulated' }, 404);
+  });
   return sim;
 }
+const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const noViolations = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(axeTags).analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 const ready = (page: Page) => expect(page.locator('#countries')).toHaveAttribute('aria-busy', 'false');
 const rowNames = (page: Page) => page.locator('#countries-body th[scope=row]').allTextContents();
 
@@ -99,7 +118,11 @@ test('[SIMULADO] búsqueda local sin acentos y por códigos; filtros envían sol
   await page.getByLabel('Estado').selectOption('all');
   await ready(page);
   await expect(page.locator('#result-count')).toHaveText('5 de 5 países');
-  await expect(page.locator('#countries-body tr', { hasText: 'YUG' }).locator('td').last()).toHaveText('Inactivo');
+  const yu = page.locator('#countries-body tr', { hasText: 'YUG' }).locator('td');
+  await expect(yu.last()).toHaveText('Inactivo');
+  // An inactive region still names its countries, but is not offered as a filter.
+  await expect(yu.nth(5)).toHaveText('Región retirada (simulada)');
+  await expect(page.getByLabel('Región', { exact: true }).locator('option')).toHaveText(['Todas', 'Américas', 'Europa']);
   await page.getByLabel('Región', { exact: true }).selectOption({ label: 'Américas' });
   await ready(page);
   await expect(page.locator('#result-count')).toHaveText('2 de 2 países');
@@ -144,6 +167,15 @@ test('[SIMULADO] error del servicio: sin datos parciales, alerta y reintento', a
   await ready(page);
   await expect(page.locator('#error')).toBeHidden();
   await expect(page.locator('#result-count')).toHaveText('4 de 4 países');
+  await expect(page.locator('#table-region')).toBeFocused();
+});
+
+// axe runs last in its test: Firefox 1572 on Windows crashed the page when it was used after an axe run.
+test('[SIMULADO] estado de error: axe WCAG 2.2 AA sin violaciones', async ({ page }) => {
+  await simulate(page, { failCountries: 1 });
+  await page.goto('/countries/');
+  await expect(page.locator('#error')).toBeVisible();
+  await noViolations(page);
 });
 
 test('[SIMULADO] respuesta que no cumple el contrato: se rechaza entera, sin filas', async ({ page }) => {
@@ -180,6 +212,60 @@ test('[SIMULADO] catálogo sin snapshot incorporado: estado vacío explícito', 
   await ready(page);
   await expect(page.locator('#empty')).toHaveText('El catálogo todavía no tiene países incorporados.');
   await expect(page.locator('#snapshot')).toHaveText('Versión del catálogo: sin snapshot');
+  await noViolations(page);
+});
+
+test('[SIMULADO] los filtros de la dirección valen solo para la primera carga', async ({ page }) => {
+  const sim = await simulate(page);
+  await page.goto(`/countries/?region=${AMERICAS}`);
+  await ready(page);
+  await expect(page.locator('#result-count')).toHaveText('2 de 2 países');
+  await page.getByLabel('Región', { exact: true }).selectOption('');
+  await ready(page);
+  await page.getByLabel('Idioma').selectOption('en');
+  await ready(page);
+  await expect(page.getByLabel('Region', { exact: true })).toHaveValue('');
+  expect(sim.requests.filter((u) => u.pathname === '/v1/countries').at(-1)!.searchParams.has('region_id')).toBe(false);
+  await expect(page.locator('#result-count')).toHaveText('4 of 4 countries');
+});
+
+test('[SIMULADO] limpiar filtros conserva el tema elegido', async ({ page }) => {
+  await simulate(page);
+  await page.goto('/countries/');
+  await ready(page);
+  await page.getByLabel('Tema').selectOption('dark');
+  await expect(page.locator('#app')).toHaveAttribute('data-gi-scheme', 'dark');
+  await page.getByLabel('Estado').selectOption('all');
+  await ready(page);
+  await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+  await ready(page);
+  await expect(page.getByLabel('Tema')).toHaveValue('dark');
+  await expect(page.locator('#app')).toHaveAttribute('data-gi-scheme', 'dark');
+  await expect(page.getByLabel('Estado')).toHaveValue('active');
+});
+
+test('[SIMULADO] formulario de inicio de sesión: axe WCAG 2.2 AA sin violaciones', async ({ page }) => {
+  await simulate(page, { branding: 'supabase' });
+  await page.goto('/countries/');
+  await ready(page);
+  await expect(page.locator('#login-form')).toBeVisible();
+  await noViolations(page);
+});
+
+test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tenant sin marca publicada', async ({ page }) => {
+  await simulate(page, { branding: 'supabase' });
+  await page.goto('/countries/');
+  await ready(page);
+  await expect(page.locator('#brand-status')).toHaveText('Sin sesión: se usa el tema GI. Iniciá sesión para ver la marca de tu tenant.');
+  await expect(page.locator('#login-form')).toBeVisible();
+  await page.getByLabel('Correo', { exact: true }).fill('persona@ejemplo.example');
+  await page.getByLabel('Contraseña').fill('simulada');
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await expect(page.locator('#account-email')).toHaveText('Sesión de persona@ejemplo.example');
+  // One membership: the tenant selector is disabled, so the focus goes to «Cerrar sesión», never to the page.
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeFocused();
+  await expect(page.locator('#brand-status')).toHaveText('El tenant no tiene una marca publicada: se usa el tema GI.');
+  await noViolations(page);
 });
 
 test('[SIMULADO] reflow a 320 px: sin desplazamiento horizontal de la página; la tabla se desplaza en su región', async ({ page }) => {

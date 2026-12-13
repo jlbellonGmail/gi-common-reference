@@ -53,7 +53,11 @@ export interface BrandController {
 }
 
 export async function createBrand(scope: HTMLElement, onError: (code: string) => void): Promise<BrandController> {
-  const gi = (await (await fetch('/countries/themes/gi/r1/manifest.json')).json()) as ThemeManifestV1;
+  // The GI theme shipped with this build (scripts/build.mjs copies its current manifest here). Without it the
+  // caller shows the failure and still serves the catalog.
+  const res = await fetch('/countries/themes/gi/manifest.json');
+  if (!res.ok) throw new Error(`GI theme manifest: HTTP ${res.status}`);
+  const gi = (await res.json()) as ThemeManifestV1;
   let allowed = 'gi';
   let logoUrl: string | undefined;
   let prefs: UserPreferences = { v: 1, scheme: 'system', contrast: 'system', motion: 'system' };

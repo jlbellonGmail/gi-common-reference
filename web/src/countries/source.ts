@@ -8,8 +8,9 @@ export interface CountriesResult { snapshotVersion: number | null; countries: Co
 
 export interface CountriesSource {
   countries(query: CountriesQuery, signal?: AbortSignal): Promise<CountriesResult>;
-  regions(localeId: string | undefined, signal?: AbortSignal): Promise<Region[]>;
-  subregions(localeId: string | undefined, regionId: string | undefined, signal?: AbortSignal): Promise<Subregion[]>;
+  /** Regions of one status (the contract filters by one value; the lookups of inactive countries need both). */
+  regions(localeId: string | undefined, signal?: AbortSignal, status?: 'active' | 'inactive'): Promise<Region[]>;
+  subregions(localeId: string | undefined, regionId: string | undefined, signal?: AbortSignal, status?: 'active' | 'inactive'): Promise<Subregion[]>;
   localeId(code: string, signal?: AbortSignal): Promise<string | undefined>;
 }
 
@@ -60,13 +61,13 @@ export function httpCountriesSource(base = '', fetchFn: typeof fetch = fetch): C
       const env = parseList<'Country', Country>('Country', body);
       return { snapshotVersion: env.snapshot_version, countries: env.data };
     }),
-    regions: (l, signal) => wrap(async () => {
-      const body = await get(`/v1/regions?status=active${l ? `&${locale(l)}` : ''}`, signal);
+    regions: (l, signal, status = 'active') => wrap(async () => {
+      const body = await get(`/v1/regions?status=${status === 'inactive' ? 'inactive' : 'active'}${l ? `&${locale(l)}` : ''}`, signal);
       if (body === undefined) throw new SourceError('HTTP 404', 404);
       return parseList<'Region', Region>('Region', body).data;
     }),
-    subregions: (l, regionId, signal) => wrap(async () => {
-      const p = new URLSearchParams({ status: 'active' });
+    subregions: (l, regionId, signal, status = 'active') => wrap(async () => {
+      const p = new URLSearchParams({ status: status === 'inactive' ? 'inactive' : 'active' });
       const region = id(regionId, 'region_id');
       if (region) p.set('region_id', region);
       const lid = id(l, 'locale_id');

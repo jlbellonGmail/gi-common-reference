@@ -25,7 +25,7 @@ test('[SIMULADO] lista blanca de branding: sesión y temas publicados; nada que 
   assert.ok(okB('GET', `/api/themes/${U}/active`));
   assert.ok(okB('GET', `/api/themes/${U}/r3/base.0123456789ab.css`));
   assert.ok(okB('GET', `/api/themes/${U}/r3/logo-light.0123456789ab.svg`));
-  const denied: [string, string][] = [['POST', '/api/branding/drafts'], ['POST', `/api/branding/drafts/${U}/publish`], ['POST', '/api/branding/rollback'], ['POST', '/api/branding/assets'], ['GET', '/api/branding/history'], ['GET', '/api/branding/session?x=1'], ['DELETE', '/api/branding/session'], ['GET', '/api/themes/../secrets']];
+  const denied: [string, string][] = [['POST', '/api/branding/drafts'], ['POST', `/api/branding/drafts/${U}/publish`], ['POST', '/api/branding/rollback'], ['POST', '/api/branding/assets'], ['GET', '/api/branding/history'], ['GET', '/api/branding/session?x=1'], ['DELETE', '/api/branding/session'], ['GET', '/api/themes/..%2fsecrets/active'], ['GET', '/api/themes/a/r1/..%2f..%2fbranding%2fhistory']];
   for (const [m, p] of denied) assert.equal(okB(m, p), false, `${m} ${p}`);
 });
 
@@ -61,6 +61,22 @@ test('[SIMULADO] proxy: rutas fuera de la lista no llegan a los servicios', asyn
   assert.equal((await fetch(`${base}/v1/countries?status=all`, { method: 'POST' })).status, 405);
   assert.equal((await fetch(`${base}/api/branding/drafts`, { method: 'POST', body: '{}' })).status, 404);
   assert.deepEqual({ ref: seen.ref.length, brand: seen.brand.length }, before);
+});
+
+test('[SIMULADO] estáticos: CSP estricta, nosniff y ningún archivo fuera de dist (traversal codificado, %zz)', async () => {
+  const page = await fetch(`${base}/countries/`);
+  if (page.status === 200) {
+    assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'self'; script-src 'self'.*object-src 'none'.*frame-ancestors 'none'/);
+    assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+  } else assert.equal(page.status, 404, 'sin build: 404');
+  for (const p of ['/countries/..%2f..%2fpackage.json', '/countries/%2e%2e/%2e%2e/package.json', '/countries/..%5c..%5cpackage.json', '/countries/%zz', '/package.json']) {
+    const r = await fetch(`${base}${p}`);
+    assert.equal(r.status, 404, p);
+  }
+});
+
+test('[SIMULADO] UUID en mayúsculas es válido en la lista blanca (el cliente acepta ambos)', () => {
+  assert.ok(ok('GET', `/v1/countries?status=all&region_id=${U.toUpperCase()}`));
 });
 
 test('[SIMULADO] sin servicio de branding configurado la sesión responde 503 y la pantalla usa el tema GI', async () => {

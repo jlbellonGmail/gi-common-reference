@@ -9,7 +9,8 @@ import { expect, request, test, type APIRequestContext, type Page } from '@playw
 interface User { key: string; email: string; password: string; tenant: 'a' | 'b' | null }
 const file = process.env.GI_E3_USERS;
 const brandingUrl = process.env.GI_BRANDING_URL;
-test.skip(!file || !brandingUrl, 'GI_E3_USERS y GI_BRANDING_URL son obligatorios para la aceptación real');
+// Missing configuration fails: an acceptance run that executes nothing must not end green.
+if (!file || !brandingUrl) throw new Error('[REAL] GI_E3_USERS y GI_BRANDING_URL son obligatorios para la aceptación real');
 const secrets = file ? (JSON.parse(readFileSync(file, 'utf8')) as { users: User[]; tenants: Record<'a' | 'b', { id: string; name: string }> }) : undefined;
 const user = (key: string) => secrets!.users.find((u) => u.key === key)!;
 const tenant = (t: 'a' | 'b') => secrets!.tenants[t];
@@ -91,6 +92,8 @@ test('[REAL] CA-3: la pantalla refleja la revisión publicada del tenant, una nu
 
   // Publish a new revision of B through the branding service (as B's brand administrator).
   const api = await adminApi('admin.b');
+  let publishedRevision: number | undefined;
+  let restored = false;
   try {
     const session = (await (await api.get('/api/branding/session')).json()) as { tokenVersion: string };
     const spec = { schemaVersion: 1, tenantId: B.id, revision: 1, baseTokenVersion: session.tokenVersion, brand: { seedSrgb: '#0d7a72', radiusPreset: 'rounded', fontPreset: 'gi', displayName: B.name }, defaults: { scheme: 'light', contrast: 'standard', density: 'comfortable' } };
@@ -100,6 +103,7 @@ test('[REAL] CA-3: la pantalla refleja la revisión publicada del tenant, una nu
     const published = await api.post(`/api/branding/drafts/${draftId}/publish`, { data: { expectedActive: before } });
     expect(published.status(), await published.text()).toBe(200);
     const { revision } = (await published.json()) as { revision: number };
+    publishedRevision = revision;
     expect(revision).toBeGreaterThan(before);
 
     await page.reload();
@@ -124,11 +128,16 @@ test('[REAL] CA-3: la pantalla refleja la revisión publicada del tenant, una nu
     // Restore the previous revision (pointer rollback); the screen follows.
     const rollback = await api.post('/api/branding/rollback', { data: { toRevision: before, expectedActive: revision } });
     expect(rollback.status(), await rollback.text()).toBe(200);
+    restored = true;
     await page.reload();
     await ready(page);
     await expect(page.locator('#app')).toHaveAttribute('data-gi-brand-revision', String(before));
     await expect(page.locator('#brand-status')).toHaveText(`Marca de ${B.name}, revisión publicada ${before}.`);
-  } finally { await api.dispose(); }
+  } finally {
+    // A failed assertion must not leave the test revision published: restore the previous one.
+    if (publishedRevision !== undefined && !restored) await api.post('/api/branding/rollback', { data: { toRevision: before, expectedActive: publishedRevision } }).catch(() => undefined);
+    await api.dispose();
+  }
 });
 
 test('[REAL] usuario sin membresía: tema GI y catálogo igual', async ({ page }) => {
