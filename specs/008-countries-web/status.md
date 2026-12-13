@@ -21,7 +21,7 @@ Estado vivo y verificable (AGENTS.md). El estado sale de este archivo, `tasks.md
 
 ## Evidencia por task (12–13/12/2026; Windows 11 y CI Linux, Node 26.12.1)
 
-Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES_REQUESTED, sin bloqueantes. Los hallazgos importantes y los menores aplicables se corrigieron en `c7c6706` y en el commit siguiente. Segunda revisión independiente sobre `f149b77` (13/12/2026): CHANGES_REQUESTED, sin bloqueantes (1 HIGH, 3 MEDIUM, 3 LOW), corregidos en `3f95e80`, `da7c56d` y `3ef8731`. Tercera, del delta hasta `9471b7b`: CHANGES_REQUESTED (2 MEDIUM: runs sin citar y causa del fallo de WebKit afirmada; 3 LOW), corregida en `a8d0668`. Cuarta, del PR completo sobre `fbc53c7`: CHANGES_REQUESTED, sin HIGH (1 MEDIUM: excepción de Firefox no reflejada en CA-4; 7 LOW), corregida en el commit siguiente. Ver la tabla final.
+Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES_REQUESTED, sin bloqueantes. Los hallazgos importantes y los menores aplicables se corrigieron en `c7c6706` y en el commit siguiente. Segunda revisión independiente sobre `f149b77` (13/12/2026): CHANGES_REQUESTED, sin bloqueantes (1 HIGH, 3 MEDIUM, 3 LOW), corregidos en `3f95e80`, `da7c56d` y `3ef8731`. Tercera, del delta hasta `9471b7b`: CHANGES_REQUESTED (2 MEDIUM: runs sin citar y causa del fallo de WebKit afirmada; 3 LOW), corregida en `a8d0668`. Cuarta, del PR completo sobre `fbc53c7`: CHANGES_REQUESTED, sin HIGH (1 MEDIUM: excepción de Firefox no reflejada en CA-4; 7 LOW), corregida en `5cf0571`; su verificación dio APPROVED con 4 LOW, corregidos en el commit siguiente. Ver la tabla final.
 
 ### T1 — contrato, fuente y búsqueda (done)
 - `npm test` → 30/30 PASS en local (28 en CI Linux run 49118511919 sobre `a8d0668`; la cuarta revisión sumó las de Host no loopback y CSP de los temas).
@@ -51,20 +51,20 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 - Un filtro cambiado durante la primera carga ya no deja vacías las listas de región y subregión: se vuelven a pedir mientras falten para el idioma (prueba `[SIMULADO]` que falla sin el cambio).
 
 ### T4 — navegador y CI (done)
-- `npx playwright test` `[SIMULADO]` en Chromium, Firefox y WebKit: 15 pruebas por navegador. CI Linux run 49100861642 sobre `9471b7b`: 44 PASS y 1 omitida; el run sobre el último commit se cita en el PR.
+- `npx playwright test` `[SIMULADO]` en Chromium, Firefox y WebKit: 16 pruebas por navegador (47 PASS y 1 omitida). CI Linux run 49100861642 sobre `9471b7b`: 44 PASS y 1 omitida; el run sobre el último commit se cita en el PR.
   - axe WCAG 2.2 AA en datos (claro y oscuro), vacío, error, formulario de inicio de sesión y sesión iniciada.
   - Teclado y reflow a 320 px.
   - Error con reintento y foco, y respuesta fuera de contrato.
   - Filtros e idioma.
-  - Sesión con tenant sin marca.
+  - Sesión con tenant sin marca, y un logout que el servicio no pudo cerrar (se informa; la sesión sigue a la vista). Esta última falla sin el aviso y pasa con él.
 - **Excepción declarada en CA-4.** Firefox 1572 (build de Playwright) cierra el proceso de la página («Page crashed») mientras axe evalúa los estados de error y de sesión iniciada.
   - Se reproduce en Windows y en CI Linux.
-  - Bisección regla por regla (13/12/2026, 70 reglas): cada una de seis reglas ARIA (aria-allowed-attr, aria-conditional-attr, aria-prohibited-attr, label-content-name-mismatch, nested-interactive y target-size) lo dispara sola.
+  - Bisección regla por regla (13/12/2026, 70 reglas, Windows local, script temporal no versionado; observación del autor): cada una de seis reglas de axe (aria-allowed-attr, aria-conditional-attr, aria-prohibited-attr, label-content-name-mismatch, nested-interactive y target-size) lo dispara sola.
   - El mismo marcado pasa axe en el estado de datos en Firefox, y en todos los estados en Chromium y WebKit.
-  - Con sesión iniciada, Firefox ahora corre todas las demás reglas WCAG 2.2 AA, seleccionadas por nombre (3/3 corridas). En el estado de error sigue cerrándose de forma reproducible aun sin esas seis reglas, mientras que las mismas reglas en una página nueva del mismo estado no lo cierran: ahí se omite solo la ejecución de axe en Firefox. No hay reintentos.
+  - Con sesión iniciada, Firefox ahora corre todas las demás reglas WCAG 2.2 AA, seleccionadas por nombre (3/3 corridas locales en Windows; el CI Linux lo corre en cada run). En el estado de error sigue cerrándose (3/3 locales) aun sin esas seis reglas, mientras que las mismas reglas en una página nueva del mismo estado no lo cierran (observación del autor, script no versionado): ahí se omite solo la ejecución de axe en Firefox. No hay reintentos.
 - Las pausas del loopback de la estación Windows causaron timeouts en algunas corridas locales (de nuevo el 13/12: 19 `page.goto` vencidos en una corrida completa local, en pruebas no tocadas). La evidencia de los tres navegadores es el CI Linux.
-- WebKit informó una vez `color-contrast` en el estado de error (run 49099817078 sobre `da7c56d`, mismo código web que pasó en `3f95e80`). Causa no demostrada; hipótesis: la página sin tema todavía (el catálogo y el motor de tema cargan en paralelo) o un color a mitad de una transición de 150 ms. Todas las pruebas de axe esperan ahora una página asentada: tema aplicado (`data-gi-brand-revision` en `#app`, que `brand.ts` pone en todos los caminos), fuentes cargadas y ninguna animación en curso. Es la espera de un estado, no un reintento. Local, un worker: 11 PASS y 1 omitida.
-- `npm run e2e:real` `[REAL]` → 4/4 PASS sobre `c7c6706`, de nuevo 4/4 el 13/12/2026 sobre `3f95e80` con la demo conjunta y el rol de la API de marca acotado a branding (`gi_branding_runtime`), y 4/4 sobre `a8d0668` tras rotar la contraseña de esa API y aplicar la identidad atada a la sesión de Auth (gi-core/006 del Design System, `550830d`), contra la API de Reference (release PREP v1.0.0 incorporado, `INTEGRO`) y el servicio de branding sobre Supabase gi-dev:
+- WebKit informó una vez `color-contrast` en el estado de error (run 49099817078 sobre `da7c56d`, mismo código web que pasó en `3f95e80`). Causa no demostrada; hipótesis: la página sin tema todavía (el catálogo y el motor de tema cargan en paralelo) o un color a mitad de una transición de 150 ms. Todas las pruebas de axe esperan ahora una página asentada: tema aplicado (`data-gi-brand-revision` en `#app`, que `brand.ts` pone en todos los caminos), fuentes cargadas y ninguna animación en curso. Es la espera de un estado, no un reintento. Local, un worker: 11 PASS y 1 omitida. Volvió a ocurrir una vez, con la espera ya incorporada (run 49132499749 sobre `5cf0571`, 1 nodo); en local, 15 de 15 corridas de WebKit sin violaciones. La causa sigue sin demostrarse: la aserción ahora informa el nodo, los colores y la razón, para que una próxima ocurrencia la muestre.
+- `npm run e2e:real` `[REAL]` → 4/4 PASS sobre `c7c6706`, de nuevo 4/4 el 13/12/2026 sobre `3f95e80` con la demo conjunta y el rol de la API de marca acotado a branding (`gi_branding_runtime`), 4/4 sobre `5cf0571` (Host solo loopback, CSP de temas y aviso de logout) con gi-core/007, y 4/4 sobre `a8d0668` tras rotar la contraseña de esa API y aplicar la identidad atada a la sesión de Auth (gi-core/006 del Design System, `550830d`), contra la API de Reference (release PREP v1.0.0 incorporado, `INTEGRO`) y el servicio de branding sobre Supabase gi-dev:
   - CA-1: 249 países, snapshot de la API y AR = «Argentina» en `es` y `en`.
   - CA-2: Américas + «América Latina y el Caribe». `region_id` y `subregion_id` se envían, el conteo coincide con la API y cada fila respeta el filtro.
   - CA-3:
@@ -94,7 +94,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 | Foco tras login o reintento | Corregido + pruebas |
 | Falla del tema GI deja la pantalla muerta | Corregido |
 | Verificación del artefacto solo por versión | sha512 + pruebas de fallo (CA-6) |
-| axe solo en el estado de datos | axe en error, vacío y login (Firefox: omisión declarada) |
+| axe solo en el estado de datos | axe en error, vacío y login (Firefox: excepción de CA-4) |
 | Regiones inactivas como «Sin traducción» | Corregido + prueba |
 | L3 `product` | Instalación corregida (`requirements-dev.txt`); sigue FAIL (ver Gates). CI Linux `python.yml`: v4.0.1 con 5 fallas, propuesto en verde |
 | `python.yml` sin `origin/develop` ni caché de AI-NATIVE (2.ª revisión, HIGH) | Historial completo, release del lock en la caché, `GH_TOKEN` para las attestations |
@@ -119,6 +119,7 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
 | T6 fuera de la spec (4.ª, LOW) | RF-14 |
 | Procedencia del vendor si se reescribe la rama del DS (4.ª, LOW) | Pendiente declarado abajo |
 | Logout que no cierra la sesión en Auth (DS) | La pantalla avisa si no se pudo cerrar y conserva la sesión para reintentar |
+| Verificación de la cuarta (APPROVED, 4 LOW): «reglas ARIA», bisección sin artefacto, logout fallido sin prueba, `axe-core` no declarado | «reglas de axe»; bisección declarada como observación; prueba `[SIMULADO]` del logout fallido; `axe-core` 4.14.1 fijado como devDependency |
 
 ## Pendientes declarados
 - No se corrigieron (menores): logo oscuro (`logo/dark`) no se usa; el cuerpo usa la familia de `body-md` (Geist) y solo se distribuye Inter, así que cae a la sans-serif del sistema; acciones de CI fijadas por tag y no por SHA.

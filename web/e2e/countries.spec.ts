@@ -29,9 +29,9 @@ const country = (c: (typeof base)[number], locale?: string) => ({
   name: locale ? names[locale]![c.alpha2]![0] : null, official_name: locale ? names[locale]![c.alpha2]![1] : null,
 });
 
-interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean; branding: 'none' | 'supabase'; signedIn: boolean; regionsDelayMs: number }
+interface Sim { requests: URL[]; failCountries: number; snapshot: number | null; incomplete: boolean; branding: 'none' | 'supabase'; signedIn: boolean; regionsDelayMs: number; logoutFails: boolean }
 async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
-  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, branding: 'none', signedIn: false, regionsDelayMs: 0, ...opts };
+  const sim: Sim = { requests: [], failCountries: 0, snapshot: 3, incomplete: false, branding: 'none', signedIn: false, regionsDelayMs: 0, logoutFails: false, ...opts };
   const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/v1/**', async (route) => {
     const url = new URL(route.request().url());
@@ -72,7 +72,8 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
     const path = new URL(route.request().url()).pathname;
     if (sim.branding === 'none') return json(route, { backend: 'none', error: 'branding service not configured' }, 503);
     if (path === '/api/branding/login') { sim.signedIn = true; return json(route, { ok: true }); }
-    if (path === '/api/branding/logout') { sim.signedIn = false; return json(route, { ok: true }); }
+    // The branding service could not end the session in Auth: 502, the session stays (its cookie is kept).
+    if (path === '/api/branding/logout') { if (sim.logoutFails) return json(route, { error: 'auth logout failed' }, 502); sim.signedIn = false; return json(route, { ok: true }); }
     if (path === '/api/branding/session') return sim.signedIn
       ? json(route, { backend: 'supabase', email: 'persona@ejemplo.example', tenantId: TENANT, memberships: [{ tenantId: TENANT, role: 'viewer', name: 'Tenant simulado' }] })
       : json(route, { backend: 'supabase', error: 'no session' }, 401);
@@ -98,7 +99,9 @@ const noViolations = async (page: Page, disabled: string[] = []) => {
   const builder = new AxeBuilder({ page });
   if (disabled.length) builder.withRules(axe.getRules(axeTags).map((r) => r.ruleId).filter((id) => !disabled.includes(id)));
   else builder.withTags(axeTags);
-  expect((await builder.analyze()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  // Each node with its target and axe's summary (colours and ratio for color-contrast), so a failure in CI says why.
+  const found = (await builder.analyze()).violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} — ${(n.failureSummary ?? '').replace(/\s+/g, ' ')}`));
+  expect(found).toEqual([]);
 };
 const ready = (page: Page) => expect(page.locator('#countries')).toHaveAttribute('aria-busy', 'false');
 const rowNames = (page: Page) => page.locator('#countries-body th[scope=row]').allTextContents();
@@ -194,7 +197,7 @@ test('[SIMULADO] error del servicio: sin datos parciales, alerta y reintento', a
 });
 
 // Firefox 1572 (Playwright build) crashes its content process ("Page crashed") while axe evaluates the error and
-// signed-in states: reproduced on Windows and in CI Linux. Each of six ARIA rules alone crashes it (bisected rule by
+// signed-in states: reproduced on Windows and in CI Linux. Each of six axe rules alone crashes it (bisected rule by
 // rule, 13/12/2026); they pass on the same markup in Chromium and WebKit. Signed in, Firefox runs every other WCAG 2.2
 // AA rule, selected by name. In the error state it still crashes reproducibly with those six left out (while the same
 // rules on a fresh page of the same state do not): there only the axe run is skipped in Firefox, declared in spec CA-4.
@@ -308,6 +311,18 @@ test('[SIMULADO] sesión: formulario accesible, foco tras iniciar sesión y tena
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeFocused();
   await expect(page.locator('#brand-status')).toHaveText('El tenant no tiene una marca publicada: se usa el tema GI.');
   await noViolations(page, axeRulesFor(browserName));
+});
+
+test('[SIMULADO] sesión: un logout que el servicio no pudo cerrar se informa y la sesión sigue a la vista', async ({ page }) => {
+  await simulate(page, { branding: 'supabase', signedIn: true, logoutFails: true });
+  await page.goto('/countries/');
+  await ready(page);
+  await expect(page.locator('#account-email')).toHaveText('Sesión de persona@ejemplo.example');
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(page.locator('#brand-status')).toHaveText('No se pudo cerrar la sesión: sigue abierta. Volvé a intentarlo.');
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  await expect(page.locator('#account-email')).toHaveText('Sesión de persona@ejemplo.example');
+  await expect(page.locator('#login-form')).toBeHidden();
 });
 
 test('[SIMULADO] reflow a 320 px: sin desplazamiento horizontal de la página; la tabla se desplaza en su región', async ({ page }) => {
