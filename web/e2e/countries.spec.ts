@@ -84,14 +84,17 @@ async function simulate(page: Page, opts: Partial<Sim> = {}): Promise<Sim> {
 }
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // axe judges a settled page. The catalog loads in parallel with the theme engine (main.ts) and the components have
-// 150 ms colour transitions, so color-contrast could read an untheme'd page or a colour mid-transition (WebKit reported
-// color-contrast once in CI on code that had passed; the exact cause is not proven). Settled means: the theme applied
-// (#app[data-gi-brand-revision], set by brand.ts on every path), fonts loaded and no animation or transition running.
+// 150 ms colour transitions. WebKit in CI measured #retry at #eeacb4 behind white text: GI Crimson (#c8102e) at alpha
+// 0.29 over the alert's background (#fdeceb), the same alpha on all three channels, that is, the button caught in the
+// transition from transparent (no theme yet) to Crimson. The transition had not started yet when the wait looked.
+// Settled means: the theme applied (#app[data-gi-brand-revision], set by brand.ts on every path), fonts loaded, two
+// frames rendered (the style change has started its transitions) and no animation running or pending.
 // A wait for a state, not a retry.
 const themed = async (page: Page) => {
   await expect(page.locator('#app[data-gi-brand-revision]')).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' || a.pending).length)).toBe(0);
 };
 // `disabled`: run every rule of the WCAG 2.2 AA tags except these, named one by one (see FIREFOX_AXE_CRASH_RULES).
 const noViolations = async (page: Page, disabled: string[] = []) => {
