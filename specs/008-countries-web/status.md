@@ -57,7 +57,13 @@ Revisión independiente (agente reviewer, solo lectura) sobre `cb3a4d1`: CHANGES
   - Error con reintento y foco, y respuesta fuera de contrato.
   - Filtros e idioma.
   - Sesión con tenant sin marca, y un logout que el servicio no pudo cerrar (se informa; la sesión sigue a la vista). Esta última falla sin el aviso y pasa con él.
-- **Excepción declarada en CA-4.** Firefox 1572 (build de Playwright) cierra el proceso de la página («Page crashed») mientras axe evalúa los estados de error y de sesión iniciada.
+- **Excepción de CA-4, aceptada por José Luis para esta entrega (13/12/2026).** Firefox 1572 (build de Playwright) cierra el proceso de la página («Page crashed») mientras axe evalúa los estados de error y de sesión iniciada.
+  - **Pendiente en Firefox** (sin verificar en ese navegador):
+    - axe completo en el estado de error (se omite su ejecución);
+    - en el estado de sesión iniciada, seis reglas: aria-allowed-attr, aria-conditional-attr, aria-prohibited-attr, label-content-name-mismatch, nested-interactive y target-size.
+  - **Pasó en Firefox:** axe con todas las reglas WCAG 2.2 AA en datos (claro), modo oscuro, vacío y formulario de inicio de sesión; en sesión iniciada, todas las demás reglas; y todas las pruebas funcionales (teclado, reflow a 320 px, error con reintento, contrato, filtros, idioma, sesión y logout fallido).
+  - **Pasó en Chromium y WebKit:** todo lo anterior, incluidos axe completo en el estado de error y las seis reglas con sesión iniciada. Salvedad: WebKit informó `color-contrast` intermitente en el estado de error (ver abajo).
+  - Para cerrarlo: repetir con una versión de Firefox de Playwright que no se cierre y quitar la excepción.
   - Se reproduce en Windows y en CI Linux.
   - Bisección regla por regla (13/12/2026, 70 reglas, Windows local, script temporal no versionado; observación del autor): cada una de seis reglas de axe (aria-allowed-attr, aria-conditional-attr, aria-prohibited-attr, label-content-name-mismatch, nested-interactive y target-size) lo dispara sola.
   - El mismo marcado pasa axe en el estado de datos en Firefox, y en todos los estados en Chromium y WebKit.
