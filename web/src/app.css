@@ -1,0 +1,44 @@
+/* Layout of the Countries screen only. Colors, type, spacing, radii and elevation come from GI tokens (CSS custom
+   properties of the installed @gi/tokens theme); components come from @gi/components. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--gi-sys-color-surface-canvas, #f7f8fa); }
+.countries { min-block-size: 100vh; background: var(--gi-sys-color-surface-canvas); color: var(--gi-sys-color-text-primary); font: var(--gi-sys-typography-body-md); }
+.countries__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--gi-sys-spacing-md); flex-wrap: wrap; padding: var(--gi-sys-spacing-sm) var(--gi-sys-spacing-gutter); background: var(--gi-sys-color-surface-default); border-block-end: var(--gi-comp-table-row-divider); }
+.countries__identity { display: flex; flex: 1 1 16rem; align-items: center; gap: var(--gi-sys-spacing-sm); min-inline-size: 0; }
+.countries__logo { display: block; max-inline-size: 10rem; max-block-size: 2.5rem; }
+.countries__module { flex: 1 1 auto; min-inline-size: 0; margin: 0; font: var(--gi-sys-typography-heading-sm); overflow-wrap: anywhere; }
+.countries__bar nav a { font: var(--gi-sys-typography-label-md); }
+.countries__main { display: grid; gap: var(--gi-sys-spacing-lg); padding: var(--gi-sys-spacing-md) var(--gi-sys-spacing-gutter) var(--gi-sys-spacing-xl); max-inline-size: 90rem; }
+.countries__heading h1 { margin: 0; font: var(--gi-sys-typography-heading-lg); letter-spacing: var(--gi-sys-typography-heading-lg-letter-spacing); }
+.countries__lead { margin: var(--gi-sys-spacing-2xs) 0 0; color: var(--gi-sys-color-text-secondary); }
+.countries__card { display: grid; gap: var(--gi-sys-spacing-sm); min-inline-size: 0; padding: var(--gi-sys-spacing-lg); background: var(--gi-sys-color-surface-default); border-radius: var(--gi-comp-dialog-radius); box-shadow: var(--gi-sys-elevation-raised); }
+.countries__card h2 { margin: 0; font: var(--gi-sys-typography-heading-md); }
+.countries__row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--gi-sys-spacing-md); margin: 0; }
+.countries__control { inline-size: 13rem; max-inline-size: 100%; }
+.countries__control--wide { inline-size: 22rem; }
+.countries__control .gi-input { inline-size: 100%; min-inline-size: 0; }
+.countries__control select.gi-input { padding-inline: var(--gi-sys-spacing-xs); text-overflow: ellipsis; }
+.countries__control--tenant { inline-size: 26rem; }
+.countries__actions { display: flex; flex-wrap: wrap; gap: var(--gi-sys-spacing-sm); padding-block-end: var(--gi-sys-spacing-2xs); }
+.countries__account, .countries__brand-status { margin: 0; }
+.countries__brand-status { color: var(--gi-sys-color-text-secondary); }
+.countries__error-text { flex-basis: 100%; margin: 0; color: var(--gi-sys-color-status-danger-text); }
+.countries__summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--gi-sys-spacing-sm); }
+.countries__count, .countries__snapshot { margin: 0; font: var(--gi-sys-typography-label-md); }
+.countries__snapshot { color: var(--gi-sys-color-text-secondary); }
+.countries__table-region { max-block-size: 70vh; overflow: auto; }
+.countries__table { inline-size: 100%; }
+.countries__table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--gi-sys-color-surface-default); }
+.countries__table tbody th { font: var(--gi-sys-typography-body-md); text-align: start; color: var(--gi-sys-color-text-primary); }
+.countries__code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countries__missing { color: var(--gi-sys-color-text-secondary); font-style: italic; }
+.countries__empty { margin: 0; padding: var(--gi-sys-spacing-md) 0; color: var(--gi-sys-color-text-secondary); }
+.countries__error { display: grid; gap: var(--gi-sys-spacing-sm); justify-items: start; padding: var(--gi-sys-spacing-md); border-radius: var(--gi-comp-field-radius); background: var(--gi-sys-color-status-danger-subtle); color: var(--gi-sys-color-status-danger-text); }
+.countries__error h2 { font: var(--gi-sys-typography-heading-sm); }
+.countries__error p { margin: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 40rem) {
+  .countries__control, .countries__control--wide, .countries__control--tenant { inline-size: 100%; }
+  .countries__card { padding: var(--gi-sys-spacing-md); }
+}

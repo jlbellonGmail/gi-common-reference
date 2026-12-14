@@ -1,0 +1,12 @@
+{
+  "repository": "jlbellonGmail/gi-design-system",
+  "commit": "97e35432021037a8061928156f15a0efaf5d7466",
+  "cleanTree": true,
+  "packages": {
+    "@gi/tokens": "0.1.0",
+    "@gi/theme-engine": "0.1.0",
+    "@gi/components": "0.1.0"
+  },
+  "node": "v26.12.1",
+  "note": "Artefacto instalable sin registro ni release publicada; verificar con SHA256SUMS."
+}

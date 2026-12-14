@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Países — GI Common Reference</title>
+<link rel="preload" href="/countries/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/countries/fonts/fonts.css">
+<link rel="stylesheet" href="/countries/assets/components.css">
+<link rel="stylesheet" href="/countries/assets/app.css">
+<script type="module" src="/countries/assets/main.js"></script>
+</head>
+<body>
+<div id="app" class="gi-root countries">
+  <header class="countries__bar">
+    <div class="countries__identity">
+      <img id="brand-logo" class="countries__logo" alt="" hidden>
+      <p class="countries__module" id="brand-name" data-i18n="app.module">GI Common Reference</p>
+    </div>
+    <nav aria-label="Módulo" data-i18n-aria="nav.label"><a href="/countries/" aria-current="page" data-i18n="app.title">Países</a></nav>
+  </header>
+
+  <main class="countries__main" id="main">
+    <div class="countries__heading">
+      <h1 data-i18n="app.title">Países</h1>
+      <p class="countries__lead" data-i18n="app.lead">Catálogo global de países de GI. Solo consulta.</p>
+    </div>
+
+    <section class="countries__card" aria-labelledby="session-title">
+      <h2 id="session-title" data-i18n="session.title">Sesión y marca</h2>
+      <p id="brand-status" class="countries__brand-status" role="status"></p>
+      <form id="login-form" class="countries__row" hidden>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="login-email" data-i18n="session.email">Correo</label><input class="gi-input" id="login-email" type="email" autocomplete="username" required></div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="login-password" data-i18n="session.password">Contraseña</label><input class="gi-input" id="login-password" type="password" autocomplete="current-password" required></div>
+        <div class="countries__actions"><button class="gi-button" type="submit" data-i18n="session.signIn">Iniciar sesión</button></div>
+        <p id="login-error" class="countries__error-text" role="alert" hidden></p>
+      </form>
+      <form id="account-form" class="countries__row" hidden>
+        <p id="account-email" class="countries__account"></p>
+        <div class="gi-field countries__control countries__control--tenant"><label class="gi-field__label" for="tenant" data-i18n="session.tenant">Tenant</label><select class="gi-input" id="tenant"></select></div>
+        <div class="countries__actions"><button class="gi-button gi-button--secondary" type="button" id="sign-out" data-i18n="session.signOut">Cerrar sesión</button></div>
+      </form>
+    </section>
+
+    <section class="countries__card" aria-labelledby="filters-title">
+      <h2 id="filters-title" data-i18n="filters.title">Filtros</h2>
+      <form id="filters" class="countries__row" role="search">
+        <div class="gi-field countries__control countries__control--wide">
+          <label class="gi-field__label" for="search" data-i18n="filters.search">Buscar</label>
+          <input class="gi-input" id="search" type="search" autocomplete="off" aria-describedby="search-hint">
+          <p class="gi-field__hint" id="search-hint" data-i18n="filters.searchHint"></p>
+        </div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="status" data-i18n="filters.status">Estado</label>
+          <select class="gi-input" id="status"><option value="active" data-i18n="status.active">Activo</option><option value="inactive" data-i18n="status.inactive">Inactivo</option><option value="all" data-i18n="status.all">Todos</option></select></div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="region" data-i18n="filters.region">Región</label><select class="gi-input" id="region"></select></div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="subregion" data-i18n="filters.subregion">Subregión</label><select class="gi-input" id="subregion"></select></div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="locale" data-i18n="filters.locale">Idioma</label>
+          <select class="gi-input" id="locale"><option value="es" data-i18n="locale.es">Español</option><option value="en" data-i18n="locale.en">Inglés</option></select></div>
+        <div class="gi-field countries__control"><label class="gi-field__label" for="scheme" data-i18n="filters.scheme">Tema</label>
+          <select class="gi-input" id="scheme"><option value="system" data-i18n="scheme.system">Sistema</option><option value="light" data-i18n="scheme.light">Claro</option><option value="dark" data-i18n="scheme.dark">Oscuro</option></select></div>
+        <div class="countries__actions"><button class="gi-button gi-button--secondary" type="reset" id="clear" data-i18n="filters.clear">Limpiar filtros</button></div>
+      </form>
+    </section>
+
+    <section class="countries__card" aria-labelledby="table-caption">
+      <div class="countries__summary">
+        <p id="result-count" tabindex="-1" role="status" aria-live="polite" class="countries__count"></p>
+        <p id="snapshot" class="countries__snapshot"></p>
+      </div>
+      <div id="error" class="countries__error" role="alert" hidden>
+        <h2 data-i18n="error.title">No se pudo consultar el catálogo</h2>
+        <p id="error-body"></p>
+        <button class="gi-button" type="button" id="retry" data-i18n="error.retry">Reintentar</button>
+      </div>
+      <div class="gi-table-region countries__table-region" role="region" aria-labelledby="table-caption" tabindex="0" id="table-region">
+        <table class="gi-table countries__table" id="countries" aria-busy="true">
+          <caption id="table-caption" data-i18n="table.caption">Países del catálogo de referencia</caption>
+          <thead><tr id="countries-head"></tr></thead>
+          <tbody id="countries-body"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="countries__empty" hidden></p>
+    </section>
+  </main>
+  <noscript><p class="countries__main">Esta pantalla necesita JavaScript para consultar el catálogo.</p></noscript>
+</div>
+</body>
+</html>
