@@ -53,7 +53,20 @@
         "unit_locale"
       ],
       "dependsOn": ["locales"]
+    },
+    "timezones": {
+      "spec": "010-time-zones",
+      "migration": "0006",
+      "cli": "gi_common_reference.timezones.interfaces.cli",
+      "tables": [
+        "timezone_snapshot",
+        "timezone",
+        "timezone_alias",
+        "country_timezone",
+        "timezone_locale"
+      ],
+      "dependsOn": ["locales", "countries"]
     }
   },
-  "incorporationOrder": ["locales", "regions", "countries", "currencies", "units"]
+  "incorporationOrder": ["locales", "regions", "countries", "currencies", "units", "timezones"]
 }

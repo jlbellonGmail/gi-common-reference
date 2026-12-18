@@ -1,0 +1,26 @@
+[
+  {
+    "command": "python -m gi_common_reference.locales.interfaces.cli incorporate C:\\Users\\jlbel\\AppData\\Local\\Temp\\pytest-of-jlbellon\\pytest-20\\tz_acceptance0\\locale-snapshot.v1.json",
+    "exit_code": 0,
+    "stdout": "INCORPORADO snapshot_version=1 (3 nuevos, 0 actualizados)",
+    "stderr": ""
+  },
+  {
+    "command": "python -m gi_common_reference.regions.interfaces.cli incorporate C:\\Users\\jlbel\\AppData\\Local\\Temp\\pytest-of-jlbellon\\pytest-20\\tz_acceptance0\\region-snapshot.v1.json",
+    "exit_code": 0,
+    "stdout": "INCORPORADO snapshot_version=1 (locale_snapshot_version=1; 3 regiones nuevas, 4 subregiones nuevas, 0 actualizaciones, 0 reclasificaciones, 0 recodificaciones)",
+    "stderr": ""
+  },
+  {
+    "command": "python -m gi_common_reference.countries.interfaces.cli incorporate C:\\Users\\jlbel\\AppData\\Local\\Temp\\pytest-of-jlbellon\\pytest-20\\tz_acceptance0\\country-snapshot.v1.json",
+    "exit_code": 0,
+    "stdout": "INCORPORADO snapshot_version=1 (locale_snapshot_version=1; region_snapshot_version=1; 8 países nuevos, 0 actualizaciones, 0 recodificaciones)",
+    "stderr": ""
+  },
+  {
+    "command": "python -m gi_common_reference.timezones.interfaces.cli incorporate C:\\Users\\jlbel\\AppData\\Local\\Temp\\pytest-of-jlbellon\\pytest-20\\tz_acceptance0\\time-zones-snapshot.v1.json",
+    "exit_code": 0,
+    "stdout": "INCORPORADO snapshot_version=1 (locale_snapshot_version=1; country_snapshot_version=1; tzdb_version=2025b; 8 zonas nuevas, 0 actualizadas, 4 alias nuevos, 4 asociaciones, 3 localizaciones)",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,929 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "gi-common-reference: time-zones",
+    "description": "Catálogo global de zonas horarias IANA: identidad estable, nombres oficiales, alias sin cadenas, asociaciones con países y localizaciones opcionales. Sin offsets, DST, transiciones ni límites geográficos: la conversión pertenece al motor temporal.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/time-zones/version": {
+      "get": {
+        "tags": [
+          "time-zones"
+        ],
+        "summary": "Metadatos de publicación y compatibilidad con el motor temporal del runtime",
+        "operationId": "getTimeZonePublication",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Falla técnica.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/time-zones/resolve/{identifier}": {
+      "get": {
+        "tags": [
+          "time-zones"
+        ],
+        "summary": "Resolver nombre IANA o alias a la zona canónica",
+        "operationId": "resolveTimeZoneIdentifier",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`).",
+              "title": "Locale Id"
+            },
+            "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Falla técnica.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/time-zones/by-country/{country_id}": {
+      "get": {
+        "tags": [
+          "time-zones"
+        ],
+        "summary": "Listar las zonas asociadas a un país, ordenadas por nombre IANA",
+        "operationId": "listCountryTimeZones",
+        "parameters": [
+          {
+            "name": "country_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Country Id"
+            }
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`).",
+              "title": "Locale Id"
+            },
+            "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`)."
+          },
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Incluye también las zonas `inactive`.",
+              "default": false,
+              "title": "Include Inactive"
+            },
+            "description": "Incluye también las zonas `inactive`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZoneListEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Falla técnica.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/time-zones/{timezone_id}": {
+      "get": {
+        "tags": [
+          "time-zones"
+        ],
+        "summary": "Obtener una zona por su timezone_id estable",
+        "operationId": "getTimeZoneById",
+        "parameters": [
+          {
+            "name": "timezone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Timezone Id"
+            }
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`).",
+              "title": "Locale Id"
+            },
+            "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZoneEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Falla técnica.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/time-zones": {
+      "get": {
+        "tags": [
+          "time-zones"
+        ],
+        "summary": "Buscar y listar zonas por texto, país opcional y locale, con paginación",
+        "operationId": "listTimeZones",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Texto de búsqueda; tolera mayúsculas y acentos. Vacío es 422.",
+              "title": "Q"
+            },
+            "description": "Texto de búsqueda; tolera mayúsculas y acentos. Vacío es 422."
+          },
+          {
+            "name": "country_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtra por country_id (UUID de Countries).",
+              "title": "Country Id"
+            },
+            "description": "Filtra por country_id (UUID de Countries)."
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`).",
+              "title": "Locale Id"
+            },
+            "description": "Locale para etiqueta y términos de búsqueda. Sin localización se usa el nombre IANA como fallback documentado (`label_fallback=true`)."
+          },
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Incluye también las zonas `inactive`.",
+              "default": false,
+              "title": "Include Inactive"
+            },
+            "description": "Incluye también las zonas `inactive`."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Tamaño de página (1..200).",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Tamaño de página (1..200)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Desplazamiento (>= 0).",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Desplazamiento (>= 0)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZonePageEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Falla técnica.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "error"
+        ],
+        "title": "ErrorEnvelope"
+      },
+      "ProvenanceSource": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "type": "string",
+            "title": "Edition"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "title": "Retrieved At"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "checksum": {
+            "type": "string",
+            "title": "Checksum"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "name",
+          "edition",
+          "retrieved_at",
+          "location",
+          "checksum",
+          "license"
+        ],
+        "title": "ProvenanceSource"
+      },
+      "PublicationData": {
+        "properties": {
+          "catalog_snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Snapshot Version",
+            "description": "Versión del catálogo Time Zones (distinta de la versión tzdb del motor)."
+          },
+          "tzdb_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tzdb Version",
+            "description": "Versión tzdb con la que se construyó el catálogo."
+          },
+          "tzdb_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tzdb Profile"
+          },
+          "tzdb_files": {
+            "items": {
+              "$ref": "#/components/schemas/TzdbFile"
+            },
+            "type": "array",
+            "title": "Tzdb Files"
+          },
+          "provenance_sources": {
+            "items": {
+              "$ref": "#/components/schemas/ProvenanceSource"
+            },
+            "type": "array",
+            "title": "Provenance Sources"
+          },
+          "locale_snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale Snapshot Version"
+          },
+          "country_snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Snapshot Version"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalog_snapshot_version",
+          "tzdb_version",
+          "tzdb_profile",
+          "tzdb_files",
+          "provenance_sources",
+          "locale_snapshot_version",
+          "country_snapshot_version",
+          "runtime"
+        ],
+        "title": "PublicationData"
+      },
+      "PublicationEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PublicationData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "PublicationEnvelope"
+      },
+      "ResolutionData": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "title": "Identifier",
+            "description": "Identificador recibido, tal cual."
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "canonical",
+              "alias"
+            ],
+            "title": "Match"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone",
+            "description": "Destino resuelto; siempre el timezone canónico."
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifier",
+          "match",
+          "timezone"
+        ],
+        "title": "ResolutionData"
+      },
+      "ResolutionEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResolutionData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "ResolutionEnvelope"
+      },
+      "RuntimeInfo": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "description": "Motor temporal del runtime (p. ej. python-zoneinfo)."
+          },
+          "tzdb_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tzdb Version",
+            "description": "Versión de la base tzdb del runtime si es detectable, o null."
+          },
+          "compatible": {
+            "type": "boolean",
+            "title": "Compatible",
+            "description": "true si todas las zonas active del catálogo están disponibles en el runtime."
+          },
+          "unavailable_zones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unavailable Zones",
+            "description": "Zonas active del catálogo que el runtime no puede cargar."
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "tzdb_version",
+          "compatible",
+          "unavailable_zones"
+        ],
+        "title": "RuntimeInfo"
+      },
+      "TimeZone": {
+        "properties": {
+          "timezone_id": {
+            "type": "string",
+            "title": "Timezone Id",
+            "description": "Identidad estable (UUID)."
+          },
+          "iana_name": {
+            "type": "string",
+            "title": "Iana Name",
+            "description": "Nombre IANA oficial; se conserva la escritura oficial."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "geographic",
+              "fixed_offset"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "title": "Status"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases",
+            "description": "Alias que resuelven a esta zona (sin duplicar zonas)."
+          },
+          "country_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Country Ids",
+            "description": "Países asociados; puede estar vacío."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Etiqueta localizada o el nombre IANA como fallback."
+          },
+          "label_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Source",
+            "description": "Fuente de la localización, si se usó una."
+          },
+          "label_fallback": {
+            "type": "boolean",
+            "title": "Label Fallback",
+            "description": "true si se pidió un locale sin localización y se usó el nombre IANA."
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone_id",
+          "iana_name",
+          "kind",
+          "status",
+          "aliases",
+          "country_ids",
+          "label",
+          "label_source",
+          "label_fallback"
+        ],
+        "title": "TimeZone"
+      },
+      "TimeZoneEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TimeZone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "TimeZoneEnvelope"
+      },
+      "TimeZoneListEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TimeZone"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "TimeZoneListEnvelope"
+      },
+      "TimeZonePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimeZone"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "TimeZonePage"
+      },
+      "TimeZonePageEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TimeZonePage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "TimeZonePageEnvelope"
+      },
+      "TzdbFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "sha256"
+        ],
+        "title": "TzdbFile"
+      }
+    }
+  }
+}

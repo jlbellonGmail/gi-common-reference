@@ -7,7 +7,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 GRAPH_PATH = ROOT / "docs" / "dependency-graph.json"
-ORDER = ("locales", "regions", "countries", "currencies", "units")
+ORDER = ("locales", "regions", "countries", "currencies", "units", "timezones")
 
 
 def sha256_of(data: bytes) -> str:

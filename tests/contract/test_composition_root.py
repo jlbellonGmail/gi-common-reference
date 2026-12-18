@@ -24,7 +24,8 @@ REGIONS = f"{PACKAGE}.regions"
 COUNTRIES = f"{PACKAGE}.countries"
 CURRENCIES = f"{PACKAGE}.currencies"
 UNITS = f"{PACKAGE}.units"
-CATALOGS = ("locales", "regions", "countries", "currencies", "units")
+TIMEZONES = f"{PACKAGE}.timezones"
+CATALOGS = ("locales", "regions", "countries", "currencies", "units", "timezones")
 PUBLIC = f"{LOCALES}.interfaces.http"
 PUBLIC_SURFACES = {f"{PACKAGE}.{catalog}.interfaces.http" for catalog in CATALOGS}
 ANCESTORS = {PACKAGE} | {
@@ -66,6 +67,11 @@ COMPOSITION_ROOT_MAY_IMPORT = {
     f"{UNITS}.infrastructure.postgres_repository",
     f"{UNITS}.infrastructure.snapshot_reader",
     f"{UNITS}.infrastructure.ucum_reader",
+    f"{TIMEZONES}.domain.ports",
+    f"{TIMEZONES}.infrastructure.postgres_reader",
+    f"{TIMEZONES}.infrastructure.postgres_repository",
+    f"{TIMEZONES}.infrastructure.runtime",
+    f"{TIMEZONES}.infrastructure.snapshot_reader",
 }
 SOURCE = ROOT / "src" / PACKAGE
 
@@ -354,6 +360,17 @@ def test_catalogs_importing_units_internals_or_the_reverse_are_detected(tmp_path
 def test_the_units_public_surface_is_accepted_for_any_importer(tmp_path: Path) -> None:
     root = tree(tmp_path, {"app.py": f"from {UNITS}.interfaces.http import create_api\n"})
     assert violations(root) == []
+
+
+def test_no_other_catalog_imports_timezones_at_all_in_the_repository() -> None:
+    importers = [
+        path.relative_to(SOURCE).as_posix()
+        for path in sorted(SOURCE.rglob("*.py"))
+        if path.relative_to(SOURCE).parts[0]
+        in ("locales", "regions", "countries", "currencies", "units")
+        and any(_within(name, {TIMEZONES}) for name in internal_imports(path))
+    ]
+    assert importers == []
 
 
 def test_no_other_catalog_imports_units_at_all_in_the_repository() -> None:

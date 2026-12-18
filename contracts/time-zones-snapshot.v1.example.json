@@ -1,0 +1,191 @@
+{
+  "snapshot_version": 1,
+  "content_digest": "sha256:4b2a0fb3030db699a32043e070f3ac42a650daf9a677443a7f6d2c7c8c7b0f39",
+  "locale_snapshot_version": 1,
+  "country_snapshot_version": 1,
+  "tzdb": {
+    "version": "2025b",
+    "profile": "tzdb-iana-v1",
+    "files": [
+      {
+        "name": "zone1970.tab",
+        "sha256": "sha256:6eeca77378529c94aac1a45f3556e5b64e44aa2650a4d3ae3e1070989c62d88c"
+      },
+      {
+        "name": "zone.tab",
+        "sha256": "sha256:b6321964b179d5cd3480a392f5bbd4d5b1ac6e0c25fa91bda4b93d0be5260ed1"
+      },
+      {
+        "name": "backward",
+        "sha256": "sha256:85702ca51d4b6572eed8341e5100c2cfe38f8a76aa47d322cbe3edd9dc36caf8"
+      },
+      {
+        "name": "etcetera",
+        "sha256": "sha256:bdc1097bf2c1c9f55ff24de7dd43c72fd3a8c371be4f570f26df8b1c34c27cae"
+      }
+    ]
+  },
+  "provenance": {
+    "sources": [
+      {
+        "role": "zones",
+        "name": "tzdb sintético (zones)",
+        "edition": "2025b",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures/timezones.py (no productivo)",
+        "checksum": "sha256:6eeca77378529c94aac1a45f3556e5b64e44aa2650a4d3ae3e1070989c62d88c",
+        "license": "dominio público (ejemplo sintético)"
+      },
+      {
+        "role": "aliases",
+        "name": "tzdb sintético (aliases)",
+        "edition": "2025b",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures/timezones.py (no productivo)",
+        "checksum": "sha256:b6321964b179d5cd3480a392f5bbd4d5b1ac6e0c25fa91bda4b93d0be5260ed1",
+        "license": "dominio público (ejemplo sintético)"
+      },
+      {
+        "role": "country_associations",
+        "name": "tzdb sintético (country_associations)",
+        "edition": "2025b",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures/timezones.py (no productivo)",
+        "checksum": "sha256:85702ca51d4b6572eed8341e5100c2cfe38f8a76aa47d322cbe3edd9dc36caf8",
+        "license": "dominio público (ejemplo sintético)"
+      },
+      {
+        "role": "localizations",
+        "name": "tzdb sintético (localizations)",
+        "edition": "2025b",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures/timezones.py (no productivo)",
+        "checksum": "sha256:bdc1097bf2c1c9f55ff24de7dd43c72fd3a8c371be4f570f26df8b1c34c27cae",
+        "license": "dominio público (ejemplo sintético)"
+      }
+    ],
+    "unresolved_conflicts": []
+  },
+  "timezones": [
+    {
+      "timezone_id": "d609ca42-e6bd-5d44-9495-590ff4ec3a0d",
+      "iana_name": "America/Argentina/Buenos_Aires",
+      "kind": "geographic",
+      "status": "active"
+    },
+    {
+      "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+      "iana_name": "America/New_York",
+      "kind": "geographic",
+      "status": "active"
+    },
+    {
+      "timezone_id": "ed730c81-163d-5e2d-8fa1-c6cfde4374f1",
+      "iana_name": "America/Los_Angeles",
+      "kind": "geographic",
+      "status": "active"
+    },
+    {
+      "timezone_id": "18e066cf-d274-5c6a-a3cd-fd0667f9bb34",
+      "iana_name": "America/Toronto",
+      "kind": "geographic",
+      "status": "active"
+    },
+    {
+      "timezone_id": "fa0607b3-82a8-5478-ae0d-9473d5a4cce3",
+      "iana_name": "Asia/Kolkata",
+      "kind": "geographic",
+      "status": "active"
+    },
+    {
+      "timezone_id": "31db2804-743b-5a31-86b8-0e8b0cdc92b6",
+      "iana_name": "Etc/UTC",
+      "kind": "fixed_offset",
+      "status": "active"
+    },
+    {
+      "timezone_id": "03bcd21d-2d3e-5bb8-b4bc-1a3aadae0055",
+      "iana_name": "Etc/GMT+3",
+      "kind": "fixed_offset",
+      "status": "active"
+    },
+    {
+      "timezone_id": "0c4f98e3-2288-5ede-8c9f-cb95bad93f4e",
+      "iana_name": "Antarctica/Troll",
+      "kind": "geographic",
+      "status": "active"
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "US/Eastern",
+      "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160"
+    },
+    {
+      "alias": "America/Buenos_Aires",
+      "timezone_id": "d609ca42-e6bd-5d44-9495-590ff4ec3a0d"
+    },
+    {
+      "alias": "Asia/Calcutta",
+      "timezone_id": "fa0607b3-82a8-5478-ae0d-9473d5a4cce3"
+    },
+    {
+      "alias": "GMT",
+      "timezone_id": "31db2804-743b-5a31-86b8-0e8b0cdc92b6"
+    }
+  ],
+  "country_timezones": [
+    {
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "timezone_id": "d609ca42-e6bd-5d44-9495-590ff4ec3a0d",
+      "source": "zone1970.tab (sintético)"
+    },
+    {
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+      "source": "zone1970.tab (sintético)"
+    },
+    {
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "timezone_id": "ed730c81-163d-5e2d-8fa1-c6cfde4374f1",
+      "source": "zone1970.tab (sintético)"
+    },
+    {
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "timezone_id": "18e066cf-d274-5c6a-a3cd-fd0667f9bb34",
+      "source": "zone1970.tab (sintético)"
+    }
+  ],
+  "localizations": [
+    {
+      "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "label": "Eastern Time",
+      "search_terms": [
+        "New York",
+        "Estados Unidos"
+      ],
+      "source": "sintético (no CLDR)"
+    },
+    {
+      "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "label": "Hora del Este",
+      "search_terms": [
+        "Nueva York",
+        "Estados Unidos"
+      ],
+      "source": "sintético (no CLDR)"
+    },
+    {
+      "timezone_id": "d609ca42-e6bd-5d44-9495-590ff4ec3a0d",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "label": "Hora de Argentina",
+      "search_terms": [
+        "Buenos Aires",
+        "Argentina"
+      ],
+      "source": "sintético (no CLDR)"
+    }
+  ]
+}

@@ -36,6 +36,7 @@ from tests.acceptance.cross_module_support import (
 from tests.fixtures import countries as countries_fx
 from tests.fixtures import currencies as currencies_fx
 from tests.fixtures import regions as regions_fx
+from tests.fixtures import timezones as timezones_fx
 from tests.fixtures import units as units_fx
 
 pytest_plugins = ["tests.acceptance.cross_module_support"]
@@ -54,6 +55,7 @@ OPENAPI = {
     "countries": ("/v1/openapi/countries.json", "countries-api.v1.openapi.json"),
     "currencies": ("/v1/openapi/currencies.json", "currencies-api.v1.openapi.json"),
     "units": ("/v1/openapi/units.json", "units-api.v1.openapi.json"),
+    "timezones": ("/v1/openapi/time-zones.json", "time-zones-api.v1.openapi.json"),
 }
 
 
@@ -143,7 +145,7 @@ def test_01_migrations_reach_head_and_every_reference_is_global(
     stack = reference_stack
     current = stack.alembic("current")
     assert current.returncode == 0, current.stderr
-    assert "0005 (head)" in current.stdout + current.stderr
+    assert "0006 (head)" in current.stdout + current.stderr
 
     with psycopg.connect(stack.admin_url) as conn:
         tables = {
@@ -212,7 +214,14 @@ def test_02_dependency_graph_matches_the_real_system(reference_stack: ReferenceS
         down = re.search(r"^down_revision = (None|\"(\w+)\")", text, re.M)
         assert revision and down
         chain[revision.group(1)] = down.group(2)
-    assert chain == {"0001": None, "0002": "0001", "0003": "0002", "0004": "0003", "0005": "0004"}
+    assert chain == {
+        "0001": None,
+        "0002": "0001",
+        "0003": "0002",
+        "0004": "0003",
+        "0005": "0004",
+        "0006": "0005",
+    }
 
     architecture = json.loads((ROOT / "architecture.json").read_text("utf-8"))
     assert set(architecture["modules"]) == set(MODULES)
@@ -245,7 +254,9 @@ def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
 ) -> None:
     """CA-3: las cinco CLIs incorporaron v1 (exit 0) en orden; `diff` de cada v1 no escribe."""
     stack = reference_stack
-    incorporations = [c for c in stack.evidence.commands if " incorporate " in c["command"]][:5]
+    incorporations = [c for c in stack.evidence.commands if " incorporate " in c["command"]][
+        : len(ORDER)
+    ]
     assert [c["command"].split()[2] for c in incorporations] == [CLI[m] for m in ORDER]
     assert all(c["exit_code"] == 0 for c in incorporations)
 
@@ -266,6 +277,7 @@ def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
             "countries": "country_snapshot",
             "currencies": "currency_snapshot",
             "units": "unit_snapshot",
+            "timezones": "timezone_snapshot",
         }[module]
         assert counts[snapshot_table] == 1, (module, counts)
 
@@ -471,6 +483,8 @@ FOREIGN_KEYS = (
     ("currencies → locales", "currency_locale", {"locale_id": GHOST}),
     ("units → locales", "unit_locale", {"locale_id": GHOST}),
     ("units → locales", "quantity_kind_locale", {"locale_id": GHOST}),
+    ("timezones locales", "timezone_locale", {"locale_id": GHOST}),
+    ("timezones countries", "country_timezone", {"country_id": GHOST}),
     (
         "currencies → countries",
         "country_currency",
@@ -509,6 +523,7 @@ def test_08_the_database_protects_cross_module_integrity(reference_stack: Refere
         ("DELETE FROM reference.country WHERE country_id = %s", countries_fx.country_id("AR")),
         ("DELETE FROM reference.currency WHERE currency_id = %s", currencies_fx.currency_id("USD")),
         ("DELETE FROM reference.unit WHERE unit_id = %s", units_fx.unit_id("kg")),
+        ("DELETE FROM reference.timezone WHERE timezone_id = %s", timezones_fx.timezone_id("ny")),
     ):
         error = attempt(statement, [target])
         assert isinstance(error, errors.RestrictViolation | errors.ForeignKeyViolation), error
@@ -532,7 +547,7 @@ def test_09_runtime_enforces_the_dependency_order(blank_stack: ReferenceStack) -
     documents = snapshots()
     empty = stack.fingerprint()
     assert all(value.startswith("0:") for value in empty.values())
-    for module in ("regions", "countries", "currencies", "units"):
+    for module in ("regions", "countries", "currencies", "units", "timezones"):
         early = stack.incorporate(module, documents[module], f"early-{module}.json")
         assert early.returncode != 0, (module, early.stdout, early.stderr)
         assert "Traceback" not in early.stderr, (module, early.stderr)
@@ -548,7 +563,7 @@ def test_09_runtime_enforces_the_dependency_order(blank_stack: ReferenceStack) -
     partial = stack.incorporate("currencies", documents["currencies"], "k-early.json")
     assert partial.returncode == 1, (partial.stdout, partial.stderr)
     assert "RF-40: no hay una versión vigente del catálogo Countries" in partial.stderr
-    for module in ("countries", "currencies", "units"):
+    for module in ("countries", "currencies", "units", "timezones"):
         done = stack.incorporate(module, documents[module], f"{module}.json")
         assert done.returncode == 0, (module, done.stdout, done.stderr)
 
@@ -582,6 +597,7 @@ def test_10_the_api_is_read_only_and_roles_are_least_privilege(
         "/v1/currencies",
         "/v1/units",
         "/v1/quantity-kinds",
+        "/v1/time-zones",
     ):
         for method in ("POST", "PUT", "PATCH", "DELETE"):
             assert stack.send(method, path) == 405, (method, path)

@@ -38,6 +38,10 @@ Los consumidores pueden utilizar esta información, pero no modificar directamen
 
 `units` es el catálogo global de magnitudes (`quantity_kind_id`: masa, longitud, temperatura, diferencia de temperatura, densidad, dosis por superficie…) y unidades de medida (`unit_id`), con códigos UCUM (verificados contra la tabla oficial UCUM) y UNECE Rec 20 como claves de interoperabilidad, símbolo normativo y nombres por `locale_id`. Incluye un servicio de conversión determinista y exacto (`POST /v1/conversions`: aritmética racional, un único redondeo final half-even a 34 dígitos, transformaciones lineales y afines, magnitud obligatoria) que declara la versión del catálogo usada y reproduce conversiones históricas. Se consulta en `GET /v1/quantity-kinds*` y `GET /v1/units*` (contrato en `contracts/units-api.v1.openapi.json`). No incluye equivalencias de productos o envases. Spec: [`specs/005-units-of-measure`](specs/005-units-of-measure/spec.md).
 
+### Time Zones
+
+`timezones` es el catálogo global de zonas horarias IANA (REFE-08, etapa Reference): identidad estable `timezone_id` separada del nombre IANA oficial, clasificación `geographic` | `fixed_offset` (sin offset ni DST persistidos), alias que apuntan directamente al destino canónico sin cadenas, asociaciones N:M con Countries y localizaciones opcionales con fallback documentado al nombre IANA. Se consulta en `GET /v1/time-zones*` (contrato en `contracts/time-zones-api.v1.openapi.json`). No incluye catálogo mundial cargado (E3/E4 pendientes), transiciones, motor temporal ni UI. Spec: [`specs/010-time-zones`](specs/010-time-zones/spec.md).
+
 ## Versionado y actualización
 
 La preparación de los catálogos se realiza fuera de este repositorio, mediante `gi-common-reference-prep`.

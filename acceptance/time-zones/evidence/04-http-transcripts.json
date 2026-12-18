@@ -1,0 +1,155 @@
+[
+  {
+    "request": "GET /v1/time-zones/version",
+    "status": 200,
+    "body": {
+      "snapshot_version": 1,
+      "data": {
+        "catalog_snapshot_version": 1,
+        "tzdb_version": "2025b",
+        "tzdb_profile": "tzdb-iana-v1",
+        "tzdb_files": [
+          {
+            "name": "zone1970.tab",
+            "sha256": "sha256:6eeca77378529c94aac1a45f3556e5b64e44aa2650a4d3ae3e1070989c62d88c"
+          },
+          {
+            "name": "zone.tab",
+            "sha256": "sha256:b6321964b179d5cd3480a392f5bbd4d5b1ac6e0c25fa91bda4b93d0be5260ed1"
+          },
+          {
+            "name": "backward",
+            "sha256": "sha256:85702ca51d4b6572eed8341e5100c2cfe38f8a76aa47d322cbe3edd9dc36caf8"
+          },
+          {
+            "name": "etcetera",
+            "sha256": "sha256:bdc1097bf2c1c9f55ff24de7dd43c72fd3a8c371be4f570f26df8b1c34c27cae"
+          }
+        ],
+        "provenance_sources": [
+          {
+            "role": "zones",
+            "name": "tzdb sintético (zones)",
+            "edition": "2025b",
+            "retrieved_at": "2026-12-17",
+            "location": "tests/fixtures/timezones.py (no productivo)",
+            "checksum": "sha256:6eeca77378529c94aac1a45f3556e5b64e44aa2650a4d3ae3e1070989c62d88c",
+            "license": "dominio público (ejemplo sintético)"
+          },
+          {
+            "role": "aliases",
+            "name": "tzdb sintético (aliases)",
+            "edition": "2025b",
+            "retrieved_at": "2026-12-17",
+            "location": "tests/fixtures/timezones.py (no productivo)",
+            "checksum": "sha256:b6321964b179d5cd3480a392f5bbd4d5b1ac6e0c25fa91bda4b93d0be5260ed1",
+            "license": "dominio público (ejemplo sintético)"
+          },
+          {
+            "role": "country_associations",
+            "name": "tzdb sintético (country_associations)",
+            "edition": "2025b",
+            "retrieved_at": "2026-12-17",
+            "location": "tests/fixtures/timezones.py (no productivo)",
+            "checksum": "sha256:85702ca51d4b6572eed8341e5100c2cfe38f8a76aa47d322cbe3edd9dc36caf8",
+            "license": "dominio público (ejemplo sintético)"
+          },
+          {
+            "role": "localizations",
+            "name": "tzdb sintético (localizations)",
+            "edition": "2025b",
+            "retrieved_at": "2026-12-17",
+            "location": "tests/fixtures/timezones.py (no productivo)",
+            "checksum": "sha256:bdc1097bf2c1c9f55ff24de7dd43c72fd3a8c371be4f570f26df8b1c34c27cae",
+            "license": "dominio público (ejemplo sintético)"
+          }
+        ],
+        "locale_snapshot_version": 1,
+        "country_snapshot_version": 1,
+        "runtime": {
+          "engine": "python-zoneinfo",
+          "tzdb_version": "2026.5",
+          "compatible": true,
+          "unavailable_zones": []
+        }
+      }
+    }
+  },
+  {
+    "request": "GET /v1/time-zones/6c303501-af7c-5996-9361-87e5c87e9160?{\"locale_id\": \"7d74e7f4-4dd7-4a85-a540-09d2393b9a91\"}",
+    "status": 200,
+    "body": {
+      "snapshot_version": 1,
+      "data": {
+        "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+        "iana_name": "America/New_York",
+        "kind": "geographic",
+        "status": "active",
+        "aliases": [
+          "US/Eastern"
+        ],
+        "country_ids": [
+          "71705c97-1868-546f-a495-8ba94dce51a7"
+        ],
+        "label": "Hora del Este",
+        "label_source": "sintético (no CLDR)",
+        "label_fallback": false
+      }
+    }
+  },
+  {
+    "request": "GET /v1/time-zones?{\"country_id\": \"71705c97-1868-546f-a495-8ba94dce51a7\", \"limit\": 10, \"locale_id\": \"7d74e7f4-4dd7-4a85-a540-09d2393b9a91\", \"q\": \"nueva york\"}",
+    "status": 200,
+    "body": {
+      "snapshot_version": 1,
+      "data": {
+        "items": [
+          {
+            "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+            "iana_name": "America/New_York",
+            "kind": "geographic",
+            "status": "active",
+            "aliases": [
+              "US/Eastern"
+            ],
+            "country_ids": [
+              "71705c97-1868-546f-a495-8ba94dce51a7"
+            ],
+            "label": "Hora del Este",
+            "label_source": "sintético (no CLDR)",
+            "label_fallback": false
+          }
+        ],
+        "total": 1,
+        "limit": 10,
+        "offset": 0
+      }
+    }
+  },
+  {
+    "request": "GET /v1/time-zones/resolve/US/Eastern",
+    "status": 200,
+    "body": {
+      "snapshot_version": 1,
+      "data": {
+        "identifier": "US/Eastern",
+        "match": "alias",
+        "timezone": {
+          "timezone_id": "6c303501-af7c-5996-9361-87e5c87e9160",
+          "iana_name": "America/New_York",
+          "kind": "geographic",
+          "status": "active",
+          "aliases": [
+            "US/Eastern"
+          ],
+          "country_ids": [
+            "71705c97-1868-546f-a495-8ba94dce51a7"
+          ],
+          "label": "America/New_York",
+          "label_source": null,
+          "label_fallback": false
+        }
+      }
+    }
+  }
+]

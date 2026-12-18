@@ -31,13 +31,27 @@ def test_the_repository_graph_gives_the_documented_order_and_clis() -> None:
 
 def test_another_valid_order_in_the_graph_changes_the_order() -> None:
     document = graph()
-    document["incorporationOrder"] = ["locales", "units", "regions", "countries", "currencies"]
+    document["incorporationOrder"] = [
+        "locales",
+        "units",
+        "regions",
+        "countries",
+        "currencies",
+        "timezones",
+    ]
     assert [n.name for n in parse_graph(document)] == document["incorporationOrder"]
 
 
 def test_a_dependency_after_its_dependent_is_refused() -> None:
     document = graph()
-    document["incorporationOrder"] = ["locales", "countries", "regions", "currencies", "units"]
+    document["incorporationOrder"] = [
+        "locales",
+        "countries",
+        "regions",
+        "currencies",
+        "units",
+        "timezones",
+    ]
     with pytest.raises(GraphError, match="countries depende de regions"):
         parse_graph(document)
 

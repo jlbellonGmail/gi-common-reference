@@ -28,6 +28,8 @@ CURRENCIES_PUBLIC = ["src/gi_common_reference/currencies/interfaces/http"]
 CURRENCIES = "src/gi_common_reference/currencies"
 UNITS_PUBLIC = ["src/gi_common_reference/units/interfaces/http"]
 UNITS = "src/gi_common_reference/units"
+TIMEZONES_PUBLIC = ["src/gi_common_reference/timezones/interfaces/http"]
+TIMEZONES = "src/gi_common_reference/timezones"
 
 
 def run_check(project: Path) -> subprocess.CompletedProcess[str]:
@@ -67,6 +69,15 @@ def test_architecture_json_limits_the_public_surface_of_units_to_interfaces_http
     assert contract["modules"]["units"] == {"path": UNITS, "public": UNITS_PUBLIC}
 
 
+def test_architecture_json_limits_the_public_surface_of_timezones_to_interfaces_http() -> None:
+    contract: dict[str, Any] = json.loads((ROOT / "architecture.json").read_text(encoding="utf-8"))
+    assert contract["modules"]["timezones"] == {
+        "path": TIMEZONES,
+        "public": TIMEZONES_PUBLIC,
+    }
+    assert (ROOT / TIMEZONES_PUBLIC[0]).with_suffix(".py").is_file()
+
+
 def test_the_check_passes_on_the_repository_with_the_http_layer_in_place() -> None:
     result = run_check(ROOT)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -78,7 +89,7 @@ def sample_project(tmp_path: Path, consumer_source: str) -> Path:
     (tmp_path / "architecture.json").write_text(
         (ROOT / "architecture.json").read_text(encoding="utf-8"), encoding="utf-8"
     )
-    for module in (MODULE, REGIONS, COUNTRIES, CURRENCIES, UNITS):
+    for module in (MODULE, REGIONS, COUNTRIES, CURRENCIES, UNITS, TIMEZONES):
         for name in ("domain", "application", "infrastructure", "interfaces"):
             layer = tmp_path / module / name
             layer.mkdir(parents=True)
@@ -101,7 +112,9 @@ def test_the_declaration_is_enforced_for_static_imports_inside_the_repository(
     assert "public contract" in output and "locales/interfaces/http" in output
 
 
-@pytest.mark.parametrize("module", ["locales", "regions", "countries", "currencies", "units"])
+@pytest.mark.parametrize(
+    "module", ["locales", "regions", "countries", "currencies", "units", "timezones"]
+)
 def test_importing_the_public_surface_is_allowed(tmp_path: Path, module: str) -> None:
     project = sample_project(tmp_path, f"from ..{module}.interfaces import http\n")
     result = run_check(project)
@@ -217,3 +230,22 @@ def test_other_catalogs_cannot_reach_units_internals(tmp_path: Path, other: str)
     output = result.stdout + result.stderr
     assert result.returncode == 1, output
     assert "units/interfaces/http" in output
+
+
+def test_the_timezones_declaration_is_enforced_for_static_imports(tmp_path: Path) -> None:
+    project = sample_project(tmp_path, "from ..timezones.domain import model\n")
+    result = run_check(project)
+    output = result.stdout + result.stderr
+    assert result.returncode == 1, output
+    assert "public contract" in output and "timezones/interfaces/http" in output
+
+
+@pytest.mark.parametrize("other", ["locales", "regions", "countries", "currencies", "units"])
+def test_timezones_cannot_reach_other_catalogs_internals(tmp_path: Path, other: str) -> None:
+    project = sample_project(tmp_path, "")
+    source = project / TIMEZONES / "domain" / "uses_other.py"
+    source.write_text(f"from ...{other}.domain import model\n", encoding="utf-8")
+    result = run_check(project)
+    output = result.stdout + result.stderr
+    assert result.returncode == 1, output
+    assert f"{other}/interfaces/http" in output

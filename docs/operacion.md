@@ -38,7 +38,7 @@ Si la conexión falla, el error muestra solo el tipo y, si el servidor lo inform
 
 La migración crea el schema `reference`, las tablas, los constraints y los triggers (incluida la protección contra `UPDATE`, `DELETE` y `TRUNCATE` del historial), y otorga los permisos a `reference_reader` y `reference_loader` **solo si esos roles existen en ese momento**.
 
-`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones).
+`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones) y la migración 0006 (zonas horarias: tablas `timezone_snapshot`, `timezone`, `timezone_alias`, `country_timezone` y `timezone_locale`, índices únicos case-insensitive, triggers de inmutabilidad y disjunción de nombres canónicos/alias, FK a Locale y Countries y los mismos permisos condicionales).
 
 ### Si los roles se crearon después de migrar
 
@@ -112,6 +112,16 @@ GRANT UPDATE (factor, "offset", status, last_changed_snapshot_version)
     ON reference.quantity_kind_unit TO reference_loader;
 GRANT UPDATE (name) ON reference.quantity_kind_locale TO reference_loader;
 GRANT UPDATE (name, plural) ON reference.unit_locale TO reference_loader;
+
+-- Zonas horarias (migración 0006).
+GRANT SELECT ON reference.timezone_snapshot, reference.timezone, reference.timezone_alias,
+    reference.country_timezone, reference.timezone_locale TO reference_reader;
+GRANT SELECT, INSERT ON reference.timezone_snapshot, reference.timezone TO reference_loader;
+GRANT SELECT, INSERT ON reference.timezone_alias TO reference_loader;
+GRANT SELECT, INSERT, DELETE ON reference.country_timezone, reference.timezone_locale
+    TO reference_loader;
+GRANT UPDATE (iana_name, status, last_changed_snapshot_version)
+    ON reference.timezone TO reference_loader;
 ```
 
 ### Verificar los permisos
@@ -151,6 +161,8 @@ Sin `REFERENCE_READER_DATABASE_URL` el proceso no arranca; con una cadena de con
 - Países: `GET /v1/countries` (por defecto solo `active`; `status=all` incluye `inactive`; filtros `region_id` y `subregion_id`), `GET /v1/countries/{country_id}`, `GET /v1/countries/by-alpha2/{code}`, `GET /v1/countries/by-alpha3/{code}`, `GET /v1/countries/by-numeric/{code}` y `GET /v1/countries/{country_id}/flag` (SVG, `image/svg+xml`); `locale_id` opcional para `name` y `official_name` (sin fallback); contrato en `contracts/countries-api.v1.openapi.json` (servido en `/v1/openapi/countries.json`). Los consumidores persisten `country_id`; los códigos son claves de resolución.
 
 - Monedas: `GET /v1/currencies` (por defecto solo `active`; `include_inactive`, `exclude_funds`), `GET /v1/currencies/{currency_id}`, `GET /v1/currencies/by-code/{code}` (sin distinguir mayúsculas), `GET /v1/currencies/{currency_id}/validation` (`active`, `inactive` o `not_found`), `GET /v1/currencies/by-country/{country_id}` (monedas del país en `as_of`, por defecto el día UTC de la consulta; `GET /v1/currencies/by-country/{country_id}/history` sin filtrar por fecha), `GET /v1/currencies/{currency_id}/countries` y `GET /v1/currencies/{currency_id}/countries/history`, y `GET /v1/currencies/version`; `locale_id` opcional para `name` (sin fallback); contrato en `contracts/currencies-api.v1.openapi.json` (servido en `/v1/openapi/currencies.json`). Los consumidores persisten `currency_id`; el código alfabético es una clave de resolución y la búsqueda por código numérico no existe en v1. Los resultados se distinguen: 200 (`status` `active` o `inactive`), 404 no encontrado, 422 entrada inválida y 503 error técnico. `as_of` es la fecha de referencia `YYYY-MM-DD`; un consumidor sensible a la fecha debe indicarla.
+
+- Zonas horarias: `GET /v1/time-zones` (búsqueda `q`, filtro `country_id`, `locale_id`, paginación `limit`/`offset`, orden determinista), `GET /v1/time-zones/{timezone_id}`, `GET /v1/time-zones/resolve/{identifier}` (nombre IANA o alias; distingue `identifier` recibido y destino), `GET /v1/time-zones/by-country/{country_id}` y `GET /v1/time-zones/version` (metadatos de publicación y compatibilidad con `python-zoneinfo`); contrato en `contracts/time-zones-api.v1.openapi.json` (servido en `/v1/openapi/time-zones.json`). Solo lectura; sin offsets ni DST persistidos.
 
 - Unidades de medida: `GET /v1/quantity-kinds` (por defecto solo `active`; `include_inactive`, `code`), `GET /v1/quantity-kinds/{quantity_kind_id}`, `GET /v1/units` (por defecto solo `active`; filtros `quantity_kind_id`, `ucum_code` exacto y sensible a mayúsculas, `unece_code`, `include_inactive`), `GET /v1/units/{unit_id}`, `GET /v1/units/version` y `POST /v1/conversions` (cálculo sin efectos persistentes: `{quantity_kind_id, value, from_unit_id, to_unit_id, catalog_version?}`, `value` como texto decimal; responde `{result, exact, unit_id, quantity_kind_id, catalog_version}`); `locale_id` opcional para `name`/`plural` (sin fallback); contrato en `contracts/units-api.v1.openapi.json` (servido en `/v1/openapi/units.json`). Los rechazos de conversión son 422 con un código estable (`quantity_kind_required`, `incompatible_units`, `inactive_unit`, `catalog_version_not_available`, `result_not_representable`…); 503 es error técnico. Sin `catalog_version` la conversión usa la versión vigente; con ella, las definiciones conservadas de esa versión (reproducible).
 
@@ -396,6 +408,25 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
 - Los códigos UCUM, UNECE y de magnitud quedan ligados a una sola identidad, incluidas las inactivas, y no cambian una vez publicados (un código ausente se puede completar una vez). La unidad de referencia y el tipo de conversión de una magnitud no cambian.
 - Una magnitud `active` exige su asociación de referencia (factor `1`, desplazamiento `0`) y su unidad de referencia `active`.
 - Cada snapshot se conserva íntegro en `unit_snapshot.artifact`: las conversiones con `catalog_version` usan esas definiciones, así que incorporar una versión nueva nunca altera un resultado histórico.
+
+## 12bis. Incorporar un snapshot de zonas horarias (Time Zones)
+
+El snapshot lo produce PREP según `contracts/time-zones-snapshot.v1.schema.json` y el perfil
+`tzdb-iana-v1` de [`specs/010-time-zones/entrega-prep.md`](../specs/010-time-zones/entrega-prep.md).
+En la etapa Reference el ejemplo `contracts/time-zones-snapshot.v1.example.json` es sintético y no
+productivo; requiere Locale y Countries ya incorporados.
+
+```text
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+  python -m gi_common_reference.timezones.interfaces.cli incorporate ruta/al/time-zones.json
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+  python -m gi_common_reference.timezones.interfaces.cli diff ruta/al/time-zones.json
+```
+
+Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
+error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
+versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
+`runtime.unavailable_zones`.
 
 ## 12. Consultar la trazabilidad de unidades de medida
 

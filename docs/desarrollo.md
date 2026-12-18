@@ -49,6 +49,8 @@ Cada schema de snapshot existe en dos lugares, y deben ser equivalentes (`tests/
 
 - `src/gi_common_reference/units/infrastructure/units-snapshot.v1.schema.json` y `contracts/units-snapshot.v1.schema.json`: lo mismo para unidades de medida (spec 005; `tests/contract/units/test_units_snapshot_contract.py` lo verifica). Units tiene su propia política de locales obligatorios (`required-locales.v1.json`, `en` y `es`) y empaqueta la tabla oficial UCUM (`ucum/ucum-essence.xml`, v2.2, **sin modificar**, UCUM License v1.1, `-text` en `.gitattributes`; la carga verifica su sha256). El ejemplo `contracts/units-snapshot.v1.example.json` se regenera desde `tests/fixtures/units.py` con `python -m tests.fixtures.units`.
 
+- `src/gi_common_reference/timezones/infrastructure/time-zones-snapshot.v1.schema.json` y `contracts/time-zones-snapshot.v1.schema.json`: lo mismo para zonas horarias (spec 010; `tests/contract/timezones/test_time_zones_snapshot_contract.py` lo verifica). El ejemplo `contracts/time-zones-snapshot.v1.example.json` es sintético y no productivo; se regenera con `python -m tests.fixtures.timezones`.
+
 Al cambiar el schema, editar una y copiarla sobre la otra.
 
 ## Verificación
@@ -89,7 +91,21 @@ python tools/acceptance/units_acceptance.py --base origin/develop
 
 Estado por criterio, lo diferido (dataset real de PREP) y lo pendiente para AI-NATIVE v4 en [`acceptance/units/README.md`](../acceptance/units/README.md).
 
-## Aceptación transversal 006 (001–005 juntos) y grafo de dependencias
+## Aceptación local 010-time-zones (etapa Reference)
+
+Datos sintéticos (no el catálogo mundial IANA) y contrato de entrega a PREP en
+[`specs/010-time-zones/entrega-prep.md`](../specs/010-time-zones/entrega-prep.md):
+
+```text
+python tools/acceptance/time_zones_acceptance.py --base origin/develop
+```
+
+Ejecuta `tests/acceptance/test_time_zones_acceptance.py` y deja evidencia reproducible en
+`acceptance/time-zones/evidence/` (carga CLI, consulta, búsqueda, selección, resolución de alias,
+referencia desde un consumidor de prueba y lectura sin escritura). Ver
+[`acceptance/time-zones/README.md`](../acceptance/time-zones/README.md).
+
+## Aceptación transversal 006 (001-005 juntos) y grafo de dependencias
 
 AI-NATIVE v4.0.1 tampoco expone comandos de Native Acceptance ni de Dependency Graph. La aceptación transversal ejecuta los cinco catálogos juntos como caja negra: base Postgres nueva, `alembic` por subproceso, cada catálogo incorporado con su CLI en el orden del grafo y la API real por HTTP, con guard de red:
 

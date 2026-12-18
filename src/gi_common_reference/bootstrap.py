@@ -60,6 +60,19 @@ from gi_common_reference.regions.infrastructure.postgres_repository import (
 from gi_common_reference.regions.infrastructure.snapshot_reader import (
     read_snapshot_document as read_region_snapshot_document,
 )
+from gi_common_reference.timezones.domain.ports import (
+    TimeZoneReader,
+    TimeZoneRepository,
+    ZoneRuntime,
+)
+from gi_common_reference.timezones.infrastructure.postgres_reader import PostgresTimeZoneReader
+from gi_common_reference.timezones.infrastructure.postgres_repository import (
+    PostgresTimeZoneRepository,
+)
+from gi_common_reference.timezones.infrastructure.runtime import ZoneInfoRuntime
+from gi_common_reference.timezones.infrastructure.snapshot_reader import (
+    read_snapshot_document as read_time_zones_snapshot_document,
+)
 from gi_common_reference.units.domain.model import UcumTable
 from gi_common_reference.units.domain.policy import RequiredLocales as UnitRequiredLocales
 from gi_common_reference.units.domain.ports import UnitsReader, UnitsRepository
@@ -160,3 +173,19 @@ def units_required_locales() -> UnitRequiredLocales:
 
 def units_ucum_table() -> UcumTable:
     return load_ucum_table()
+
+
+def postgres_time_zones_repository(conninfo: str) -> TimeZoneRepository:
+    return PostgresTimeZoneRepository(conninfo)
+
+
+def read_time_zones_snapshot(path: Path) -> dict[str, Any]:
+    return read_time_zones_snapshot_document(path)
+
+
+def postgres_time_zones_reader(conninfo: str) -> TimeZoneReader:
+    return PostgresTimeZoneReader(conninfo)
+
+
+def zone_runtime() -> ZoneRuntime:
+    return ZoneInfoRuntime()

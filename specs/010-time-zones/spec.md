@@ -1,0 +1,155 @@
+# 010-time-zones - Catálogo global de zonas horarias IANA (etapa Reference)
+
+- **Estado:** implementada en la etapa Reference (E1-E2); E3 PREP y E4 importación integrada quedan PENDING. Merge = decisión humana.
+- **Tipo:** Feature (catálogo global de referencia).
+- **Depende de:** `001-locales`, `003-countries` (identidades `locale_id` y `country_id`, snapshots y convenciones; no se modifican).
+- **No depende de:** divisiones administrativas ni de módulos de negocio.
+- **Habilita (contratos futuros, no implementados aquí):** Agendas, Pagos, Vigencia y preferencias de zona de tenant/persona/establecimiento.
+- **Nivel SDD:** normal.
+- **Antecedente:** REFE-08 (catálogo global de zonas horarias IANA para agendas, pagos online y vigencia; carga simple, autocompletado y composición entre módulos).
+- **Fuentes primarias:** https://www.iana.org/time-zones, https://data.iana.org/time-zones/theory.html, https://data.iana.org/time-zones/tzdb/zone1970.tab; documentación oficial de PostgreSQL 16 (`timestamp with time zone`, `AT TIME ZONE`, catálogos) y stdlib `zoneinfo` como motor temporal existente.
+
+## Contexto y objetivo
+
+GI necesita una referencia global y estable de zonas horarias para que cada consumidor no invente
+códigos, traducciones ni asociaciones país-zona. Time Zones **no** es un motor temporal ni una tabla
+de transiciones: es el catálogo de identidad, nombres IANA, alias, asociaciones con Countries y
+metadatos de publicación. Los offsets, DST, horas ambiguas e inexistentes los calcula un motor
+mantenido compatible con tzdb (aquí, `python-zoneinfo`; PostgreSQL `timestamptz`/`AT TIME ZONE` puede
+usarse en persistencia, pero no conserva el nombre IANA original).
+
+Alcance de hoy: **etapa Reference** con fixtures mínimos sintéticos y un ejemplo sellado no
+productivo. No se descarga ni importa tzdb mundial, no se modifica PREP, no se crean tablas de
+transiciones ni motor temporal, no se crea UI nueva.
+
+## Modelo de datos (conceptual)
+
+- **TimeZone:** `timezone_id` (UUID estable, asignado por PREP y persistido; el sistema no lo genera),
+  `iana_name` (nombre oficial IANA obligatorio y único sin distinguir mayúsculas), `kind`
+  (`geographic` | `fixed_offset`), `status` (`active` | `inactive`). **Sin** offset ni DST permanentes.
+- **TimeZoneAlias:** `alias` único, `timezone_id` destino. El destino es directamente el
+  `timezone_id` canónico: no hay cadenas ni ciclos.
+- **CountryTimeZone:** par único (`country_id`, `timezone_id`) con `source` obligatorio. Una zona
+  puede no tener país; un país puede tener varias zonas.
+- **TimeZoneLocale:** par único (`timezone_id`, `locale_id`) con `label`, `search_terms` y `source`
+  obligatorios. Es opcional: sin localización se usa el nombre IANA como fallback documentado. No se
+  atribuyen traducciones a IANA ni se incorpora CLDR; el catálogo opera sin traducciones.
+- **TimeZoneSnapshot:** versión del catálogo (`snapshot_version`), digest, versiones de Locale y
+  Countries usadas, `tzdb.version`, `tzdb.profile`, hashes de archivos, procedencia, artefacto
+  completo e inmutabilidad. La versión del catálogo es distinta de la versión del motor temporal
+  del runtime.
+
+## Requisitos funcionales
+
+- RF-1. El catálogo SHALL ser global, sin `tenant_id` ni partición por tenant.
+- RF-2. Cada zona SHALL tener `timezone_id` UUID estable e inmutable; el sistema NO SHALL generarlo.
+- RF-3. `iana_name` y `alias` SHALL ser únicos sin distinguir mayúsculas y SHALL ser espacios de
+  nombres disjuntos.
+- RF-4. `kind` SHALL ser `geographic` o `fixed_offset` (inmutable tras publicar) y `status`
+  `active` o `inactive`; el catálogo NO SHALL persistir offsets ni indicador DST.
+- RF-5. Un snapshot SHALL ser completo: no puede omitir zonas ni alias publicados. Un alias publicado
+  NO SHALL cambiar de destino ni de escritura. El nombre IANA puede cambiar de versión solo si el
+  nombre anterior queda como alias del mismo `timezone_id`.
+- RF-6. La resolución de un alias SHALL ser directa y determinista al `timezone_id` canónico; NO SHALL
+  haber cadenas, ciclos ni alias igual al nombre canónico.
+- RF-7. `CountryTimeZone` SHALL tener combinación única, FK a Countries y procedencia no vacía; un
+  país inexistente SHALL rechazar el snapshot.
+- RF-8. `TimeZoneLocale` SHALL ser opcional, único por par, con `locale_id` existente en Locale (y
+  `active` para altas nuevas), `label` y términos recortados, y fuente explícita. No se exige CLDR ni
+  locales obligatorios.
+- RF-9. Cada snapshot SHALL declarar `tzdb.version`, `tzdb.profile`, archivos con `sha256`, procedencia
+  por rol (`zones`, `aliases`, y `country_associations`/`localizations` cuando correspondan), conflictos
+  resueltos, versiones de dependencias válidas y digest recalculado; se clasifica A/B/C/D.
+- RF-10. La incorporación SHALL ser atómica e idempotente; zonas y alias publicados nunca se borran.
+- RF-11. `diff` SHALL mostrar cambios sin escribir.
+- RF-12. La publicación SHALL distinguir versión del catálogo (`snapshot_version`) de versión tzdb
+  (`tzdb.version`) y del motor temporal; la compatibilidad se calcula contra el runtime (`engine`,
+  `runtime.tzdb_version`, `compatible`, `unavailable_zones`).
+- RF-13. El catálogo NO SHALL depender de divisiones administrativas ni deducir límites geográficos
+  desde coordenadas representativas.
+- RF-14. La búsqueda por texto SHALL aceptar `q`, `country_id` opcional, `locale_id` opcional,
+  `include_inactive`, `limit` y `offset`; SHALL tolerar mayúsculas y acentos conservando la escritura
+  oficial, devolver cada zona una sola vez aunque coincida por nombre y alias, ordenar de forma
+  determinista por `iana_name` binario (desempate `timezone_id`) y paginar con `total`.
+- RF-15. La consulta por `timezone_id` SHALL devolver la zona o error explícito (`invalid_timezone_id`
+  422, `timezone_not_found` 404).
+- RF-16. La resolución de nombre IANA o alias SHALL distinguir el `identifier` recibido del destino
+  resuelto (`match`: `canonical` | `alias`) y SHALL devolver error explícito para desconocidos
+  (`identifier_not_found` 404) o mal formados (`invalid_identifier` 422).
+- RF-17. Listar zonas por país SHALL validar el `country_id` (`invalid_country_id` 422,
+  `country_not_found` 404) y ordenar por `iana_name`.
+- RF-18. La API SHALL exponer metadatos de publicación y compatibilidad con el runtime.
+- RF-19. Cuando se pida un `locale_id` sin localización para la zona, la respuesta SHALL usar el nombre
+  IANA con `label_fallback=true`, `label_source=null`; un locale inválido/inexistente es 422
+  (`invalid_locale_id` / `unknown_locale`).
+- RF-20. Todos los contratos SHALL ser de solo lectura (405 en escritura), con sobre
+  `{snapshot_version, data|error}`, códigos estables y 503 para falla técnica.
+- RF-21. El contrato de autocompletado SHALL documentarse sin UI nueva: un campo Zona horaria, país
+  como filtro, detección del navegador solo como sugerencia (nunca inferencia silenciosa con varias
+  opciones), sin prometer búsqueda por ciudades arbitrarias y cualquier offset mostrado debe indicar
+  el instante para el cual se calculó.
+- RF-22. Los fixtures del motor temporal SHALL cubrir hora repetida, hora inexistente, offset
+  fraccionario, cruce de fecha y recurrencia civil frente a duración absoluta, con resultados
+  esperados independientes del código probado.
+- RF-23. Consumidores de lectura SHALL tener solo `SELECT`; el cargador SHALL tener permisos mínimos;
+  `anon`, `authenticated` y `PUBLIC` no acceden al schema `reference`.
+
+## Criterios de aceptación
+
+- CA-1. Schema publicado = empaquetado; ejemplo sellado con digest y procedencia sintética.
+- CA-2. Migración 0006 reproducible: constraints, unicidad, alias sin colisión, FK a Countries/Locale,
+  inmutabilidad, sin offsets/DST, privilegios y `downgrade 0005`/`upgrade head`.
+- CA-3. Unicidad de zonas y alias (incluida case-insensitive) y alias que no pueden ser canónicos.
+- CA-4. Incorporación válida, no-op idempotente, rechazos atómicos (país/locale inexistente, omisión,
+  cambio de destino de alias, digest adulterado).
+- CA-5. Actualización v2 conserva `timezone_id`; renombre con alias de respaldo; retiro `inactive`.
+- CA-6. Búsqueda tolerante, sin duplicados por alias, filtro por país, paginación determinista y
+  fallback IANA documentado.
+- CA-7. Resolución canónica/alias explícita, desconocidos 404, IDs/listas de países inválidos 422.
+- CA-8. Metadatos de publicación y `unavailable_zones` / `compatible=false` cuando el runtime no
+  cubre una zona del catálogo.
+- CA-9. Motor temporal: cinco casos de fixture con `zoneinfo` y tzdb del runtime informada.
+- CA-10. Recorrido de aceptación local: carga CLI → consulta → búsqueda → selección → resolución de
+  alias → FK desde un consumidor de prueba → lector sin escritura; evidencia reproducible.
+- CA-11. Ausencia de dependencias inversas (arquitectura, imports, triggers y FKs); grafo actualizado.
+- CA-12. `ruff format --check`, `ruff check`, `mypy` strict y `sdd validate 010-time-zones` en verde.
+
+## Decisiones de diseño
+
+- D-1. Fuentes/perfil tzdb (`tzdb-iana-v1`): zonas = unión de entradas `Zone` de las regiones tzdb
+  (incluida `etcetera` para `Etc/GMT±N` y `Etc/UTC`) más las incluidas en `zone.tab` y `zone1970.tab`;
+  alias = enlaces de `backward` colapsados transitivamente a su zona final (detectando ciclos);
+  asociaciones país-zona = `zone1970.tab` (preferente si hay duplicados idénticos) y `zone.tab` como
+  complemento, registrando el archivo en `source`; `kind=fixed_offset` para `Etc/*` y alias a ellos,
+  `geographic` para el resto. `zone1970.tab` por sí solo **no** es la lista completa de zonas/alias.
+- D-2. Sin CLDR ni `TimeZoneLocale` obligatorio en v1; las localizaciones son aditivas y con fuente
+  propia. Se descarta exigir traducciones o inferirlas.
+- D-3. `kind` inmutable; `iana_name` renombrable solo con alias del nombre anterior apuntando al mismo
+  `timezone_id`; destino de alias inmutable (cambio de destino requiere decisión futura/versión mayor).
+- D-4. Relaciones país-zona y localizaciones se reemplazan por snapshot (el cargador tiene DELETE
+  acotado sobre ellas); zonas, alias y snapshots son inmutables/no borrables.
+- D-5. Motor temporal: se reutiliza `zoneinfo` de Python (ya disponible en el runtime) como referencia
+  de compatibilidad; no se implementan conversiones, transiciones ni offsets en Reference. La
+  integración de PostgreSQL `AT TIME ZONE`/`timestamptz` queda como contrato de consumidor.
+- D-6. AUTOCOMPLETADO: un campo `q` + filtro país; detección del navegador (IANA del runtime del
+  navegador) es solo sugerencia a validar contra el catálogo; no se infiere si hay varias zonas.
+- D-7. Numeración: se reserva `010-time-zones` (001-009 ocupadas/colisión con divisiones
+  administrativas 009); no existe mecanismo de reserva transaccional, por lo que el número se valida
+  contra `specs/` y `docs/dependency-graph.json` en la rama aislada.
+
+## Casos límite y no-objetivos
+
+- Zona sin país (`Etc/UTC`, `Etc/GMT+3`, `Antarctica/Troll` en fixtures): válida.
+- País con varias zonas (`US`, `CA` en fixtures): lista determinista; nunca se infiere una.
+- Alias que coincide con canónico o alias duplicado: rechazo.
+- Localización con locale `inactive` para par nuevo: rechazo; un par publicado se conserva.
+- Zona del catálogo ausente en el runtime: no rompe la API; se informa en metadatos.
+- No es objetivo: catálogo mundial cargado, offsets/DST persistidos, transiciones, búsqueda por
+  ciudades, UI nueva, implementación de Agendas/Pagos/Vigencia ni integración real con PREP.
+
+## Verificación
+
+Suites `tests/unit/timezones`, `tests/integration/timezones`, `tests/contract/timezones`,
+`tests/acceptance/test_time_zones_acceptance.py`, `tools/acceptance/time_zones_acceptance.py`,
+contratos de arquitectura/fronteras, 006/007 actualizados al grafo de seis módulos, `ruff`, `mypy`,
+`sdd validate 010-time-zones`, `hitl --base develop` y revisión independiente acotada al diff.

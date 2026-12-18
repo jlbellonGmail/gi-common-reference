@@ -35,8 +35,10 @@ from gi_common_reference.bootstrap import (
     postgres_currency_reader,
     postgres_reader,
     postgres_region_reader,
+    postgres_time_zones_reader,
     postgres_units_reader,
     system_clock,
+    zone_runtime,
 )
 from gi_common_reference.countries.interfaces.http import (
     OPENAPI_URL as COUNTRIES_OPENAPI_URL,
@@ -71,6 +73,17 @@ from gi_common_reference.regions.interfaces.http import (
 from gi_common_reference.regions.interfaces.http import (
     create_api as create_regions_api,
 )
+from gi_common_reference.timezones.interfaces.http import (
+    OPENAPI_URL as TIME_ZONES_OPENAPI_URL,
+)
+from gi_common_reference.timezones.interfaces.http import (
+    TimeZoneReader,
+    TimeZoneSession,
+    ZoneRuntime,
+)
+from gi_common_reference.timezones.interfaces.http import (
+    create_api as create_time_zones_api,
+)
 from gi_common_reference.units.interfaces.http import (
     OPENAPI_URL as UNITS_OPENAPI_URL,
 )
@@ -87,6 +100,7 @@ REGIONS_PREFIXES = ("/v1/regions", "/v1/subregions")
 COUNTRIES_PREFIXES = ("/v1/countries",)
 CURRENCIES_PREFIXES = ("/v1/currencies",)
 UNITS_PREFIXES = ("/v1/units", "/v1/quantity-kinds", "/v1/conversions")
+TIME_ZONES_PREFIXES = ("/v1/time-zones",)
 
 
 def create_app(reader: LocaleReader) -> FastAPI:
@@ -108,13 +122,21 @@ class CatalogApp:
         countries: FastAPI,
         currencies: FastAPI | None = None,
         units: FastAPI | None = None,
+        time_zones: FastAPI | None = None,
     ) -> None:
         self.locales, self.regions, self.countries = locales, regions, countries
         self.currencies = currencies
         self.units = units
+        self.time_zones = time_zones
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if (
+            self.time_zones is not None
+            and scope["type"] in ("http", "websocket")
+            and belongs_to_time_zones(scope["path"])
+        ):
+            await self.time_zones(scope, receive, send)
+        elif (
             self.units is not None
             and scope["type"] in ("http", "websocket")
             and belongs_to_units(scope["path"])
@@ -156,6 +178,10 @@ def belongs_to_units(path: str) -> bool:
     return _under(path, UNITS_OPENAPI_URL, UNITS_PREFIXES)
 
 
+def belongs_to_time_zones(path: str) -> bool:
+    return _under(path, TIME_ZONES_OPENAPI_URL, TIME_ZONES_PREFIXES)
+
+
 def create_catalog_app(
     locale_reader: LocaleReader,
     region_reader: RegionReader,
@@ -164,11 +190,18 @@ def create_catalog_app(
     currency_reader: CurrencyReader | None = None,
     clock: Clock | None = None,
     units_reader: UnitsReader | None = None,
+    time_zones_reader: TimeZoneReader | None = None,
+    time_zone_runtime: ZoneRuntime | None = None,
 ) -> CatalogApp:
     currencies = (
         None
         if currency_reader is None or clock is None
         else create_currencies_api(currency_reader, clock)
+    )
+    time_zones = (
+        None
+        if time_zones_reader is None or time_zone_runtime is None
+        else create_time_zones_api(time_zones_reader, time_zone_runtime)
     )
     return CatalogApp(
         create_app(locale_reader),
@@ -176,6 +209,7 @@ def create_catalog_app(
         create_countries_api(country_reader, flag_store),
         currencies,
         None if units_reader is None else create_units_api(units_reader),
+        time_zones,
     )
 
 
@@ -193,6 +227,8 @@ def app_from_environment(environ: Mapping[str, str] | None = None) -> CatalogApp
         postgres_currency_reader(conninfo),
         system_clock(),
         postgres_units_reader(conninfo),
+        postgres_time_zones_reader(conninfo),
+        zone_runtime(),
     )
 
 
@@ -219,6 +255,11 @@ def currencies_openapi_document() -> dict[str, Any]:
 def units_openapi_document() -> dict[str, Any]:
     reader: UnitsReader = _UnusedUnitsReader()
     return create_units_api(reader).openapi()
+
+
+def time_zones_openapi_document() -> dict[str, Any]:
+    reader: TimeZoneReader = _UnusedTimeZoneReader()
+    return create_time_zones_api(reader, zone_runtime()).openapi()
 
 
 class _UnusedLocaleReader:
@@ -248,12 +289,18 @@ class _UnusedUnitsReader:
         raise RuntimeError("este lector no se usa para generar el contrato")
 
 
+class _UnusedTimeZoneReader:
+    def session(self) -> AbstractContextManager[TimeZoneSession]:
+        raise RuntimeError("este lector no se usa para generar el contrato")
+
+
 if __name__ == "__main__":
     documents = {
         "regions": regions_openapi_document,
         "countries": countries_openapi_document,
         "currencies": currencies_openapi_document,
         "units": units_openapi_document,
+        "time-zones": time_zones_openapi_document,
     }
     selected = documents.get(sys.argv[1] if sys.argv[1:] else "", openapi_document)
     print(json.dumps(selected(), indent=2, ensure_ascii=False))

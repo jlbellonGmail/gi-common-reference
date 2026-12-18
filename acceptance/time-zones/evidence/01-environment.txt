@@ -1,0 +1,16 @@
+# Aceptación local Time Zones (sintético, no productivo)
+python: 3.14.11 (Windows)
+git HEAD: 27189dc910a00462a8d1edea3478d6c08bdaaca9
+git base (origin/develop): 27189dc910a00462a8d1edea3478d6c08bdaaca9
+ai-native: v4.0.1 878322ae4f3d0fd0446330e83b86761aa9a32d5e
+base de datos: postgres:16-alpine (testcontainers, descartable)
+paquetes:
+  alembic==1.20.0
+  fastapi==0.150.0
+  psycopg==3.3.6
+  pydantic==2.14.1
+  pytest==9.1.1
+  testcontainers==4.15.0
+  tzdata==2026.5
+  uvicorn==0.54.0
+pytest exit code: 0

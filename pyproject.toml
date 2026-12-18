@@ -53,6 +53,9 @@ where = ["src"]
     "ucum/ucum-essence.xml",
     "ucum/NOTICE.md",
 ]
+"gi_common_reference.timezones.infrastructure" = [
+    "time-zones-snapshot.v1.schema.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration", "tests/contract", "tests/acceptance"]
