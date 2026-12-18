@@ -41,6 +41,11 @@ def sha256(path: Path) -> str:
 def normalize(text: str) -> str:
     text = re.sub(r" in \d+(\.\d+)?s( \(\d+:\d+:\d+\))?", "", text)
     text = re.sub(r"(?:\S*[\\/])?\.venv[\\/]Scripts[\\/]python\.exe", "<venv>/python.exe", text)
+    text = re.sub(
+        r"(?:\S*[\\/])?\.venv[\\/]([^\s]+)",
+        lambda match: "<venv>/" + match.group(1).replace("\\", "/"),
+        text,
+    )
     return text.replace(str(ROOT), "<repo>").strip()
 
 
