@@ -87,13 +87,12 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   Countries; ningún catálogo anterior ni trigger lo referencia.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
   `acceptance/time-zones/evidence/`:
-  - `01-environment.txt` sha256 `b138084faf37972f2f9a07b7a8ae472a12f84e7b8a4da8fea0154fedfbab0f12`
-    (HEAD de código `79a4c88fa9c3071a4e3bff9919dc5ad5365c6969`; el commit siguiente solo agrega
-    esta evidencia y el estado)
+  - `01-environment.txt` sha256 `028403136557496fa7e5a4c51c098eafd7f598b006e722cebc836058fbaa5e69`
+    (HEAD de código `991d836`; el commit siguiente solo agrega esta evidencia y el estado)
   - `02-inputs-sha256.json` sha256 `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
-  - `03-commands.json` sha256 `240142a4e921127536009334ebe06d8dbe93a1556655db9bbaf14df71c630256`
+  - `03-commands.json` sha256 `c839acaa2afad8204b0f83476058588762b12e817325788d9678e002bd58750c`
   - `04-http-transcripts.json` sha256 `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
-  - `05-acceptance-results.txt` sha256 `c40233ce596592ce1f68d7d0e0d7f622d690931056e4b9428d5f51c212e2840f`
+  - `05-acceptance-results.txt` sha256 `4d83e73771d38a3caf9e79c7a4d24159da0ceef3fa17513b30a0ee2e135cc050`
   - `06-manifest-sha256.txt`
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
   búsqueda con país/locale → selección → resolución de alias `US/Eastern` → referencia desde una
@@ -127,12 +126,19 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
      de respaldo; 4) evidencia de aceptación con HEAD del merge-base y ruta de venv no aislada;
      5) rollback sin 0006/0005; 6) `RULE_BY_CONSTRAINT` con nombre inexistente/incompleto;
      7) `runtime.tzdb_version` exponía la versión del paquete `tzdata` en lugar de la edición IANA.
-- **Correcciones aplicadas:** 404 declarado y regenerado el OpenAPI con test; constraint trigger
-  diferido `timezone_rename_requires_alias` + función en downgrade y prueba SQL; evidencia
+- **Correcciones aplicadas ronda 1:** 404 declarado y regenerado el OpenAPI con test; constraint
+  trigger diferido `timezone_rename_requires_alias` + función en downgrade y prueba SQL; evidencia
   regenerada desde el commit de código con worktree/HEAD/status y runner endurecido; rollback
   documentado para 0006/0005; mapa de constraints alineado y probado; `runtime.tzdb_version` usa
-  `tzdata.IANA_VERSION` con fallback `null` y pruebas de contrato. Re-revisión independiente en
-  curso sobre la nueva revisión y corridas `sdd review validate` adjuntas antes del veredicto.
+  `tzdata.IANA_VERSION` con fallback `null` y pruebas de contrato.
+- **Ronda 2 (packet `5e83033cc726dba53de11149`, commit `3574b62`, con 6 corridas `sdd review
+  validate` PASS) — CHANGES_REQUESTED (solo menores):** normalizar completamente rutas del venv en
+  evidencia; `git status` limpio excluyendo evidencia generada; documentación de seis APIs/catálogos
+  y logger de Time Zones.
+- **Correcciones aplicadas ronda 2:** runner normaliza cualquier ruta bajo `.venv` a `<venv>/...` y
+  registra `git status` excluyendo la evidencia generada; documentación actualizada; evidencia
+  regenerada sobre el commit de código `991d836`. Pendiente re-revisión independiente y validaciones
+  `sdd review validate` sobre la revisión final.
 
 ## Etapas y pendientes
 

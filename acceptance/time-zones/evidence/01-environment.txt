@@ -1,9 +1,9 @@
 # Aceptación local Time Zones (sintético, no productivo)
 python: 3.14.11 (Windows)
-git HEAD: 79a4c88fa9c3071a4e3bff9919dc5ad5365c6969
+git HEAD: 991d8360ee1d1e0f11bee8c9612f3bb22065e9b4
 worktree: D:\proyectos\worktrees\gi-common-references\feature-010-time-zones
 git base (origin/develop): 27189dc910a00462a8d1edea3478d6c08bdaaca9
-git status: D acceptance/time-zones/evidence/01-environment.txt;  D acceptance/time-zones/evidence/02-inputs-sha256.json;  D acceptance/time-zones/evidence/03-commands.json;  D acceptance/time-zones/evidence/04-http-transcripts.json;  D acceptance/time-zones/evidence/06-manifest-sha256.txt; ?? acceptance/time-zones/evidence/commands.json; ?? acceptance/time-zones/evidence/http-transcripts.json; ?? acceptance/time-zones/evidence/inputs-sha256.json
+git status (sin evidencia generada): 
 ai-native: v4.0.1 878322ae4f3d0fd0446330e83b86761aa9a32d5e
 base de datos: postgres:16-alpine (testcontainers, descartable)
 paquetes:
