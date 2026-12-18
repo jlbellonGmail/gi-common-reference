@@ -34,12 +34,13 @@ class SelectionProfile:
     country_profiles: tuple[CountrySelectionProfile, ...] = ()
 
     def for_country(self, alpha2: str) -> tuple[frozenset[str], frozenset[str]]:
-        """Categorías incluidas y excluidas del país, combinadas con el perfil por defecto."""
-        included = set(self.included_categories)
-        excluded = set(self.excluded_categories)
+        """Perfil efectivo del país.
+
+        Si hay override por país, éste gobierna las categorías incluidas (no se suma al
+        default) y las exclusiones globales se conservan junto a las del país. Sin override
+        rige el perfil por defecto.
+        """
         for override in self.country_profiles:
             if override.alpha2 == alpha2:
-                included |= override.included
-                excluded |= override.excluded
-                break
-        return frozenset(included), frozenset(excluded)
+                return override.included, self.excluded_categories | override.excluded
+        return self.included_categories, self.excluded_categories

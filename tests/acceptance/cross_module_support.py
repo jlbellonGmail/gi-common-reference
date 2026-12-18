@@ -4,7 +4,7 @@ Módulo nuevo: no modifica `conftest.py` ni las aceptaciones de 004/005. Reutili
 de red, el registro de evidencia y el `Stack`. A diferencia de 004 (que siembra Countries con SQL),
 aquí **cada catálogo se incorpora con su propia CLI**, en el orden del grafo de dependencias, sobre
 una base Postgres descartable migrada con `alembic` como subproceso; la API real (uvicorn, rol
-`reference_reader`) sirve los cinco catálogos a la vez.
+`reference_reader`) sirve los seis catálogos a la vez.
 
 Los datos son sintéticos, deterministas y NO productivos: salen de los builders de
 `tests/fixtures/*` (los mismos que usan las suites de cada módulo), así que cada ejecución produce
@@ -144,7 +144,7 @@ def currencies_closing_pr(version: int = 2) -> dict[str, Any]:
 
 
 def snapshots() -> dict[str, dict[str, Any]]:
-    """Dataset v1 de los cinco catálogos, coherente entre sí."""
+    """Dataset v1 de los seis catálogos, coherente entre sí."""
     return {
         "locales": locale_snapshot(1),
         "regions": countries_fx.regions_snapshot(1),
@@ -157,7 +157,7 @@ def snapshots() -> dict[str, dict[str, Any]]:
 
 @dataclass
 class ReferenceStack(Stack):
-    """Los cinco catálogos: CLI por subproceso, migraciones por subproceso, API real por HTTP."""
+    """Los seis catálogos: CLI por subproceso, migraciones por subproceso, API real por HTTP."""
 
     database: str = ""
     server: str = ""
@@ -305,7 +305,7 @@ def _make_stack(
 def reference_stack(
     postgres_with_roles: str, tmp_path_factory: pytest.TempPathFactory, cross_evidence: Evidence
 ) -> Iterator[ReferenceStack]:
-    """Base migrada por subproceso, cinco catálogos v1 incorporados por CLI y API arrancada."""
+    """Base migrada por subproceso, seis catálogos v1 incorporados por CLI y API arrancada."""
     work = tmp_path_factory.mktemp("cross")
     stack, drop = _make_stack(postgres_with_roles, work, cross_evidence)
     try:

@@ -12,6 +12,7 @@
           "subdivisions"
         ],
         "summary": "Resolver una subdivisión por su código ISO 3166-2 vigente",
+        "description": "`code` ausente o mal formado es 422 `invalid_code` con el sobre estable.",
         "operationId": "resolveSubdivisionByCode",
         "parameters": [
           {
@@ -20,8 +21,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "Código ISO 3166-2 completo, sin distinguir mayúsculas.",
-              "title": "Code"
+              "pattern": "^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$"
             },
             "description": "Código ISO 3166-2 completo, sin distinguir mayúsculas."
           },
@@ -30,16 +30,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo.",
-              "title": "Locale Id"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
           }
@@ -74,6 +66,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
           }
         }
       }
@@ -89,17 +91,10 @@
           {
             "name": "country_id",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Country Id"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -133,6 +128,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
           }
         }
       }
@@ -159,16 +164,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo.",
-              "title": "Locale Id"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
           }
@@ -196,6 +193,16 @@
           },
           "422": {
             "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
             "content": {
               "application/json": {
                 "schema": {
@@ -238,16 +245,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Filtra por país; con esto se informa su cobertura.",
-              "title": "Country Id"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filtra por país; con esto se informa su cobertura."
           },
@@ -256,16 +255,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo.",
-              "title": "Locale Id"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
           },
@@ -307,16 +298,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Máximo de resultados (1..100).",
-              "title": "Limit"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
             },
             "description": "Máximo de resultados (1..100)."
           },
@@ -325,16 +310,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Desplazamiento (>= 0).",
-              "title": "Offset"
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
             },
             "description": "Desplazamiento (>= 0)."
           }
@@ -352,6 +330,16 @@
           },
           "422": {
             "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
             "content": {
               "application/json": {
                 "schema": {

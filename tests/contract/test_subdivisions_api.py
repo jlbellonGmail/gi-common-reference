@@ -138,6 +138,15 @@ def test_default_list_is_active_and_deterministic_with_pagination(api: TestClien
     page = api.get("/v1/subdivisions", params={"limit": "3", "offset": "3", "locale_id": EN})
     assert active_codes(page) == ["CA-ON", "CA-QC", "CA-SJ"]
     assert page.json()["pagination"] == {"limit": 3, "offset": 3, "total": 14, "has_more": True}
+    beyond = api.get("/v1/subdivisions", params={"limit": "3", "offset": "100"})
+    assert beyond.status_code == 200
+    assert beyond.json()["data"] == []
+    assert beyond.json()["pagination"] == {
+        "limit": 3,
+        "offset": 100,
+        "total": 14,
+        "has_more": False,
+    }
 
 
 def test_inactive_are_excluded_by_default_and_queryable(api: TestClient) -> None:
@@ -165,6 +174,9 @@ def test_search_by_name_code_and_alias_is_accent_and_case_insensitive(api: TestC
     by_alias = api.get("/v1/subdivisions", params={"q": "PBA", "locale_id": EN})
     assert [item["iso_code"] for item in by_alias.json()["data"]] == ["AR-B"]
     assert by_alias.json()["data"][0]["iso_code"] == "AR-B"
+    for wildcard in ("%", "_"):
+        literal = api.get("/v1/subdivisions", params={"q": wildcard, "locale_id": EN})
+        assert literal.status_code == 200 and literal.json()["data"] == []
 
 
 def test_world_search_homonyms_return_country_to_distinguish(api: TestClient) -> None:
@@ -251,6 +263,12 @@ def test_resolve_by_code_is_case_insensitive_and_lists_retired(api: TestClient) 
     assert unknown.json()["error"]["code"] == "subdivision_not_found"
     bad = api.get("/v1/subdivisions/resolve", params={"code": "ARB"})
     assert bad.status_code == 422 and bad.json()["error"]["code"] == "invalid_code"
+    missing_code = api.get("/v1/subdivisions/resolve")
+    assert missing_code.status_code == 422
+    assert missing_code.json() == {
+        "snapshot_version": 2,
+        "error": {"code": "invalid_code", "message": missing_code.json()["error"]["message"]},
+    }
 
 
 def test_invalid_parameters_and_not_found_are_different(api: TestClient) -> None:
@@ -276,7 +294,9 @@ def test_invalid_parameters_and_not_found_are_different(api: TestClient) -> None
 
 def test_read_only_and_contract_composition(api: TestClient) -> None:
     for method in ("post", "put", "patch", "delete"):
-        assert getattr(api, method)("/v1/subdivisions").status_code == 405
+        response = getattr(api, method)("/v1/subdivisions")
+        assert response.status_code == 405
+        assert response.json()["error"]["code"] == "method_not_allowed"
         assert (
             getattr(api, method)(f"/v1/subdivisions/{fx.subdivision_id('ar-b')}").status_code == 405
         )
@@ -332,3 +352,25 @@ def test_openapi_declares_only_get_and_stable_surface() -> None:
     text = json.dumps(document)
     for forbidden in ("tenant_id", "is_active", "parent_subdivision_id"):
         assert forbidden not in text
+    list_params = {p["name"]: p for p in document["paths"]["/v1/subdivisions"]["get"]["parameters"]}
+    assert list_params["limit"]["schema"] == {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20,
+    }
+    assert list_params["offset"]["schema"] == {"type": "integer", "minimum": 0, "default": 0}
+    assert list_params["country_id"]["schema"] == {"type": "string", "format": "uuid"}
+    assert list_params["locale_id"]["schema"] == {"type": "string", "format": "uuid"}
+    coverage_params = {
+        p["name"]: p for p in document["paths"]["/v1/subdivisions/coverage"]["get"]["parameters"]
+    }
+    assert coverage_params["country_id"]["required"] is True
+    assert coverage_params["country_id"]["schema"] == {"type": "string", "format": "uuid"}
+    resolve_params = {
+        p["name"]: p for p in document["paths"]["/v1/subdivisions/resolve"]["get"]["parameters"]
+    }
+    assert resolve_params["code"]["required"] is True
+    for operations in document["paths"].values():
+        for operation in operations.values():
+            assert "503" in operation["responses"]

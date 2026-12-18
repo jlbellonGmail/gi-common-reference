@@ -35,6 +35,9 @@ from gi_common_reference.subdivisions.application.incorporate import (
     Outcome,
     incorporate_snapshot,
 )
+from gi_common_reference.subdivisions.infrastructure.postgres_reader import (
+    PostgresSubdivisionReader,
+)
 from tests.fixtures import countries as countries_fx
 from tests.fixtures import subdivisions as fx
 from tests.fixtures.countries import FLAGS_DIR, regions_snapshot
@@ -149,6 +152,119 @@ def test_v1_is_idempotent_v2_keeps_identities_and_invalid_is_atomic(
     assert fingerprint(database_url) == before_invalid
 
 
+def test_recode_preserves_identity_and_old_code_is_not_resolved(database_url: str) -> None:
+    seed(database_url)
+    repo = postgres_subdivision_repository(database_url)
+    policy = subdivision_required_locales()
+    profile = subdivision_selection_profile()
+    for document in (fx.snapshot_v1(), fx.snapshot_v2()):
+        result = incorporate_snapshot(document, repo, policy, profile)
+        assert result.outcome is Outcome.INCORPORATED, result.violations
+    v3 = copy.deepcopy(fx.snapshot_v2())
+    v3["snapshot_version"] = 3
+    for item in v3["subdivisions"]:
+        if item["subdivision_id"] == fx.subdivision_id("us-ca"):
+            item["iso_code"] = "US-CF"
+    v3["recodings"] = [
+        {
+            "subdivision_id": fx.subdivision_id("us-ca"),
+            "previous": {"iso_code": "US-CA"},
+            "new": {"iso_code": "US-CF"},
+            "provenance": fx.recoding_provenance("US-CA → US-CF"),
+        }
+    ]
+    done = incorporate_snapshot(fx.seal(v3), repo, policy, profile)
+    assert done.outcome is Outcome.INCORPORATED, done.violations
+    assert done.recodings == 1
+    with psycopg.connect(database_url) as conn:
+        row = conn.execute(
+            "SELECT iso_code, codes_snapshot_version FROM reference.subdivision "
+            "WHERE subdivision_id = %s::uuid",
+            [fx.subdivision_id("us-ca")],
+        ).fetchone()
+        assert row == ("US-CF", 3)
+        trace = conn.execute(
+            "SELECT previous_iso_code, new_iso_code FROM reference.subdivision_recoding "
+            "WHERE subdivision_id = %s::uuid AND snapshot_version = 3",
+            [fx.subdivision_id("us-ca")],
+        ).fetchone()
+        assert trace == ("US-CA", "US-CF")
+    reader = PostgresSubdivisionReader(database_url)
+    with reader.session() as session:
+        assert session.subdivision_by_code("US-CA", ()) is None
+        found = session.subdivision_by_code("US-CF", ())
+        assert found is not None and found.record.subdivision_id == fx.subdivision_id("us-ca")
+
+
+def test_database_rejects_successor_cycle_and_country_change(database_url: str) -> None:
+    seed(database_url)
+    with psycopg.connect(database_url) as conn:
+        conn.execute(
+            "INSERT INTO reference.subdivision_snapshot (snapshot_version, content_digest, "
+            "locale_snapshot_version, country_snapshot_version, "
+            "country_current_snapshot_version, required_locales_version, "
+            "selection_profile_version, provenance, artifact) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb)",
+            _snapshot_row(),
+        )
+        insert_sql = (
+            "INSERT INTO reference.subdivision (subdivision_id, country_id, iso_code, category, "
+            "status, valid_from, valid_to, successor_subdivision_ids, first_snapshot_version, "
+            "codes_snapshot_version, last_changed_snapshot_version) "
+            "VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s::date, %s::date, %s::uuid[], 1, 1, 1)"
+        )
+        first, second = str(uuid.uuid4()), str(uuid.uuid4())
+        with pytest.raises(errors.CheckViolation):
+            with conn.transaction():
+                conn.execute(
+                    insert_sql,
+                    [
+                        first,
+                        countries_fx.country_id("AR"),
+                        "AR-Q",
+                        "province",
+                        "inactive",
+                        "2026-01-01",
+                        "2027-01-01",
+                        [second],
+                    ],
+                )
+                conn.execute(
+                    insert_sql,
+                    [
+                        second,
+                        countries_fx.country_id("AR"),
+                        "AR-R",
+                        "province",
+                        "inactive",
+                        "2026-01-01",
+                        "2027-01-01",
+                        [first],
+                    ],
+                )
+                conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        conn.execute(
+            insert_sql,
+            [
+                first,
+                countries_fx.country_id("AR"),
+                "AR-Q",
+                "province",
+                "active",
+                "2026-01-01",
+                None,
+                [],
+            ],
+        )
+        with pytest.raises(errors.RestrictViolation):
+            with conn.transaction():
+                conn.execute(
+                    "UPDATE reference.subdivision SET country_id = %s::uuid "
+                    "WHERE subdivision_id = %s::uuid",
+                    [countries_fx.country_id("US"), first],
+                )
+
+
 def _snapshot_row(version: int = 1) -> tuple[Any, ...]:
     return (
         version,
@@ -230,7 +346,7 @@ def test_database_constraints_and_privileges_protect_invariants(database_url: st
             str(uuid.uuid4()),
             countries_fx.country_id("AR"),
             "AR-Y",
-            "department",
+            "",
             "active",
             "2026-01-01",
             None,

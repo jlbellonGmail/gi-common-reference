@@ -1,4 +1,4 @@
-"""Aceptación transversal 006: los cinco catálogos (001–005) juntos, caja negra.
+"""Aceptación transversal 006+009: los seis catálogos (001–006 y 009) juntos, caja negra.
 
 Sistema real: Postgres 16 descartable (testcontainers), migraciones con `alembic` como subproceso,
 cada catálogo incorporado con SU CLI (subproceso) en el orden del grafo de dependencias, y la API
@@ -140,7 +140,7 @@ def enable_logins(stack: ReferenceStack) -> None:
 def test_01_migrations_reach_head_and_every_reference_is_global(
     reference_stack: ReferenceStack,
 ) -> None:
-    """CA-1: head = 0005; cada tabla tiene un único módulo dueño; ninguna lleva `tenant_id`;
+    """CA-1: head = 0006; cada tabla tiene un único módulo dueño; ninguna lleva `tenant_id`;
     `anon`/`authenticated`/`PUBLIC` no tienen privilegios; `reference_reader` solo lee."""
     stack = reference_stack
     current = stack.alembic("current")
@@ -249,10 +249,10 @@ def test_02_dependency_graph_matches_the_real_system(reference_stack: ReferenceS
     )
 
 
-def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
+def test_03_all_six_catalogs_incorporated_in_order_and_diff_does_not_write(
     reference_stack: ReferenceStack,
 ) -> None:
-    """CA-3: las cinco CLIs incorporaron v1 (exit 0) en orden; `diff` de cada v1 no escribe."""
+    """CA-3: las seis CLIs incorporaron v1 (exit 0) en orden; `diff` de cada v1 no escribe."""
     stack = reference_stack
     incorporations = [c for c in stack.evidence.commands if " incorporate " in c["command"]][:6]
     assert [c["command"].split()[2] for c in incorporations] == [CLI[m] for m in ORDER]
@@ -281,7 +281,7 @@ def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
 
 
 def test_04_reincorporating_every_catalog_is_idempotent(reference_stack: ReferenceStack) -> None:
-    """CA-4: reenviar los cinco snapshots idénticos es un no-op (exit 0, dump idéntico)."""
+    """CA-4: reenviar los seis snapshots idénticos es un no-op (exit 0, dump idéntico)."""
     stack = reference_stack
     before = stack.fingerprint()
     for module, document in snapshots().items():

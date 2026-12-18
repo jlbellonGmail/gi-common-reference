@@ -99,6 +99,11 @@ def test_admission_a_b_c_d() -> None:
     known = [HistoricalSnapshot(1, v1["content_digest"])]
     assert evaluate_snapshot(v1, known).classification is Classification.A
     changed = fx.seal({**copy.deepcopy(v1), "subdivisions": copy.deepcopy(v1["subdivisions"])[:-1]})
+    same_version = evaluate_snapshot(changed, known)
+    assert same_version.classification is Classification.B and same_version.rejected
+    newer_history = [HistoricalSnapshot(2, "sha256:" + "0" * 64)]
+    older = evaluate_snapshot(v1, newer_history)
+    assert older.classification is Classification.C and older.rejected
     assert evaluate_snapshot(changed, []).proceeds
 
 
@@ -118,7 +123,17 @@ def test_excluded_or_unknown_category_is_rejected() -> None:
     assert any(v.rule == "CA-4" for v in violations)
     document = fx.snapshot_v1()
     document["subdivisions"][0]["category"] = "unknown"
-    assert "CA-1" in issued(fx.seal(document))
+    assert "CA-4" in issued(fx.seal(document))
+    document = fx.snapshot_v1()
+    for item in document["subdivisions"]:
+        if item["subdivision_id"] == fx.subdivision_id("us-ca"):
+            item["category"] = "province"
+    assert any("no incluida" in v.message for v in check(fx.seal(document)).violations)
+    document = fx.snapshot_v1()
+    for item in document["subdivisions"]:
+        if item["subdivision_id"] == fx.subdivision_id("ar-b"):
+            item["category"] = "state"
+    assert any("no incluida" in v.message for v in check(fx.seal(document)).violations)
 
 
 def test_country_and_locale_must_exist_and_required_locales_are_enforced() -> None:
@@ -159,6 +174,12 @@ def test_coverage_states_and_justification() -> None:
         if item["country_id"] == countries_fx.country_id("AR"):
             item["justification"] = " "
     assert "CA-4" in issued(fx.seal(document))
+    document = fx.snapshot_v1()
+    for item in document["subdivisions"]:
+        if item["country_id"] == countries_fx.country_id("AR"):
+            item["status"] = "inactive"
+            item["valid_to"] = "2027-01-01"
+    assert any("complete sin ninguna" in v.message for v in check(fx.seal(document)).violations)
 
 
 def test_successors_must_exist_and_have_no_cycles_and_only_inactive() -> None:
@@ -237,6 +258,96 @@ def test_recode_requires_declaration_and_preserves_identity() -> None:
     plan = check(fx.seal(v2), state)
     assert not plan.violations
     assert plan.recodings and plan.recodings[0].new_code == "US-CF"
+
+
+def test_published_subdivision_cannot_change_country() -> None:
+    v1 = fx.snapshot_v1()
+    state = CatalogState(
+        subdivisions=tuple(incoming_from(v1).subdivisions),
+        names=tuple(incoming_from(v1).names),
+        aliases=tuple(incoming_from(v1).aliases),
+        coverage=tuple(incoming_from(v1).coverage),
+    )
+    v2 = fx.snapshot_v2()
+    for item in v2["subdivisions"]:
+        if item["subdivision_id"] == fx.subdivision_id("ar-b"):
+            item["country_id"] = countries_fx.country_id("US")
+            item["iso_code"] = "US-B"
+    v2["recodings"] = [
+        {
+            "subdivision_id": fx.subdivision_id("ar-b"),
+            "previous": {"iso_code": "AR-B"},
+            "new": {"iso_code": "US-B"},
+            "provenance": fx.recoding_provenance(),
+        }
+    ]
+    assert any(
+        "no puede cambiar de país" in v.message for v in check(fx.seal(v2), state).violations
+    )
+
+
+def test_profile_alpha2_must_exist_in_countries() -> None:
+    from gi_common_reference.subdivisions.domain.policy import (
+        CountrySelectionProfile,
+        SelectionProfile,
+    )
+
+    profile = SelectionProfile(
+        1,
+        fx.PROFILE.included_categories,
+        fx.PROFILE.excluded_categories,
+        (
+            *fx.PROFILE.country_profiles,
+            CountrySelectionProfile("ZZ", frozenset({"province"}), frozenset()),
+        ),
+    )
+    plan = plan_catalog_changes(
+        incoming_from(fx.snapshot_v1()),
+        CatalogState(),
+        locale_catalog(),
+        country_catalog(),
+        fx.POLICY,
+        profile,
+    )
+    assert any("alpha2 'ZZ'" in v.message for v in plan.violations)
+
+
+def test_reassignment_of_foreign_code_requires_declaration() -> None:
+    v2 = fx.snapshot_v2()
+    state = CatalogState(
+        subdivisions=tuple(incoming_from(v2).subdivisions),
+        names=tuple(incoming_from(v2).names),
+        aliases=tuple(incoming_from(v2).aliases),
+        coverage=tuple(incoming_from(v2).coverage),
+    )
+    v3 = copy.deepcopy(v2)
+    v3["snapshot_version"] = 3
+    new_id = str(__import__("uuid").uuid5(fx.NAMESPACE, "subdivision:ar-reassigned"))
+    v3["subdivisions"].append(
+        {
+            "subdivision_id": new_id,
+            "country_id": countries_fx.country_id("AR"),
+            "iso_code": "AR-J",
+            "category": "province",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": None,
+            "successor_subdivision_ids": [],
+        }
+    )
+    v3["subdivision_names"] += [
+        {"subdivision_id": new_id, "locale_id": fx.EN, "name": "San Juan nuevo"},
+        {"subdivision_id": new_id, "locale_id": fx.ES, "name": "San Juan nuevo"},
+    ]
+    assert "CA-2" in [v.rule for v in check(fx.seal(v3), state).violations]
+    v3["code_reassignments"] = [
+        {
+            "subdivision_id": new_id,
+            "code": "AR-J",
+            "provenance": fx.recoding_provenance("reasigna AR-J"),
+        }
+    ]
+    assert not check(fx.seal(v3), state).violations
 
 
 def test_active_code_collision_and_alias_normalization() -> None:

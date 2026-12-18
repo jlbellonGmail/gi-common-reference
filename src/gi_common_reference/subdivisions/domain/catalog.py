@@ -13,7 +13,6 @@ from gi_common_reference.subdivisions.domain.codes import (
     normalize_search,
 )
 from gi_common_reference.subdivisions.domain.model import (
-    CATEGORIES,
     COVERAGE_STATUSES,
     STATUSES,
     AliasRecord,
@@ -255,6 +254,16 @@ def _check_context(context: _Context) -> list[Violation]:
                 f"coincide con el perfil empaquetado v{context.profile.version}",
             )
         )
+    known_alpha2 = {country.alpha2 for country in context.countries.countries}
+    for override in context.profile.country_profiles:
+        if override.alpha2 not in known_alpha2:
+            violations.append(
+                Violation(
+                    "CA-4",
+                    f"el perfil de selección referencia alpha2 {override.alpha2!r}, que no "
+                    "existe en el catálogo Countries",
+                )
+            )
     return violations
 
 
@@ -354,6 +363,16 @@ def _check_country_coherence(context: _Context) -> list[Violation]:
                     "CA-1",
                     f"subdivisión {subdivision.subdivision_id}: el código {subdivision.iso_code} "
                     f"no corresponde al país {country.alpha2}",
+                )
+            )
+        published = context.published.get(subdivision.subdivision_id)
+        if published is not None and published.country_id != subdivision.country_id:
+            violations.append(
+                Violation(
+                    "CA-2",
+                    f"subdivisión {subdivision.subdivision_id}: no puede cambiar de país "
+                    "conservando la identidad; un cambio territorial requiere sucesores o una "
+                    "nueva identidad",
                 )
             )
     return violations
@@ -496,9 +515,11 @@ def _check_lifecycle(context: _Context) -> list[Violation]:
         label = f"subdivisión {subdivision.subdivision_id} ({subdivision.iso_code})"
         if subdivision.status not in STATUSES:
             violations.append(Violation("CA-1", f"{label}: status {subdivision.status!r} inválido"))
-        if subdivision.category not in CATEGORIES:
+        if not _is_trimmed(subdivision.category):
             violations.append(
-                Violation("CA-1", f"{label}: categoría {subdivision.category!r} no canónica")
+                Violation(
+                    "CA-1", f"{label}: categoría {subdivision.category!r} vacía o con espacios"
+                )
             )
         country = context.country_by_id.get(subdivision.country_id)
         if country is not None:
@@ -711,8 +732,12 @@ def _check_coverage(context: _Context) -> list[Violation]:
         if not _is_trimmed(item.justification):
             violations.append(Violation("CA-4", f"{where}: falta justificación"))
         items = subdivisions_by_country.get(item.country_id, [])
-        if item.status == "complete" and not items:
-            violations.append(Violation("CA-4", f"{where}: complete sin ninguna subdivisión"))
+        if item.status == "complete" and not any(
+            subdivision.status == "active" for subdivision in items
+        ):
+            violations.append(
+                Violation("CA-4", f"{where}: complete sin ninguna subdivisión active")
+            )
         if item.status in ("pending", "not_applicable") and items:
             violations.append(
                 Violation(

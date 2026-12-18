@@ -219,8 +219,7 @@ class PostgresSubdivisionTransaction(PostgresCatalogView):
                 "UPDATE reference.subdivision SET codes_snapshot_version = CASE WHEN "
                 "iso_code IS DISTINCT FROM %(iso_code)s::text "
                 "THEN %(version)s::bigint ELSE codes_snapshot_version END, "
-                "iso_code = %(iso_code)s, country_id = %(country_id)s::uuid, "
-                "category = %(category)s, status = %(status)s, "
+                "iso_code = %(iso_code)s, category = %(category)s, status = %(status)s, "
                 "valid_from = %(valid_from)s::date, valid_to = %(valid_to)s::date, "
                 "successor_subdivision_ids = %(successors)s::uuid[], "
                 "last_changed_snapshot_version = %(version)s::bigint "
@@ -228,7 +227,6 @@ class PostgresSubdivisionTransaction(PostgresCatalogView):
                 [
                     {
                         "id": s.subdivision_id,
-                        "country_id": s.country_id,
                         "iso_code": s.iso_code,
                         "category": s.category,
                         "status": s.status,

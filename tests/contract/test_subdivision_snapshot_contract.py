@@ -10,11 +10,11 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from gi_common_reference.subdivisions.domain.digest import content_digest_matches
+from gi_common_reference.subdivisions.domain.ports import SnapshotFormatError
 from gi_common_reference.subdivisions.infrastructure.policy_reader import (
     load_required_locales,
     load_selection_profile,
 )
-from gi_common_reference.subdivisions.domain.ports import SnapshotFormatError
 from gi_common_reference.subdivisions.infrastructure.snapshot_reader import (
     SCHEMA_PACKAGE,
     SCHEMA_RESOURCE,

@@ -12,7 +12,7 @@ Cada proceso usa su propio rol y su propia variable. Ninguna URL se versiona ni 
 |---|---|---|---|
 | Migraciones (`alembic`) | `REFERENCE_MIGRATION_DATABASE_URL` | dueño del schema `reference` (administrador) | crear schema y tablas |
 | API de lectura | `REFERENCE_READER_DATABASE_URL` | `reference_reader` | solo `SELECT` |
-| CLI de incorporación | `REFERENCE_DATABASE_URL` | `reference_loader` | `INSERT` en snapshots y locales, `UPDATE` solo de `status`, `iana_deprecated` y `replacement_locale_id`, `INSERT`/`DELETE` en alias; en regiones y subregiones, `INSERT` y `UPDATE` solo de las columnas mutables (código, `status`, reemplazo, Region padre y nombre), nunca `DELETE`; en países, `INSERT` y `UPDATE` solo de las columnas mutables (códigos, clasificación, `calling_code`, `status`, reemplazo, versiones, nombres y bandera), nunca `DELETE` |
+| CLI de incorporación | `REFERENCE_DATABASE_URL` | `reference_loader` | `INSERT` en snapshots y locales, `UPDATE` solo de `status`, `iana_deprecated` y `replacement_locale_id`, `INSERT`/`DELETE` en alias; en regiones y subregiones, `INSERT` y `UPDATE` solo de las columnas mutables (código, `status`, reemplazo, Region padre y nombre), nunca `DELETE`; en países, `INSERT` y `UPDATE` solo de las columnas mutables (códigos, clasificación, `calling_code`, `status`, reemplazo, versiones, nombres y bandera), nunca `DELETE`; en Administrative Subdivisions, `INSERT` y `UPDATE` solo de las columnas mutables (código, categoría, `status`, vigencia, sucesores, versiones, nombres, alias y cobertura), nunca `DELETE` ni cambio de `country_id`/identidad |
 
 Formato de las URLs: `postgresql://usuario:contraseña@host:5432/base`. Ni `anon`, `authenticated` ni `public` reciben ningún privilegio sobre `reference`.
 
@@ -120,7 +120,7 @@ GRANT SELECT ON reference.subdivision_snapshot, reference.subdivision,
 GRANT SELECT, INSERT ON reference.subdivision_snapshot, reference.subdivision,
     reference.subdivision_locale, reference.subdivision_alias, reference.subdivision_coverage,
     reference.subdivision_recoding TO reference_loader;
-GRANT UPDATE (country_id, iso_code, category, status, valid_from, valid_to,
+GRANT UPDATE (iso_code, category, status, valid_from, valid_to,
     successor_subdivision_ids, codes_snapshot_version, last_changed_snapshot_version)
     ON reference.subdivision TO reference_loader;
 GRANT UPDATE (name, name_normalized) ON reference.subdivision_locale TO reference_loader;
@@ -147,7 +147,7 @@ El schema `reference` **no** debe figurar en los schemas expuestos por PostgREST
 
 ### Rollback
 
-Antes de que exista un consumidor: `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0003` elimina solo las tablas, funciones y la vista de monedas (migración 0004; la extensión `btree_gist` no se elimina porque otros objetos pueden usarla); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0002` elimina solo las tablas y funciones de países (migración 0003); `alembic downgrade 0001` elimina además las de regiones y subregiones (migración 0002); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade base` elimina todas las tablas y funciones (el schema `reference` y su tabla `alembic_version` quedan). Con consumidores no hay rollback de datos: los snapshots son inmutables y se corrige hacia adelante con una `snapshot_version` nueva.
+Antes de que exista un consumidor: `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0005` elimina solo las tablas, funciones y triggers de Administrative Subdivisions (migración 0006); `alembic downgrade 0004` elimina además las de unidades (0005); `alembic downgrade 0003` elimina las de monedas (0004; la extensión `btree_gist` no se elimina porque otros objetos pueden usarla); `alembic downgrade 0002` elimina solo las tablas y funciones de países (0003); `alembic downgrade 0001` elimina además las de regiones y subregiones (0002); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade base` elimina todas las tablas y funciones (el schema `reference` y su tabla `alembic_version` quedan). Con consumidores no hay rollback de datos: los snapshots son inmutables y se corrige hacia adelante con una `snapshot_version` nueva.
 
 ## 3. Arrancar la API
 
@@ -167,9 +167,11 @@ Sin `REFERENCE_READER_DATABASE_URL` el proceso no arranca; con una cadena de con
 
 - Unidades de medida: `GET /v1/quantity-kinds` (por defecto solo `active`; `include_inactive`, `code`), `GET /v1/quantity-kinds/{quantity_kind_id}`, `GET /v1/units` (por defecto solo `active`; filtros `quantity_kind_id`, `ucum_code` exacto y sensible a mayúsculas, `unece_code`, `include_inactive`), `GET /v1/units/{unit_id}`, `GET /v1/units/version` y `POST /v1/conversions` (cálculo sin efectos persistentes: `{quantity_kind_id, value, from_unit_id, to_unit_id, catalog_version?}`, `value` como texto decimal; responde `{result, exact, unit_id, quantity_kind_id, catalog_version}`); `locale_id` opcional para `name`/`plural` (sin fallback); contrato en `contracts/units-api.v1.openapi.json` (servido en `/v1/openapi/units.json`). Los rechazos de conversión son 422 con un código estable (`quantity_kind_required`, `incompatible_units`, `inactive_unit`, `catalog_version_not_available`, `result_not_representable`…); 503 es error técnico. Sin `catalog_version` la conversión usa la versión vigente; con ella, las definiciones conservadas de esa versión (reproducible).
 
-Un mismo proceso sirve las cinco APIs con la misma URL de `reference_reader`.
+Un mismo proceso sirve las seis APIs con la misma URL de `reference_reader`.
 
-Respuestas de error: `503` si la base no responde y `500` ante un fallo inesperado. Al cliente solo llega un mensaje genérico; la causa queda en el log del proceso (loggers `gi_common_reference.locales.interfaces.http`, `gi_common_reference.regions.interfaces.http` y `gi_common_reference.countries.interfaces.http`, `gi_common_reference.currencies.interfaces.http` y `gi_common_reference.units.interfaces.http`, nivel `ERROR`). `uvicorn` solo configura sus propios loggers: si el proceso no configura logging, Python igual escribe estos errores por `stderr`, pero sin fecha ni formato; para un log estructurado hay que pasar `--log-config` a `uvicorn` o configurar `logging` en el despliegue. El 503 registra solo el tipo de error y su SQLSTATE; el 500, el traceback completo.
+- Administrative Subdivisions: `GET /v1/subdivisions` (búsqueda/autocompletado por nombre/código/alias con `q`, filtro `country_id`, `locale_id` con fallback `solicitado → en → es`, `status`, `category`, paginación `limit`/`offset`), `GET /v1/subdivisions/{subdivision_id}`, `GET /v1/subdivisions/resolve?code=...` y `GET /v1/subdivisions/coverage?country_id=...`; contrato en `contracts/subdivisions-api.v1.openapi.json` (servido en `/v1/openapi/subdivisions.json`). Los consumidores persisten `subdivision_id`; el código ISO es clave de resolución. Los retirados se excluyen por defecto de listados/sugerencias y siguen resolubles por identidad o código.
+
+Respuestas de error: `503` si la base no responde y `500` ante un fallo inesperado. Al cliente solo llega un mensaje genérico; la causa queda en el log del proceso (loggers `gi_common_reference.locales.interfaces.http`, `gi_common_reference.regions.interfaces.http` y `gi_common_reference.countries.interfaces.http`, `gi_common_reference.currencies.interfaces.http`, `gi_common_reference.units.interfaces.http` y `gi_common_reference.subdivisions.interfaces.http`, nivel `ERROR`). `uvicorn` solo configura sus propios loggers: si el proceso no configura logging, Python igual escribe estos errores por `stderr`, pero sin fecha ni formato; para un log estructurado hay que pasar `--log-config` a `uvicorn` o configurar `logging` en el despliegue. El 503 registra solo el tipo de error y su SQLSTATE; el 500, el traceback completo.
 
 ## 4. Incorporar un snapshot de locales
 
@@ -491,7 +493,7 @@ Qué hace `incorporate`:
 
 **No hay una transacción conjunta.** Cada catálogo es atómico por separado (lo garantiza su CLI); si el release se detiene en Countries, Locales y Regions quedan incorporados. El comando es idempotente: corregida la causa, volver a ejecutarlo da `NO-OP` en lo ya incorporado y continúa con lo pendiente. Lo mismo tras un corte de conexión.
 
-**`diff` no escribe.** Ejecuta `diff` en Countries, Currencies y Units y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
+**`diff` no escribe.** Ejecuta `diff` en Countries, Subdivisions, Currencies y Units y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
 
 **Banderas.** Siguen siendo package-data de Countries (ver «Banderas» en la sección 7): este comando **no** las copia. Copiar los SVG de la carpeta `assets` del índice (`catalogs/countries/country-snapshot.v1.flags`) a `src/gi_common_reference/countries/assets/flags/` y reinstalar el paquete es tarea del mantenedor, antes de incorporar. Si faltan, Countries se rechaza con `RF-49 … el asset no existe en el repositorio` y el comando agrega una nota que lo explica.
 

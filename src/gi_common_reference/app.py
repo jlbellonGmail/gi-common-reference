@@ -3,8 +3,9 @@
 Arranque: `uvicorn --factory gi_common_reference.app:app_from_environment`, con
 `REFERENCE_READER_DATABASE_URL` apuntando a la base con el rol `reference_reader`.
 
-La aplicación compone cinco APIs con contratos propios (D5 de 002, D14 de 003, D19 de 004, D16 de
-005):
+La aplicación compone seis APIs con contratos propios (D5 de 002, D14 de 003, D19 de 004, D16 de
+005, D15 de 009):
+`/v1/subdivisions*` y `/v1/openapi/subdivisions.json` van a la de Administrative Subdivisions;
 `/v1/units*`, `/v1/quantity-kinds*`, `/v1/conversions*` y `/v1/openapi/units.json` van a la de
 Units;
 `/v1/currencies*` y `/v1/openapi/currencies.json` van a la de Currency; `/v1/countries*` y
@@ -14,9 +15,10 @@ contrato sigue en `/v1/openapi.json`).
 
 Contratos OpenAPI: `python -m gi_common_reference.app > contracts/locales-api.v1.openapi.json`,
 `python -m gi_common_reference.app regions > contracts/regions-api.v1.openapi.json`,
-`python -m gi_common_reference.app countries > contracts/countries-api.v1.openapi.json` y
-`python -m gi_common_reference.app currencies > contracts/currencies-api.v1.openapi.json` y
-`python -m gi_common_reference.app units > contracts/units-api.v1.openapi.json`.
+`python -m gi_common_reference.app countries > contracts/countries-api.v1.openapi.json`,
+`python -m gi_common_reference.app currencies > contracts/currencies-api.v1.openapi.json`,
+`python -m gi_common_reference.app units > contracts/units-api.v1.openapi.json` y
+`python -m gi_common_reference.app subdivisions > contracts/subdivisions-api.v1.openapi.json`.
 """
 
 import json

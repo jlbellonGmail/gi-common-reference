@@ -4,9 +4,11 @@ import logging
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from gi_common_reference.subdivisions.application.queries import (
     STATUS_FILTERS,
@@ -202,9 +204,12 @@ def create_api(reader: SubdivisionReader) -> FastAPI:
         responses={**NOT_FOUND, **INVALID},
     )
     def resolve(
-        code: str = Query(description="Código ISO 3166-2 completo, sin distinguir mayúsculas."),
+        code: str | None = Query(
+            default=None, description="Código ISO 3166-2 completo, sin distinguir mayúsculas."
+        ),
         locale_id: LocaleQuery = None,
     ) -> Any:
+        """`code` ausente o mal formado es 422 `invalid_code` con el sobre estable."""
         return _lookup(resolve_subdivision(reader, code, locale_id))
 
     @router.get(
@@ -280,17 +285,60 @@ def create_api(reader: SubdivisionReader) -> FastAPI:
         )
         for name in ("HTTPValidationError", "ValidationError"):
             schema["components"]["schemas"].pop(name, None)
-        for parameter in schema["paths"]["/v1/subdivisions"]["get"]["parameters"]:
-            if parameter["name"] == "status":
-                parameter["schema"] = {
-                    "type": "string",
-                    "enum": list(STATUS_FILTERS),
-                    "default": "active",
-                }
+        unavailable_schema = {
+            "description": "El catálogo no está disponible.",
+            "content": {
+                "application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}
+            },
+        }
+        for path, operations in schema["paths"].items():
+            for operation in operations.values():
+                operation["responses"]["503"] = unavailable_schema
+                parameters = {p["name"]: p for p in operation.get("parameters", [])}
+                if "status" in parameters:
+                    parameters["status"]["schema"] = {
+                        "type": "string",
+                        "enum": list(STATUS_FILTERS),
+                        "default": "active",
+                    }
+                if "limit" in parameters:
+                    parameters["limit"]["schema"] = {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "default": 20,
+                    }
+                if "offset" in parameters:
+                    parameters["offset"]["schema"] = {"type": "integer", "minimum": 0, "default": 0}
+                for name in ("country_id", "locale_id"):
+                    if name in parameters:
+                        parameters[name]["schema"] = {"type": "string", "format": "uuid"}
+                if path == "/v1/subdivisions/coverage" and "country_id" in parameters:
+                    parameters["country_id"]["required"] = True
+                    parameters["country_id"]["schema"] = {"type": "string", "format": "uuid"}
+                if path == "/v1/subdivisions/resolve" and "code" in parameters:
+                    parameters["code"]["required"] = True
+                    parameters["code"]["schema"] = {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$",
+                    }
         app.openapi_schema = schema
         return schema
 
     app.openapi = openapi  # type: ignore[method-assign]
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_parameter(request: Request, error: RequestValidationError) -> JSONResponse:
+        names = sorted({str(part) for item in error.errors() for part in item["loc"][1:]})
+        return _error(422, None, "invalid_parameter", f"parámetro inválido: {', '.join(names)}")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
+        code = {404: "not_found", 405: "method_not_allowed"}.get(error.status_code, "http_error")
+        message = {404: "no encontrado", 405: "método no permitido"}.get(
+            error.status_code, "error http"
+        )
+        return _error(error.status_code, None, code, message)
 
     @app.exception_handler(ReaderUnavailable)
     async def unavailable(request: Request, error: ReaderUnavailable) -> JSONResponse:

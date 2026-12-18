@@ -42,7 +42,7 @@
 | D3 | `iso_code` texto con CHECK `^[A-Z]{2}-[A-Z0-9]{1,3}$` y trigger diferido de coherencia con `country.alpha2` | El prefijo ISO debe coincidir con el país que se posee en Countries |
 | D4 | Unicidad vigente por `EXCLUDE USING btree (iso_code WITH =) WHERE status='active'` diferida + exclusión temporal `btree_gist` sobre `[valid_from, valid_to)` | Sin colisiones activas y permite reutilizar un código en períodos no solapados con historia |
 | D5 | Vigencia tipada: `valid_from date NOT NULL`, `valid_to date NULL`; `active` exige `valid_to IS NULL`, `inactive` fecha posterior | Hace explícita la vigencia y el retiro lógico; evita estados ambiguos |
-| D6 | Categorías canónicas en CHECK; pertenencia a incluidas/excluidas del perfil por país validada en dominio | La base protege formato; el perfil es política versionada y evoluciona por snapshot |
+| D6 | Categorías: la base protege forma (no vacía, sin espacios al borde); pertenencia a incluidas/excluidas del perfil efectivo por país validada en dominio. Un override por país gobierna sus categorías incluidas (reemplaza al default) conservando las exclusiones globales | El perfil es política versionada y puede evolucionar por snapshot sin migrar el CHECK; un override debe restringir de verdad (no unión con el default) |
 | D7 | `subdivision_locale` única por `(subdivision_id, locale_id)`, con `name_normalized`; sin textos en `subdivision` | Cumple contrato de localización de 001 y permite búsqueda sin acentos en SQL |
 | D8 | Alias en tabla propia asociado a identidad existente, con `normalized_alias` y unicidad normalizada por subdivisión/locale | Búsqueda por alias sin duplicar identidades ni textos en `subdivision` |
 | D9 | Cobertura histórica por `(snapshot_version, country_id)` inmutable; el snapshot declara cobertura de todos los países de Countries | Permite consultar cobertura por versión y evita cobertura implícita |
@@ -55,6 +55,9 @@
 | D16 | Locks: exclusivo `gi-common-reference.subdivisions.incorporation`, compartidos sobre locales y countries | Consistencia de referencias durante validación e incorporación |
 | D17 | Revisión independiente con subagente revisor en contexto aislado; sin él se registra `REVIEW_PENDING` | Regla SDD de revisión separada |
 | D18 | Sin UI nueva: el repo no contiene consumidor frontend reutilizable; aceptación de interacción se hace con consumidor de prueba por HTTP y la aceptación visual se declara pendiente | No crear aplicación nueva ni ampliar Design System |
+| D19 | `country_id` de una subdivisión publicada es inmutable: cambiar de país exige nueva identidad o sucesores declarados; se protege en dominio, trigger de identidad y ausencia de `UPDATE` en GRANT | Evita inferir continuidad territorial en silencio y mantiene coherencia código-país |
+| D20 | La búsqueda escapa comodines `LIKE` (`!`, `%`, `_` con `ESCAPE '!'`) y calcula `total` fuera de la página cuando `offset` excede el total | Evita comodines accidentales y mantiene el contrato de paginación |
+| D21 | La base detecta ciclos de sucesores con constraint trigger diferido recursivo, además de la validación de dominio | Protege la invariante ante SQL directo del rol dueño/loader |
 
 ## Datos (migración 0006, schema `reference`)
 
@@ -64,8 +67,8 @@
   `incorporated_at`; inmutable.
 - `subdivision`: `subdivision_id` PK, `country_id` FK, `iso_code`, `category`, `status`,
   `valid_from`, `valid_to`, `successor_subdivision_ids uuid[]` ascendente, versiones de
-  snapshots; triggers de inmutabilidad, DELETE/TRUNCATE prohibidos, coherencia de prefijo,
-  existencia de sucesores, código ligado a recodificación.
+  snapshots; triggers de inmutabilidad (incluido `country_id`), DELETE/TRUNCATE prohibidos,
+  coherencia de prefijo, existencia y no-ciclo de sucesores, código ligado a recodificación.
 - `subdivision_locale`: PK `(subdivision_id, locale_id)`, `name`, `name_normalized`;
   CHECK de recorte; FKs; sin texto en `subdivision`.
 - `subdivision_alias`: PK `(subdivision_id, locale_id, alias)`, `normalized_alias` único por

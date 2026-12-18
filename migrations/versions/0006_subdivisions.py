@@ -62,10 +62,10 @@ CREATE TABLE reference.subdivision (
     last_changed_snapshot_version bigint NOT NULL,
     CONSTRAINT subdivision_pkey PRIMARY KEY (subdivision_id),
     CONSTRAINT subdivision_iso_code_format CHECK (iso_code ~ '^[A-Z]{2}-[A-Z0-9]{1,3}$'),
-    CONSTRAINT subdivision_category_valid CHECK (category IN (
-        'province', 'state', 'canton', 'administrative_region', 'federal_district',
-        'territory', 'autonomous_city', 'autonomous_region', 'region',
-        'special_municipality', 'prefecture')),
+    -- La categoría es política versionada (perfil de selección): la base protege forma;
+    -- el dominio valida pertenencia al perfil del país.
+    CONSTRAINT subdivision_category_trimmed
+        CHECK (category <> '' AND category !~ '^\s' AND category !~ '\s$'),
     CONSTRAINT subdivision_status_valid CHECK (status IN ('active', 'inactive')),
     CONSTRAINT subdivision_validity_consistent CHECK (
         (status = 'active' AND valid_to IS NULL)
@@ -261,6 +261,33 @@ BEGIN
 END
 $$;
 
+CREATE FUNCTION reference.check_subdivision_successor_cycles() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF EXISTS (
+        WITH RECURSIVE walk(successor_id, path) AS (
+            SELECT successor_id,
+                   ARRAY[NEW.subdivision_id, successor_id]::uuid[]
+            FROM unnest(NEW.successor_subdivision_ids) AS first(successor_id)
+            UNION ALL
+            SELECT nxt.successor_id, walk.path || nxt.successor_id
+            FROM walk
+            JOIN reference.subdivision current
+              ON current.subdivision_id = walk.successor_id
+            CROSS JOIN LATERAL unnest(current.successor_subdivision_ids) AS nxt(successor_id)
+            WHERE NOT (nxt.successor_id = ANY (
+                walk.path[2:cardinality(walk.path) - 1]))
+        )
+        SELECT 1 FROM walk WHERE successor_id = NEW.subdivision_id
+    ) THEN
+        RAISE EXCEPTION 'a subdivision successor cycle is not allowed'
+            USING ERRCODE = 'check_violation',
+                  CONSTRAINT = 'subdivision_successor_cycle';
+    END IF;
+    RETURN NULL;
+END
+$$;
+
 CREATE TRIGGER subdivision_snapshot_immutable
     BEFORE UPDATE OR DELETE ON reference.subdivision_snapshot
     FOR EACH ROW EXECUTE FUNCTION reference.reject_subdivision_history_change();
@@ -291,7 +318,8 @@ CREATE TRIGGER subdivision_no_truncate
 CREATE TRIGGER subdivision_identity_immutable
     BEFORE UPDATE ON reference.subdivision
     FOR EACH ROW EXECUTE FUNCTION
-        reference.reject_subdivision_identity_change('subdivision_id', 'first_snapshot_version');
+        reference.reject_subdivision_identity_change(
+            'subdivision_id', 'country_id', 'first_snapshot_version');
 CREATE TRIGGER subdivision_codes_snapshot_coupled
     BEFORE UPDATE ON reference.subdivision
     FOR EACH ROW EXECUTE FUNCTION reference.check_subdivision_codes_snapshot_coupled();
@@ -304,6 +332,10 @@ CREATE CONSTRAINT TRIGGER subdivision_successor_exists
     AFTER INSERT OR UPDATE OF successor_subdivision_ids ON reference.subdivision
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION reference.check_subdivision_successors_exist();
+CREATE CONSTRAINT TRIGGER subdivision_successor_cycles
+    AFTER INSERT OR UPDATE OF successor_subdivision_ids ON reference.subdivision
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION reference.check_subdivision_successor_cycles();
 CREATE CONSTRAINT TRIGGER subdivision_country_code_coherence
     AFTER INSERT OR UPDATE OF iso_code, country_id ON reference.subdivision
     DEFERRABLE INITIALLY DEFERRED
@@ -352,7 +384,7 @@ BEGIN
 
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reference_loader') THEN
         GRANT SELECT, INSERT ON {TABLES} TO reference_loader;
-        GRANT UPDATE (country_id, iso_code, category, status, valid_from, valid_to,
+        GRANT UPDATE (iso_code, category, status, valid_from, valid_to,
                       successor_subdivision_ids, codes_snapshot_version,
                       last_changed_snapshot_version)
             ON reference.subdivision TO reference_loader;
@@ -371,6 +403,7 @@ DROP TABLE reference.subdivision_locale;
 DROP TABLE reference.subdivision;
 DROP TABLE reference.subdivision_snapshot;
 DROP FUNCTION reference.check_subdivision_country_code();
+DROP FUNCTION reference.check_subdivision_successor_cycles();
 DROP FUNCTION reference.check_subdivision_successors_exist();
 DROP FUNCTION reference.check_subdivision_codes_require_recoding();
 DROP FUNCTION reference.check_subdivision_codes_snapshot_coupled();

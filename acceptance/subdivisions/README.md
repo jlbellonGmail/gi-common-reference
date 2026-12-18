@@ -29,7 +29,7 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
 | CA-3 búsqueda, homónimos y fallback | `test_subdivisions_api.py` (acentos/mayúsculas, código, alias, mundo con `country_alpha2`, paginación, fallback `fr → en`) y consumidor de prueba en `test_subdivisions_acceptance.py` |
 | CA-4 cobertura y perfil | `complete` (AR/US/CA/TW/NA), `pending` (PR), `not_applicable` (AQ/BV) con justificación; perfil empaquetado y rechazo de categoría excluida |
 | CA-5 contratos | OpenAPI publicado = generado = servido; solo GET; 422 vs 404; catálogo vacío; `reference_reader` |
-| CA-6 snapshot reproducible/atómico | CLI `incorporate`/`diff` como subproceso, v1 no-op al repetir, v2 con identidades conservadas, v3 inválido rechazado con huella SQL idéntica |
+| CA-6 snapshot reproducible/atómico | CLI `incorporate`/`diff` como subproceso, v1 no-op al repetir, v2 con identidades conservadas, v3 inválido rechazado con huella SQL idéntica, recodificación v3 en integración con código histórico no resoluble |
 | CA-7 grafo y regresiones | `docs/dependency-graph.json` con `subdivisions → locales, countries` (regions transitiva); aceptación transversal de seis catálogos; pruebas de frontera/arquitectura y suites relacionadas |
 | CA-8 p95 búsqueda | medición sintética documentada abajo (objetivo p95 ≤ 200 ms cumplido en la ejecución local registrada) |
 | CA-9 consumidor/UI | consumidor de prueba HTTP (búsqueda → selección con `country_id` → invalidación al cambiar de país → resolución/fallback). **Aceptación visual en una app consumidora: PENDIENTE** (no existe consumidor frontend reutilizable en este repositorio; no se creó app ni se amplió el Design System) |
@@ -47,9 +47,10 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
   solicitudes con `ThreadPoolExecutor(max_workers=8)`.
 - **Entorno:** Windows local (`D:\proyectos`), Python 3.14.11, Postgres 16-alpine en
   testcontainers (Docker Desktop), proceso de prueba local y guard de red de la suite.
-- **Resultado registrado (2026-12-17):** p95 ≈ **148,67 ms**, mediana ≈ **51,16 ms**, máximo
-  ≈ **201,39 ms** (200 solicitudes). Otra ejecución previa de la misma prueba dio p95 ≈
-  **125,60 ms**; la prueba falla si p95 > 200 ms.
+- **Resultado registrado (2026-12-17, lector `reference_reader`):** p95 ≈ **93,16 ms**,
+  mediana ≈ **30,41 ms**, máximo ≈ **201,64 ms** (200 solicitudes; tras reutilización de
+  conexiones sanas). Ejecuciones previas de la misma prueba dieron p95 ≈ **124,04 ms**,
+  **125,60 ms** y **148,67 ms**; la prueba falla si p95 > 200 ms.
 - **Límites:** la fixture pequeña **no prueba escala mundial real** (el catálogo ISO 3166-2
   completo y su distribución de alias/traducciones los aporta PREP). La medición es
   server-side en este entorno local, no un benchmark de producción ni de Supabase remoto;

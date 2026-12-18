@@ -264,7 +264,10 @@ def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None
         subdivision_selection_profile(),
     )
     assert result.outcome.value == "incorporated", result.violations
-    reader = postgres_subdivision_reader(database_url)
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute("ALTER ROLE reference_reader LOGIN PASSWORD 'reader-pw'")
+    reader_url = make_conninfo(database_url, user="reference_reader", password="reader-pw")
+    reader = postgres_subdivision_reader(reader_url)
     queries = (
         "sintetica 5",
         "synthetic prov",

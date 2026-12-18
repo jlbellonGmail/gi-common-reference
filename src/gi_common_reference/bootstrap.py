@@ -1,6 +1,7 @@
 """Raíz de composición: conecta las interfaces con los adaptadores concretos.
 
-Vive fuera de las capas de `locales`, `regions`, `countries` y `currencies` a propósito: las
+Vive fuera de las capas de `locales`, `regions`, `countries`, `currencies`, `units` y
+`subdivisions` a propósito: las
 interfaces no dependen de infraestructura.
 
 Es el único módulo, fuera de cada catálogo, autorizado a importar sus internos (puertos del dominio

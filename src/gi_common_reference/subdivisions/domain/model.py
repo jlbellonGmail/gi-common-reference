@@ -5,19 +5,6 @@ from typing import Any
 
 STATUSES = ("active", "inactive")
 COVERAGE_STATUSES = ("pending", "complete", "not_applicable")
-CATEGORIES = (
-    "province",
-    "state",
-    "canton",
-    "administrative_region",
-    "federal_district",
-    "territory",
-    "autonomous_city",
-    "autonomous_region",
-    "region",
-    "special_municipality",
-    "prefecture",
-)
 
 
 @dataclass(frozen=True)

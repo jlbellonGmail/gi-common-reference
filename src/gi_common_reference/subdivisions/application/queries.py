@@ -201,11 +201,11 @@ def get_subdivision(
 
 
 def resolve_subdivision(
-    reader: SubdivisionReader, code: str, locale_id: str | None = None
+    reader: SubdivisionReader, code: str | None, locale_id: str | None = None
 ) -> Lookup[SubdivisionView]:
     with reader.session() as session:
         version = session.snapshot_version()
-        if not is_valid_query_code(code):
+        if code is None or not is_valid_query_code(code):
             return Lookup(
                 LookupStatus.INVALID,
                 version,
@@ -216,7 +216,7 @@ def resolve_subdivision(
         locale = _locale_ids(session.locale_catalog(), locale_id)
         if locale[2] is not None:
             return Lookup(LookupStatus.INVALID, version, None, locale[2].error, locale[2].detail)
-        found = session.subdivision_by_code(code.upper(), locale[1])
+        found = session.subdivision_by_code(code.upper(), locale[1]) if code else None
     if found is None:
         return Lookup(
             LookupStatus.NOT_FOUND, version, None, "subdivision_not_found", "no encontrado"

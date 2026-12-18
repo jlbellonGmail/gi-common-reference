@@ -46,13 +46,13 @@ FILTERS = (
     "AND (%(category)s::text IS NULL OR s.category = %(category)s::text)"
 )
 SEARCH_FILTER = (
-    " AND (lower(s.iso_code) LIKE '%%' || %(search)s || '%%' "
+    " AND (lower(s.iso_code) LIKE '%%' || %(like)s || '%%' ESCAPE '!' "
     "OR EXISTS (SELECT 1 FROM reference.subdivision_locale x "
     "WHERE x.subdivision_id = s.subdivision_id "
-    "AND x.name_normalized LIKE '%%' || %(search)s || '%%') "
+    "AND x.name_normalized LIKE '%%' || %(like)s || '%%' ESCAPE '!') "
     "OR EXISTS (SELECT 1 FROM reference.subdivision_alias a "
     "WHERE a.subdivision_id = s.subdivision_id "
-    "AND a.normalized_alias LIKE '%%' || %(search)s || '%%'))"
+    "AND a.normalized_alias LIKE '%%' || %(like)s || '%%' ESCAPE '!'))"
 )
 RANK = (
     "CASE "
@@ -61,15 +61,20 @@ RANK = (
     "WHERE x.subdivision_id = s.subdivision_id AND x.name_normalized = %(search)s) THEN 1 "
     "WHEN EXISTS (SELECT 1 FROM reference.subdivision_alias a "
     "WHERE a.subdivision_id = s.subdivision_id AND a.normalized_alias = %(search)s) THEN 2 "
-    "WHEN lower(s.iso_code) LIKE %(search)s || '%%' "
+    "WHEN lower(s.iso_code) LIKE %(like)s || '%%' ESCAPE '!' "
     "OR EXISTS (SELECT 1 FROM reference.subdivision_locale x "
     "WHERE x.subdivision_id = s.subdivision_id "
-    "AND x.name_normalized LIKE %(search)s || '%%') "
+    "AND x.name_normalized LIKE %(like)s || '%%' ESCAPE '!') "
     "OR EXISTS (SELECT 1 FROM reference.subdivision_alias a "
     "WHERE a.subdivision_id = s.subdivision_id "
-    "AND a.normalized_alias LIKE %(search)s || '%%') THEN 3 "
+    "AND a.normalized_alias LIKE %(like)s || '%%' ESCAPE '!') THEN 3 "
     "ELSE 4 END"
 )
+
+
+def _like_escape(value: str) -> str:
+    """Escapa los comodines de LIKE para buscar el texto literal (`ESCAPE '!'`)."""
+    return value.replace("!", "!!").replace("%", "!%").replace("_", "!_")
 
 
 def _base_sql(with_total: bool = False) -> str:
@@ -176,6 +181,7 @@ class PostgresSubdivisionSession:
             "category": category,
             "locales": list(locale_ids),
             "search": search,
+            "like": None if search is None else _like_escape(search),
             "limit": limit,
             "offset": offset,
         }
@@ -191,10 +197,15 @@ class PostgresSubdivisionSession:
         sql += " LIMIT %(limit)s OFFSET %(offset)s"
         rows = self._connection.execute(sql, params).fetchall()
         preferred = locale_ids[0] if locale_ids else None
-        return (
-            [_view(row, preferred) for row in rows],
-            int(rows[0][13]) if rows else 0,
-        )
+        total = int(rows[0][13]) if rows else self._count_subdivisions(params, search is not None)
+        return ([_view(row, preferred) for row in rows], total)
+
+    def _count_subdivisions(self, params: dict[str, Any], with_search: bool) -> int:
+        sql = "SELECT count(*) FROM reference.subdivision s" + FILTERS
+        if with_search:
+            sql += SEARCH_FILTER
+        row = self._connection.execute(sql, params).fetchone()
+        return 0 if row is None else int(row[0])
 
     def subdivision_by_id(
         self, subdivision_id: str, locale_ids: tuple[str, ...]

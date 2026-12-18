@@ -91,9 +91,9 @@ python tools/acceptance/units_acceptance.py --base origin/develop
 
 Estado por criterio, lo diferido (dataset real de PREP) y lo pendiente para AI-NATIVE v4 en [`acceptance/units/README.md`](../acceptance/units/README.md).
 
-## Aceptación transversal 006 (001–005 juntos) y grafo de dependencias
+## Aceptación transversal (001–006 y 009 juntos) y grafo de dependencias
 
-AI-NATIVE v4.0.1 tampoco expone comandos de Native Acceptance ni de Dependency Graph. La aceptación transversal ejecuta los cinco catálogos juntos como caja negra: base Postgres nueva, `alembic` por subproceso, cada catálogo incorporado con su CLI en el orden del grafo y la API real por HTTP, con guard de red:
+AI-NATIVE v4.0.1 tampoco expone comandos de Native Acceptance ni de Dependency Graph. La aceptación transversal ejecuta los seis catálogos juntos como caja negra (incluye Administrative Subdivisions, spec 009): base Postgres nueva, `alembic` por subproceso, cada catálogo incorporado con su CLI en el orden del grafo y la API real por HTTP, con guard de red:
 
 ```text
 python tools/acceptance/cross_module_acceptance.py

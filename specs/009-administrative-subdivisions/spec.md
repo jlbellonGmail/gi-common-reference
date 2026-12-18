@@ -96,6 +96,7 @@ identidad existente; no crea una subdivisión ni una identidad paralela. Único 
   solapamiento temporal de vigencias.
 - Identidad estable ante renombre: cambiar `name` o alias no cambia `subdivision_id`.
   Cambio territorial: sucesores declarados o nueva identidad; nunca se infiere en silencio.
+  Una subdivisión publicada tampoco cambia de `country_id` conservando su identidad.
 - `inactive` consultable por id y por código vigente; excluido por defecto de sugerencias
   activas; sin borrado físico de filas, nombres, alias, cobertura ni historial.
 - Sin jerarquía interna de subdivisiones en esta versión (`parent_subdivision_id` ausente).
