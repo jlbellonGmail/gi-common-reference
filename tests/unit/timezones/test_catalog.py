@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from gi_common_reference.timezones.application.incorporate import RULE_BY_CONSTRAINT
 from gi_common_reference.timezones.domain.catalog import incoming_from, plan_catalog_changes
 from gi_common_reference.timezones.domain.model import (
     CatalogState,
@@ -64,6 +65,15 @@ def plan(
 
 def rules(result: Any) -> set[str]:
     return {v.rule for v in result.violations}
+
+
+def test_constraint_names_map_to_existing_rules() -> None:
+    assert RULE_BY_CONSTRAINT["timezone_alias_pkey"] == "RF-3"
+    assert RULE_BY_CONSTRAINT["timezone_canonical_alias_disjoint"] == "RF-6"
+    assert RULE_BY_CONSTRAINT["timezone_rename_requires_alias"] == "RF-5"
+    assert RULE_BY_CONSTRAINT["timezone_iana_name_ci_key"] == "RF-3"
+    assert "timezone_alias_alias_key" not in RULE_BY_CONSTRAINT
+    assert set(RULE_BY_CONSTRAINT.values()) <= {f"RF-{n}" for n in range(1, 24)}
 
 
 def test_a_valid_snapshot_has_no_violations_and_plans_new_entities() -> None:

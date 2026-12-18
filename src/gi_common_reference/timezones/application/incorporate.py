@@ -12,11 +12,27 @@ from gi_common_reference.timezones.domain.ports import TimeZoneRepository
 from gi_common_reference.timezones.domain.snapshot import evaluate_snapshot
 
 RULE_BY_CONSTRAINT = {
+    "timezone_pkey": "RF-3",
     "timezone_iana_name_ci_key": "RF-3",
-    "timezone_alias_alias_key": "RF-3",
+    "timezone_iana_name_format": "RF-3",
+    "timezone_kind_valid": "RF-4",
+    "timezone_status_valid": "RF-4",
+    "timezone_alias_pkey": "RF-3",
     "timezone_alias_ci_key": "RF-3",
+    "timezone_alias_format": "RF-6",
+    "timezone_alias_timezone_fk": "RF-6",
+    "timezone_canonical_alias_disjoint": "RF-6",
+    "timezone_rename_requires_alias": "RF-5",
     "country_timezone_pkey": "RF-7",
+    "country_timezone_country_fk": "RF-7",
+    "country_timezone_timezone_fk": "RF-7",
+    "country_timezone_source_trimmed": "RF-7",
     "timezone_locale_pkey": "RF-8",
+    "timezone_locale_locale_fk": "RF-8",
+    "timezone_locale_timezone_fk": "RF-8",
+    "timezone_locale_label_trimmed": "RF-8",
+    "timezone_locale_terms_no_nulls": "RF-8",
+    "timezone_locale_source_trimmed": "RF-8",
 }
 
 

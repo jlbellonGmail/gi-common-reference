@@ -67,9 +67,13 @@ def test_civil_recurrence_differs_from_absolute_duration_across_dst() -> None:
 
 
 def test_zone_info_runtime_reports_engine_and_availability() -> None:
+    import importlib
+
+    tzdata = importlib.import_module("tzdata")
     runtime = ZoneInfoRuntime()
     assert runtime.engine == "python-zoneinfo"
-    assert runtime.tzdb_version is not None  # la imagen de pruebas trae el paquete tzdata
+    assert runtime.tzdb_version == getattr(tzdata, "IANA_VERSION", None)
+    assert runtime.tzdb_version != getattr(tzdata, "__version__", runtime.tzdb_version)
     assert runtime.available("America/Argentina/Buenos_Aires") is True
     assert runtime.available("Etc/GMT+3") is True
     assert runtime.available("Not/AZone") is False

@@ -115,14 +115,22 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 
 ## Revisión independiente
 
-- **REVIEW PENDING.** Se ejecutó `sdd review begin 010-time-zones --base origin/develop` (nonce
-  `a26b4e7dc65a75eebd47c9da`, packet
-  `git/ai-native/review/010-time-zones/packet-a26b4e7dc65a75eebd47c9da.md`) y se delegó al agente
-  `reviewer` en contexto aislado, pero la herramienta respondió
-  `Model unavailable: opencode-go/kimi-k2.7-code`. No se cambió modelo/proveedor ni se registró una
-  autorrevisión como independiente (`sdd review record --kind independent` exige atestación del
-  runtime). No hay revisión independiente completada en esta sesión; queda pendiente ejecutarla con
-  un runtime/modelo de revisor disponible antes del merge.
+- El modelo del reviewer está configurado en `opencode.json` (`agent.reviewer.model =
+  opencode-go/kimi-k2.7-code`), no disponible en la suscripción. Se relanzó el agente `reviewer`
+  en contexto aislado y solo lectura con el modelo disponible `opencode-go/deepseek-v4.1-flash`
+  (sin cambiar configuraciones globales ni el `opencode.json` versionado).
+- **Ronda 1 (packet `675a8768277de748f17fdaa2`, commit `e8d9d05`) — CHANGES_REQUESTED:**
+  1) faltaban corridas `sdd review validate` sobre la revisión; 2) OpenAPI de `GET /v1/time-zones`
+     omitía el 404 `country_not_found`; 3) la migración 0006 no protegía en base el renombre con alias
+     de respaldo; 4) evidencia de aceptación con HEAD del merge-base y ruta de venv no aislada;
+     5) rollback sin 0006/0005; 6) `RULE_BY_CONSTRAINT` con nombre inexistente/incompleto;
+     7) `runtime.tzdb_version` exponía la versión del paquete `tzdata` en lugar de la edición IANA.
+- **Correcciones aplicadas:** 404 declarado y regenerado el OpenAPI con test; constraint trigger
+  diferido `timezone_rename_requires_alias` + función en downgrade y prueba SQL; evidencia
+  regenerada desde el commit de código con worktree/HEAD/status y runner endurecido; rollback
+  documentado para 0006/0005; mapa de constraints alineado y probado; `runtime.tzdb_version` usa
+  `tzdata.IANA_VERSION` con fallback `null` y pruebas de contrato. Re-revisión independiente en
+  curso sobre la nueva revisión y corridas `sdd review validate` adjuntas antes del veredicto.
 
 ## Etapas y pendientes
 

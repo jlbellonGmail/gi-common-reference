@@ -45,6 +45,8 @@ def test_published_openapi_equals_generated_document() -> None:
         "/v1/time-zones/by-country/{country_id}",
         "/v1/time-zones/{timezone_id}",
     }
+    list_responses = published["paths"]["/v1/time-zones"]["get"]["responses"]
+    assert {"200", "404", "422", "503"} <= set(list_responses)
 
 
 def test_openapi_existing_contracts_are_unchanged() -> None:
@@ -88,6 +90,11 @@ def test_search_contract_errors_and_read_only() -> None:
         == "invalid_locale_id"
     )
     assert api.get("/v1/time-zones", params={"q": "   "}).json()["error"]["code"] == "invalid_query"
+    missing_country = api.get(
+        "/v1/time-zones", params={"country_id": "00000000-0000-4000-8000-000000000000"}
+    )
+    assert missing_country.status_code == 404
+    assert missing_country.json()["error"]["code"] == "country_not_found"
     assert api.get("/v1/time-zones/not-a-uuid").json()["error"]["code"] == "invalid_timezone_id"
     assert api.get("/v1/time-zones/resolve/bad name").status_code == 422
     for method in ("POST", "PUT", "PATCH", "DELETE"):
@@ -99,3 +106,14 @@ def test_runtime_incompatibility_is_explicit_in_metadata() -> None:
     body = api.get("/v1/time-zones/version").json()["data"]
     assert body["runtime"]["compatible"] is False
     assert body["runtime"]["unavailable_zones"] == ["America/New_York", "Asia/Kolkata"]
+    assert body["runtime"]["tzdb_version"] == "2026e-fake"
+
+
+def test_runtime_tzdb_version_may_be_null_when_undetectable() -> None:
+    class NoTzdbRuntime(FakeRuntime):
+        @property
+        def tzdb_version(self) -> str | None:
+            return None
+
+    api = client(runtime=NoTzdbRuntime())
+    assert api.get("/v1/time-zones/version").json()["data"]["runtime"]["tzdb_version"] is None

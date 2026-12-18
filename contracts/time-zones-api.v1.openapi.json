@@ -399,6 +399,16 @@
               }
             }
           },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Parámetro inválido.",
             "content": {
@@ -693,7 +703,7 @@
               }
             ],
             "title": "Tzdb Version",
-            "description": "Versión de la base tzdb del runtime si es detectable, o null."
+            "description": "Edición tzdb IANA del runtime si es detectable (tzdata.IANA_VERSION), o null; distinta de la versión del paquete de distribución y de tzdb_version del catálogo."
           },
           "compatible": {
             "type": "boolean",

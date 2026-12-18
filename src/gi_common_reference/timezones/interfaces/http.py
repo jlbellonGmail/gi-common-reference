@@ -84,7 +84,10 @@ class ProvenanceSource(BaseModel):
 class RuntimeInfo(BaseModel):
     engine: str = Field(description="Motor temporal del runtime (p. ej. python-zoneinfo).")
     tzdb_version: str | None = Field(
-        description="Versión de la base tzdb del runtime si es detectable, o null."
+        description=(
+            "Edición tzdb IANA del runtime si es detectable (tzdata.IANA_VERSION), o null; "
+            "distinta de la versión del paquete de distribución y de tzdb_version del catálogo."
+        )
     )
     compatible: bool = Field(
         description="true si todas las zonas active del catálogo están disponibles en el runtime."
@@ -315,7 +318,7 @@ def create_api(reader: TimeZoneReader, runtime: ZoneRuntime) -> FastAPI:
         operation_id="listTimeZones",
         summary="Buscar y listar zonas por texto, país opcional y locale, con paginación",
         response_model=TimeZonePageEnvelope,
-        responses=INVALID,
+        responses={**NOT_FOUND, **INVALID},
     )
     def listing(
         q: QQuery = None,

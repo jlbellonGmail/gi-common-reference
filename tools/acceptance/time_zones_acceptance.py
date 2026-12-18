@@ -40,6 +40,7 @@ def sha256(path: Path) -> str:
 
 def normalize(text: str) -> str:
     text = re.sub(r" in \d+(\.\d+)?s( \(\d+:\d+:\d+\))?", "", text)
+    text = re.sub(r"[A-Za-z]:\\[^\\\s]*\\.venv\\Scripts\\python\.exe", "<venv>/python.exe", text)
     return text.replace(str(ROOT), "<repo>").strip()
 
 
@@ -89,7 +90,9 @@ def main() -> int:
                 "# Aceptación local Time Zones (sintético, no productivo)",
                 f"python: {platform.python_version()} ({platform.system()})",
                 f"git HEAD: {run('git', 'rev-parse', 'HEAD')}",
+                f"worktree: {ROOT}",
                 f"git base ({args.base}): {run('git', 'rev-parse', args.base)}",
+                f"git status: {run('git', 'status', '--porcelain').replace(chr(10), '; ')}",
                 "ai-native: " + run("node", ".ai-native/ai-native.mjs", "version").splitlines()[0],
                 "base de datos: postgres:16-alpine (testcontainers, descartable)",
                 "paquetes:",

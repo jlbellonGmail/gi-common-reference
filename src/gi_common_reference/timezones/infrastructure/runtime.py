@@ -1,6 +1,6 @@
 """Adaptador del motor temporal existente: stdlib `zoneinfo` (tzdb del runtime)."""
 
-import importlib.metadata
+import importlib
 from functools import cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
@@ -14,10 +14,13 @@ class ZoneInfoRuntime:
 
     @property
     def tzdb_version(self) -> str | None:
+        """Edición IANA de la base tzdb del runtime si el paquete `tzdata` la expone."""
         try:
-            return importlib.metadata.version("tzdata")
-        except importlib.metadata.PackageNotFoundError:
+            module = importlib.import_module("tzdata")
+        except ImportError:
             return None
+        edition = getattr(module, "IANA_VERSION", None)
+        return edition if isinstance(edition, str) and edition else None
 
     @property
     def available_zones(self) -> frozenset[str]:

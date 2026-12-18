@@ -226,7 +226,19 @@ def test_immutability_and_delete_protection(base: psycopg.Connection) -> None:
     with rejected(errors.RestrictViolation):
         base.execute("DELETE FROM reference.timezone_snapshot")
     base.execute("UPDATE reference.timezone SET status = 'inactive'")
-    base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
+    with rejected(errors.CheckViolation, "timezone_rename_requires_alias"):
+        base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
+    with base.transaction():
+        base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
+        insert(
+            base,
+            "timezone_alias",
+            {
+                "alias": "America/Argentina/Buenos_Aires",
+                "timezone_id": ZONE,
+                "first_snapshot_version": 1,
+            },
+        )
     assert base.execute("SELECT iana_name, status FROM reference.timezone").fetchone() == (
         "America/Argentina/Cordoba",
         "inactive",

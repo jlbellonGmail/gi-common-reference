@@ -173,6 +173,27 @@ BEGIN
 END
 $$;
 
+-- RF-5: si cambia el nombre canónico, al commit debe existir un alias con el nombre anterior
+-- apuntando al mismo timezone_id. Diferido para permitir actualizar zona e insertar alias en la
+-- misma transacción (incorporación).
+CREATE FUNCTION reference.tz_check_rename_requires_alias() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.iana_name IS NOT DISTINCT FROM NEW.iana_name THEN
+        RETURN NULL;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM reference.timezone_alias a
+        WHERE a.timezone_id = NEW.timezone_id AND a.alias = OLD.iana_name
+    ) THEN
+        RAISE EXCEPTION 'renaming a timezone requires an alias with the previous IANA name %',
+            OLD.iana_name
+            USING ERRCODE = 'check_violation', CONSTRAINT = 'timezone_rename_requires_alias';
+    END IF;
+    RETURN NULL;
+END
+$$;
+
 CREATE TRIGGER timezone_snapshot_immutable
     BEFORE UPDATE OR DELETE ON reference.timezone_snapshot
     FOR EACH ROW EXECUTE FUNCTION reference.tz_reject_history_change();
@@ -193,6 +214,10 @@ CREATE TRIGGER timezone_identity_immutable
 CREATE TRIGGER timezone_canonical_name_disjoint
     BEFORE INSERT OR UPDATE OF iana_name ON reference.timezone
     FOR EACH ROW EXECUTE FUNCTION reference.tz_check_canonical_name_disjoint();
+CREATE CONSTRAINT TRIGGER timezone_rename_requires_alias
+    AFTER UPDATE OF iana_name ON reference.timezone
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION reference.tz_check_rename_requires_alias();
 
 CREATE TRIGGER timezone_alias_immutable
     BEFORE UPDATE OR DELETE ON reference.timezone_alias
@@ -241,6 +266,7 @@ DROP TABLE reference.timezone_alias;
 DROP TABLE reference.timezone;
 DROP TABLE reference.timezone_snapshot;
 DROP FUNCTION reference.tz_check_alias_disjoint();
+DROP FUNCTION reference.tz_check_rename_requires_alias();
 DROP FUNCTION reference.tz_check_canonical_name_disjoint();
 DROP FUNCTION reference.tz_reject_identity_change();
 DROP FUNCTION reference.tz_reject_zone_delete();
