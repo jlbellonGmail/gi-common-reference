@@ -303,6 +303,24 @@ class PostgresSubdivisionTransaction(PostgresCatalogView):
                 [(version, c.country_id, c.status, c.justification) for c in coverage],
             )
 
+    def refresh_search_index(self, subdivision_ids: Sequence[str]) -> None:
+        if not subdivision_ids:
+            return
+        self._connection.execute(
+            "UPDATE reference.subdivision s SET "
+            "names_text = coalesce((SELECT string_agg(chr(31) || nl.name_normalized || chr(31), "
+            "'' ORDER BY nl.locale_id) FROM reference.subdivision_locale nl "
+            "WHERE nl.subdivision_id = s.subdivision_id), ''), "
+            "aliases_text = coalesce((SELECT string_agg(chr(31) || a.normalized_alias || chr(31), "
+            "'' ORDER BY a.normalized_alias) FROM reference.subdivision_alias a "
+            "WHERE a.subdivision_id = s.subdivision_id), ''), "
+            "sort_names = coalesce((SELECT jsonb_object_agg(nl.locale_id::text, "
+            "nl.name_normalized) FROM reference.subdivision_locale nl "
+            "WHERE nl.subdivision_id = s.subdivision_id), '{}'::jsonb) "
+            "WHERE s.subdivision_id = ANY(%s::uuid[])",
+            [list(subdivision_ids)],
+        )
+
     def touch_subdivisions(self, subdivision_ids: Sequence[str], version: int) -> None:
         if not subdivision_ids:
             return

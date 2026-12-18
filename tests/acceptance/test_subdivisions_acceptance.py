@@ -361,9 +361,9 @@ def _volume_snapshot(count: int = 1000) -> dict[str, Any]:
 def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None:
     """Objetivo de búsqueda p95 ≤ 200 ms del lado servidor con fixture sintética.
 
-    Dataset: ~1015 subdivisiones, 2 locales obligatorios y ~1015 alias; 200 solicitudes
-    secuenciales (concurrencia 1) mezclando prefijo, alias y texto; entorno local Windows +
-    Postgres 16 testcontainers, `limit=20`. No demuestra escala mundial real (ver README).
+    Dataset: ~1015 subdivisiones, 2 locales obligatorios y ~1015 alias; 4 hilos concurrentes,
+    200 solicitudes mezclando prefijo, alias y texto; entorno local Windows + Postgres 16
+    testcontainers, `limit=20`. No demuestra escala mundial real (ver README de aceptación).
     """
     seed(database_url)
     result = incorporate_subdivisions(
@@ -398,16 +398,17 @@ def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None
         assert response.status == "found"
         return elapsed
 
-    # Calentamiento (no entra en la medición): conexión y cachés del proceso.
-    for index in range(5):
-        one(index)
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    # Calentamiento concurrente (no entra en la medición): establece y calienta el pool de 4
+    # conexiones y los statements preparados del lector antes de medir el estado estacionario.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(one, range(20)))
+    with ThreadPoolExecutor(max_workers=4) as pool:
         durations = sorted(pool.map(one, range(200)))
     p95 = durations[int(0.95 * (len(durations) - 1))]
     median = durations[len(durations) // 2]
     print(
         f"\nBUSQUEDA p95={p95 * 1000:.2f}ms mediana={median * 1000:.2f}ms "
         f"max={durations[-1] * 1000:.2f}ms requests={len(durations)} "
-        "dataset=1015 subdivisiones/secuencial/Postgres16-local"
+        "dataset=1015 subdivisiones/4 hilos/Postgres16-local"
     )
     assert p95 <= 0.2, f"p95 {p95 * 1000:.2f}ms > 200ms"

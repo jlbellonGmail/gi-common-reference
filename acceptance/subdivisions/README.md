@@ -43,17 +43,17 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
   obligatorios activos (`en`/`es`) y ~1.015 alias; 8 países con cobertura declarada.
 - **Consulta:** mezcla determinista de 5 textos (`"sintetica 5"`, `"synthetic prov"`,
   `"sp12"`, `"cordoba"`, `"ar-"`).
-- **Volumen y concurrencia:** 5 solicitudes de calentamiento fuera de la medición + 200
-  solicitudes secuenciales (concurrencia 1) sobre el lector con pool; no es una prueba de
-  concurrencia alta ni de escala mundial.
+- **Volumen y concurrencia:** 20 solicitudes de calentamiento concurrente fuera de la medición
+  (para establecer y calentar el pool de 4 conexiones y los statements preparados) + 200
+  solicitudes con `ThreadPoolExecutor(max_workers=4)`.
 - **Entorno:** Windows local (`D:\proyectos`), Python 3.14.11, Postgres 16-alpine en
   testcontainers (Docker Desktop), proceso de prueba local y guard de red de la suite.
-- **Resultado registrado (2026-12-17, lector `reference_reader`, secuencial):** p95 ≈
-  **104,37 ms**, mediana ≈ **61,99 ms**, máximo ≈ **152,86 ms** (200 solicitudes; consulta
-  optimizada con coincidencias precalculadas y nombre de desempate del locale efectivo). En
-  ejecuciones con concurrencia 8/4 bajo carga variable del host se observaron valores de
-  ~86–265 ms; el límite documentado de esta fixture es secuencial y no una prueba de carga.
-  La prueba falla si p95 > 200 ms.
+- **Resultado registrado (2026-12-17, lector `reference_reader`, 4 hilos):** p95 ≈
+  **96,53 ms**, mediana ≈ **47,93 ms**, máximo ≈ **135,41 ms** (200 solicitudes; búsqueda
+  sobre el índice denormalizado `names_text`/`aliases_text`/`sort_names` mantenido por la
+  incorporación, desempate por locale efectivo, statements preparados y una lectura conjunta
+  de contexto por request). Ejecución previa de la misma prueba: p95 ≈ 60,87 ms. La prueba
+  falla si p95 > 200 ms.
 - **Límites:** la fixture pequeña **no prueba escala mundial real** (el catálogo ISO 3166-2
   completo y su distribución de alias/traducciones los aporta PREP). La medición es
   server-side en este entorno local, no un benchmark de producción ni de Supabase remoto;

@@ -73,6 +73,8 @@ class IncorporationTransaction(CatalogView, Protocol):
 
     def insert_coverage(self, coverage: Sequence[CoverageRecord], version: int) -> None: ...
 
+    def refresh_search_index(self, subdivision_ids: Sequence[str]) -> None: ...
+
     def touch_subdivisions(self, subdivision_ids: Sequence[str], version: int) -> None: ...
 
     def check_constraints(self) -> None: ...
@@ -105,10 +107,20 @@ class CoverageView:
     justification: str
 
 
+@dataclass(frozen=True)
+class QueryContext:
+    """Versión vigente de Subdivisions y catálogo de Locale en una sola lectura."""
+
+    snapshot_version: int | None
+    locales: LocaleCatalog
+
+
 class SubdivisionSession(Protocol):
     def snapshot_version(self) -> int | None: ...
 
     def locale_catalog(self) -> LocaleCatalog: ...
+
+    def query_context(self) -> QueryContext: ...
 
     def country_exists(self, country_id: str) -> bool: ...
 

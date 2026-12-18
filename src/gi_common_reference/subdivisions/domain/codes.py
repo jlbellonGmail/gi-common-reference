@@ -23,9 +23,13 @@ def is_valid_uuid(value: str) -> bool:
 
 
 def normalize_search(text: str) -> str:
-    """Minúsculas, sin diacríticos y espacios colapsados; conserva la original aparte."""
+    """Minúsculas, sin diacríticos ni controles y con espacios colapsados."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
-    stripped = "".join(char for char in decomposed if not unicodedata.combining(char))
+    stripped = "".join(
+        char
+        for char in decomposed
+        if not unicodedata.combining(char) and unicodedata.category(char)[0] != "C"
+    )
     return " ".join(stripped.split())
 
 

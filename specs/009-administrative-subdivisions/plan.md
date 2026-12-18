@@ -58,6 +58,8 @@
 | D19 | `country_id` de una subdivisión publicada es inmutable: cambiar de país exige nueva identidad o sucesores declarados; se protege en dominio, trigger de identidad y ausencia de `UPDATE` en GRANT | Evita inferir continuidad territorial en silencio y mantiene coherencia código-país |
 | D20 | La búsqueda escapa comodines `LIKE` (`!`, `%`, `_` con `ESCAPE '!'`) y calcula `total` fuera de la página cuando `offset` excede el total | Evita comodines accidentales y mantiene el contrato de paginación |
 | D21 | La base detecta ciclos de sucesores con constraint trigger diferido recursivo, además de la validación de dominio | Protege la invariante ante SQL directo del rol dueño/loader |
+| D22 | Búsqueda con índice denormalizado en `subdivision` (`names_text`, `aliases_text`, `sort_names`) mantenido por la incorporación, statements preparados y `query_context` en una consulta; desempate por nombre normalizado del locale efectivo | Sostiene p95 ≤200 ms con concurrencia 4 sobre la fixture sin unnest/joins de nombres y alias en cada request; no expone columnas internas |
+| D23 | Cobertura con todas las subdivisiones retiradas sigue `complete` (al menos una fila publicada) y `/coverage` acepta `snapshot_version` histórica | Certifica cobertura del perfil sin recalcular versiones pasadas; la consulta histórica lee la fila inmutable de esa versión |
 
 ## Datos (migración 0006, schema `reference`)
 
@@ -66,9 +68,12 @@
   `required_locales_version`, `selection_profile_version`, `provenance`, `artifact`,
   `incorporated_at`; inmutable.
 - `subdivision`: `subdivision_id` PK, `country_id` FK, `iso_code`, `category`, `status`,
-  `valid_from`, `valid_to`, `successor_subdivision_ids uuid[]` ascendente, versiones de
-  snapshots; triggers de inmutabilidad (incluido `country_id`), DELETE/TRUNCATE prohibidos,
-  coherencia de prefijo, existencia y no-ciclo de sucesores, código ligado a recodificación.
+  `valid_from`, `valid_to`, `successor_subdivision_ids uuid[]` ascendente, índice de
+  búsqueda denormalizado `names_text text`, `aliases_text text` (términos normalizados
+  empaquetados con `chr(31)`) y `sort_names jsonb` (mantenido por la incorporación; nunca
+  API pública), versiones de snapshots; triggers de inmutabilidad (incluido `country_id`),
+  DELETE/TRUNCATE prohibidos, coherencia de prefijo, existencia y no-ciclo de sucesores,
+  código ligado a recodificación.
 - `subdivision_locale`: PK `(subdivision_id, locale_id)`, `name`, `name_normalized`;
   CHECK de recorte; FKs; sin texto en `subdivision`.
 - `subdivision_alias`: PK `(subdivision_id, locale_id, alias)`, `normalized_alias` único por

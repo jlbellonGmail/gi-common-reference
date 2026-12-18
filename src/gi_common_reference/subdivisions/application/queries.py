@@ -129,8 +129,9 @@ def list_subdivisions(
     parsed_limit = _parse_non_negative(limit, "limit", DEFAULT_LIMIT)
     parsed_offset = _parse_non_negative(offset, "offset", 0)
     with reader.session() as session:
-        catalog = session.locale_catalog()
-        version = catalog.snapshot_version
+        context = session.query_context()
+        catalog = context.locales
+        version = context.snapshot_version
         problem: _Invalid | None = None
         if chosen not in STATUS_FILTERS:
             problem = _Invalid(

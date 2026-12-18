@@ -57,6 +57,12 @@ CREATE TABLE reference.subdivision (
     valid_from date NOT NULL,
     valid_to date,
     successor_subdivision_ids uuid[] NOT NULL DEFAULT '{}',
+    -- Índice de búsqueda denormalizado, mantenido por la incorporación (nunca es API pública):
+    -- términos normalizados empaquetados con chr(31) para filtrar sin unnest/joins y mapa
+    -- locale_id -> nombre normalizado para desempatar por el locale efectivo.
+    names_text text NOT NULL DEFAULT '',
+    aliases_text text NOT NULL DEFAULT '',
+    sort_names jsonb NOT NULL DEFAULT '{}'::jsonb,
     first_snapshot_version bigint NOT NULL,
     codes_snapshot_version bigint NOT NULL,
     last_changed_snapshot_version bigint NOT NULL,
@@ -385,8 +391,8 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reference_loader') THEN
         GRANT SELECT, INSERT ON {TABLES} TO reference_loader;
         GRANT UPDATE (iso_code, category, status, valid_from, valid_to,
-                      successor_subdivision_ids, codes_snapshot_version,
-                      last_changed_snapshot_version)
+                      successor_subdivision_ids, names_text, aliases_text, sort_names,
+                      codes_snapshot_version, last_changed_snapshot_version)
             ON reference.subdivision TO reference_loader;
         GRANT UPDATE (name, name_normalized) ON reference.subdivision_locale TO reference_loader;
         GRANT UPDATE (alias) ON reference.subdivision_alias TO reference_loader;

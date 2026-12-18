@@ -15,6 +15,7 @@ from gi_common_reference.subdivisions.domain.model import (
 )
 from gi_common_reference.subdivisions.domain.ports import (
     CoverageView,
+    QueryContext,
     ReaderUnavailable,
     SubdivisionView,
 )
@@ -82,59 +83,57 @@ def _base_sql(with_total: bool = False) -> str:
     return f"SELECT {fields}{FROM_CLAUSE}"
 
 
-def _search_sql() -> str:
-    """Búsqueda con coincidencias precalculadas una vez por subdivisión (evita EXISTS repetidos)."""
-    return (
-        "WITH name_matches AS ("
-        "SELECT nl.subdivision_id, "
-        "bool_or(nl.name_normalized = %(search)s) AS exact_name, "
-        "bool_or(nl.name_normalized LIKE %(like)s || '%%' ESCAPE '!') AS prefix_name, "
-        "bool_or(nl.name_normalized LIKE '%%' || %(like)s || '%%' ESCAPE '!') AS contains_name, "
-        "(array_agg(nl.name_normalized ORDER BY "
-        "array_position(%(locales)s::uuid[], nl.locale_id)) "
-        "FILTER (WHERE nl.locale_id = ANY(%(locales)s::uuid[])))[1] AS sort_name "
-        "FROM reference.subdivision_locale nl GROUP BY nl.subdivision_id), "
-        "alias_matches AS ("
-        "SELECT a.subdivision_id, "
-        "bool_or(a.normalized_alias = %(search)s) AS exact_alias, "
-        "bool_or(a.normalized_alias LIKE %(like)s || '%%' ESCAPE '!') AS prefix_alias, "
-        "bool_or(a.normalized_alias LIKE '%%' || %(like)s || '%%' ESCAPE '!') AS contains_alias "
-        "FROM reference.subdivision_alias a GROUP BY a.subdivision_id), "
-        "matched AS ("
+def _search_sql(locale_count: int) -> str:
+    """Búsqueda sobre el índice denormalizado de `subdivision` (sin unnest ni joins de nombres)."""
+    sort_expr = (
+        "coalesce("
+        + ", ".join(f"s.sort_names ->> %(loc{i})s" for i in range(locale_count))
+        + ", '')"
+        if locale_count
+        else "''"
+    )
+    exact_name = "s.names_text LIKE '%%' || chr(31) || %(like)s || chr(31) || '%%' ESCAPE '!'"
+    exact_alias = "s.aliases_text LIKE '%%' || chr(31) || %(like)s || chr(31) || '%%' ESCAPE '!'"
+    prefix_name = "s.names_text LIKE '%%' || chr(31) || %(like)s || '%%' ESCAPE '!'"
+    prefix_alias = "s.aliases_text LIKE '%%' || chr(31) || %(like)s || '%%' ESCAPE '!'"
+    inner = (
+        "SELECT * FROM ("
         "SELECT s.subdivision_id, s.country_id, c.alpha2 AS country_alpha2, s.iso_code, "
         "s.category, s.status, s.valid_from::text AS valid_from, s.valid_to::text AS valid_to, "
         "s.successor_subdivision_ids::text[] AS successors, "
         "CASE "
         "WHEN lower(s.iso_code) = %(search)s THEN 0 "
-        "WHEN coalesce(nm.exact_name, false) THEN 1 "
-        "WHEN coalesce(am.exact_alias, false) THEN 2 "
+        f"WHEN {exact_name} THEN 1 "
+        f"WHEN {exact_alias} THEN 2 "
         "WHEN lower(s.iso_code) LIKE %(like)s || '%%' ESCAPE '!' "
-        "OR coalesce(nm.prefix_name, false) OR coalesce(am.prefix_alias, false) THEN 3 "
+        f"OR {prefix_name} OR {prefix_alias} THEN 3 "
         "ELSE 4 END AS rank, "
-        "coalesce(nm.sort_name, '') AS sort_name, COUNT(*) OVER() AS total "
+        f"{sort_expr} AS sort_name, COUNT(*) OVER() AS total "
         "FROM reference.subdivision s "
-        "JOIN reference.country c ON c.country_id = s.country_id "
-        "LEFT JOIN name_matches nm ON nm.subdivision_id = s.subdivision_id "
-        "LEFT JOIN alias_matches am ON am.subdivision_id = s.subdivision_id"
+        "JOIN reference.country c ON c.country_id = s.country_id"
         + FILTERS
         + " AND (lower(s.iso_code) LIKE '%%' || %(like)s || '%%' ESCAPE '!' "
-        "OR coalesce(nm.contains_name, false) OR coalesce(am.contains_alias, false))) "
-        "SELECT m.subdivision_id::text AS subdivision_id, "
-        "m.country_id::text AS country_id, m.country_alpha2, m.iso_code, m.category, "
-        "m.status, m.valid_from, m.valid_to, m.successors, n.name, "
-        "n.locale_id::text AS name_locale_id, n.code AS name_locale_code, "
-        "n.name_normalized, m.total "
-        'FROM (SELECT * FROM matched ORDER BY rank, sort_name COLLATE "C", '
-        'iso_code COLLATE "C", subdivision_id LIMIT %(limit)s OFFSET %(offset)s) m '
+        "OR s.names_text LIKE '%%' || %(like)s || '%%' ESCAPE '!' "
+        "OR s.aliases_text LIKE '%%' || %(like)s || '%%' ESCAPE '!')) ordered "
+        'ORDER BY ordered.rank, ordered.sort_name COLLATE "C", '
+        'ordered.iso_code COLLATE "C", ordered.subdivision_id '
+        "LIMIT %(limit)s OFFSET %(offset)s"
+    )
+    return (
+        "SELECT p.subdivision_id::text AS subdivision_id, p.country_id::text AS country_id, "
+        "p.country_alpha2, p.iso_code, p.category, p.status, p.valid_from, p.valid_to, "
+        "p.successors, n.name, n.locale_id::text AS name_locale_id, "
+        "n.code AS name_locale_code, n.name_normalized, p.total "
+        f"FROM ({inner}) p "
         "LEFT JOIN LATERAL ("
         "SELECT nl.locale_id, nl.name, nl.name_normalized, l.code "
         "FROM reference.subdivision_locale nl "
         "LEFT JOIN reference.locale l ON l.locale_id = nl.locale_id "
-        "WHERE nl.subdivision_id = m.subdivision_id "
+        "WHERE nl.subdivision_id = p.subdivision_id "
         "AND nl.locale_id = ANY(%(locales)s::uuid[]) "
         "ORDER BY array_position(%(locales)s::uuid[], nl.locale_id) LIMIT 1"
         ") n ON true "
-        'ORDER BY m.rank, m.sort_name COLLATE "C", m.iso_code COLLATE "C", m.subdivision_id'
+        'ORDER BY p.rank, p.sort_name COLLATE "C", p.iso_code COLLATE "C", p.subdivision_id'
     )
 
 
@@ -198,28 +197,45 @@ class PostgresSubdivisionSession:
 
     def snapshot_version(self) -> int | None:
         row = self._connection.execute(
-            "SELECT max(snapshot_version) FROM reference.subdivision_snapshot"
+            "SELECT max(snapshot_version) FROM reference.subdivision_snapshot", prepare=True
         ).fetchone()
         return None if row is None else row[0]
 
     def locale_catalog(self) -> LocaleCatalog:
-        """Locales y versión del catálogo de subdivisions en una sola consulta (uso de lectura)."""
+        return self.query_context().locales
+
+    def query_context(self) -> QueryContext:
+        """Versión de Subdivisions, versión de Locale y locales en una sola consulta."""
         rows = self._connection.execute(
             "SELECT l.locale_id::text, l.code, l.status, "
+            "(SELECT max(snapshot_version) FROM reference.locale_snapshot) AS locale_version, "
             "(SELECT max(snapshot_version) FROM reference.subdivision_snapshot) "
-            "FROM reference.locale l ORDER BY l.code"
+            "AS subdivision_version "
+            "FROM reference.locale l ORDER BY l.code",
+            prepare=True,
         ).fetchall()
         fallback = (
             None
             if rows
             else self._connection.execute(
-                "SELECT max(snapshot_version) FROM reference.subdivision_snapshot"
+                "SELECT (SELECT max(snapshot_version) FROM reference.locale_snapshot), "
+                "(SELECT max(snapshot_version) FROM reference.subdivision_snapshot)",
+                prepare=True,
             ).fetchone()
         )
-        version: int | None = rows[0][3] if rows else None if fallback is None else fallback[0]
-        return LocaleCatalog(
-            version,
-            tuple(LocaleInfo(row[0], row[1], row[2]) for row in rows),
+        if rows:
+            locale_version: int | None = rows[0][3]
+            subdivision_version: int | None = rows[0][4]
+        elif fallback is None:
+            locale_version, subdivision_version = None, None
+        else:
+            locale_version, subdivision_version = fallback[0], fallback[1]
+        return QueryContext(
+            subdivision_version,
+            LocaleCatalog(
+                locale_version,
+                tuple(LocaleInfo(row[0], row[1], row[2]) for row in rows),
+            ),
         )
 
     def country_exists(self, country_id: str) -> bool:
@@ -249,6 +265,8 @@ class PostgresSubdivisionSession:
             "limit": limit,
             "offset": offset,
         }
+        for index, locale_id in enumerate(locale_ids):
+            params[f"loc{index}"] = locale_id
         if search is None:
             sql = (
                 _base_sql(with_total=True)
@@ -257,8 +275,8 @@ class PostgresSubdivisionSession:
                 + " LIMIT %(limit)s OFFSET %(offset)s"
             )
         else:
-            sql = _search_sql()
-        rows = self._connection.execute(sql, params).fetchall()
+            sql = _search_sql(len(locale_ids))
+        rows = self._connection.execute(sql, params, prepare=True).fetchall()
         preferred = locale_ids[0] if locale_ids else None
         total = int(rows[0][13]) if rows else self._count_subdivisions(params, search is not None)
         return ([_view(row, preferred) for row in rows], total)
@@ -267,7 +285,7 @@ class PostgresSubdivisionSession:
         sql = "SELECT count(*) FROM reference.subdivision s" + FILTERS
         if with_search:
             sql += SEARCH_FILTER
-        row = self._connection.execute(sql, params).fetchone()
+        row = self._connection.execute(sql, params, prepare=True).fetchone()
         return 0 if row is None else int(row[0])
 
     def subdivision_by_id(

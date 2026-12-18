@@ -71,11 +71,12 @@ def incorporate_snapshot(
             tx.update_names(plan.updated_names)
             tx.insert_aliases(plan.new_aliases)
             tx.update_aliases(plan.updated_aliases)
-            tx.insert_coverage(plan.coverage, version)
             inserted = {s.subdivision_id for s in plan.new_subdivisions}
             changed = {s.subdivision_id for s in plan.updated_subdivisions}
             touched = {n.subdivision_id for n in (*plan.new_names, *plan.updated_names)}
             touched |= {a.subdivision_id for a in (*plan.new_aliases, *plan.updated_aliases)}
+            tx.refresh_search_index(sorted(inserted | changed | touched))
+            tx.insert_coverage(plan.coverage, version)
             tx.touch_subdivisions(sorted(touched - inserted - changed), version)
             tx.check_constraints()
     except ConstraintRejected as error:
