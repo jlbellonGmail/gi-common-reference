@@ -40,7 +40,7 @@ def sha256(path: Path) -> str:
 
 def normalize(text: str) -> str:
     text = re.sub(r" in \d+(\.\d+)?s( \(\d+:\d+:\d+\))?", "", text)
-    text = re.sub(r"[A-Za-z]:\\[^\\\s]*\\.venv\\Scripts\\python\.exe", "<venv>/python.exe", text)
+    text = re.sub(r"(?:\S*[\\/])?\.venv[\\/]Scripts[\\/]python\.exe", "<venv>/python.exe", text)
     return text.replace(str(ROOT), "<repo>").strip()
 
 
@@ -84,6 +84,14 @@ def main() -> int:
         "tzdata",
     )
     pinned = [line for line in versions.splitlines() if line.split("==")[0].lower() in wanted]
+    status = run(
+        "git",
+        "status",
+        "--porcelain",
+        "--",
+        ".",
+        ":(exclude)acceptance/time-zones/evidence",
+    ).replace("\n", "; ")
     (EVIDENCE / "01-environment.txt").write_text(
         "\n".join(
             [
@@ -92,7 +100,7 @@ def main() -> int:
                 f"git HEAD: {run('git', 'rev-parse', 'HEAD')}",
                 f"worktree: {ROOT}",
                 f"git base ({args.base}): {run('git', 'rev-parse', args.base)}",
-                f"git status: {run('git', 'status', '--porcelain').replace(chr(10), '; ')}",
+                f"git status (sin evidencia generada): {status}",
                 "ai-native: " + run("node", ".ai-native/ai-native.mjs", "version").splitlines()[0],
                 "base de datos: postgres:16-alpine (testcontainers, descartable)",
                 "paquetes:",
