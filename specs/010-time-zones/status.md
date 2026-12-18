@@ -87,10 +87,12 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   Countries; ningún catálogo anterior ni trigger lo referencia.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
   `acceptance/time-zones/evidence/`:
-  - `01-environment.txt` sha256 `245c74ea847c7fab2dda4c89dd944de507fadcfce6f1df7b720bd24bd67b848a`
+  - `01-environment.txt` sha256 `b138084faf37972f2f9a07b7a8ae472a12f84e7b8a4da8fea0154fedfbab0f12`
+    (HEAD de código `79a4c88fa9c3071a4e3bff9919dc5ad5365c6969`; el commit siguiente solo agrega
+    esta evidencia y el estado)
   - `02-inputs-sha256.json` sha256 `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
-  - `03-commands.json` sha256 `05dec3d996df3d6371e4f13ec2f01a6bf27c4a3adbdc48a5c3d7711b623fcca9`
-  - `04-http-transcripts.json` sha256 `df64a0da4f1cd465d81994595ce8b4e2af4da64eec21eb1d31460e51879ebbc1`
+  - `03-commands.json` sha256 `240142a4e921127536009334ebe06d8dbe93a1556655db9bbaf14df71c630256`
+  - `04-http-transcripts.json` sha256 `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
   - `05-acceptance-results.txt` sha256 `c40233ce596592ce1f68d7d0e0d7f622d690931056e4b9428d5f51c212e2840f`
   - `06-manifest-sha256.txt`
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →

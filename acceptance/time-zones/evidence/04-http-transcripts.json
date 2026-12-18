@@ -68,7 +68,7 @@
         "country_snapshot_version": 1,
         "runtime": {
           "engine": "python-zoneinfo",
-          "tzdb_version": "2026.5",
+          "tzdb_version": "2026e",
           "compatible": true,
           "unavailable_zones": []
         }
