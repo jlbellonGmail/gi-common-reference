@@ -232,6 +232,25 @@ def test_coverage_endpoint(api: TestClient) -> None:
     assert missing.json()["error"]["code"] == "invalid_country_id"
     ghost = api.get("/v1/subdivisions/coverage", params={"country_id": str(uuid.uuid4())})
     assert ghost.status_code == 404 and ghost.json()["error"]["code"] == "country_not_found"
+    historical = api.get(
+        "/v1/subdivisions/coverage",
+        params={"country_id": countries_fx.country_id("AR"), "snapshot_version": "1"},
+    )
+    assert historical.status_code == 200
+    assert historical.json()["snapshot_version"] == 1
+    assert historical.json()["data"]["status"] == "complete"
+    unknown_version = api.get(
+        "/v1/subdivisions/coverage",
+        params={"country_id": countries_fx.country_id("AR"), "snapshot_version": "99"},
+    )
+    assert unknown_version.status_code == 404
+    assert unknown_version.json()["error"]["code"] == "snapshot_version_not_found"
+    bad_version = api.get(
+        "/v1/subdivisions/coverage",
+        params={"country_id": countries_fx.country_id("AR"), "snapshot_version": "x"},
+    )
+    assert bad_version.status_code == 422
+    assert bad_version.json()["error"]["code"] == "invalid_snapshot_version"
 
 
 def test_fallback_reports_effective_locale(api: TestClient) -> None:
@@ -367,6 +386,8 @@ def test_openapi_declares_only_get_and_stable_surface() -> None:
     }
     assert coverage_params["country_id"]["required"] is True
     assert coverage_params["country_id"]["schema"] == {"type": "string", "format": "uuid"}
+    assert coverage_params["snapshot_version"]["schema"] == {"type": "integer", "minimum": 1}
+    assert coverage_params["snapshot_version"].get("required", False) is False
     resolve_params = {
         p["name"]: p for p in document["paths"]["/v1/subdivisions/resolve"]["get"]["parameters"]
     }

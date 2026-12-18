@@ -75,11 +75,24 @@ identidad existente; no crea una subdivisión ni una identidad paralela. Único 
 ### Cobertura
 
 `subdivision_coverage (snapshot_version, country_id, status, justification)`:
-- `pending`: país incluido en el catálogo de Countries pero todavía sin subdivisiones cargadas.
-- `complete`: país con al menos una subdivisión activa y todas las categorías admitidas por su perfil.
-- `not_applicable`: país sin subdivisiones elegibles bajo el perfil (p. ej. solo niveles excluidos).
+- `pending`: país incluido en el catálogo de Countries pero **sin ninguna** subdivisión publicada
+  en ese snapshot (ni activa ni retirada); cobertura aún no iniciada.
+- `complete`: país cubierto por el perfil v1 en ese snapshot, con **al menos una subdivisión
+  publicada** (activa o retirada) y todas sus categorías admitidas por el perfil efectivo.
+- `not_applicable`: país sin subdivisiones elegibles bajo el perfil (p. ej. solo niveles
+  excluidos), sin filas de subdivisiones publicadas en ese snapshot.
+- **País con todas sus subdivisiones retiradas:** si todas las subdivisiones publicadas de un
+  país pasan a `inactive` en un snapshot posterior, su cobertura sigue siendo `complete` en
+  ese snapshot (y en las anteriores): la cobertura certifica que el país fue cubierto por el
+  perfil, no que hoy existan subdivisiones activas. No se convierte en `pending` ni en
+  `not_applicable`; las filas retiradas se conservan y siguen resolubles por identidad,
+  código vigente e historia. `complete` exige al menos una fila de subdivisión en el snapshot;
+  un país sin filas con `complete` se rechaza.
 - Toda entrada lleva justificación no vacía. Un snapshot declara cobertura para cada país
   presente en el catálogo de Countries vigente, de modo que no hay cobertura implícita.
+  La cobertura es histórica e inmutable por `(snapshot_version, country_id)`: cada versión
+  conserva su propia fila y la consulta histórica devuelve la fila de la versión pedida,
+  sin recalcularla con las subdivisiones actuales.
 
 ### Recodificación y reasignación
 
@@ -105,10 +118,11 @@ identidad existente; no crea una subdivisión ni una identidad paralela. Único 
 
 ## Contratos públicos (v1)
 
-Base: `/v1/subdivisions`. Todas las respuestas llevan `snapshot_version` vigente del catálogo
-(`null` con catálogo vacío), salvo el documento OpenAPI. Errores con códigos estables sin
-traducción: `{snapshot_version, error: {code, message}}`. No hay operaciones de escritura
-(405).
+Base: `/v1/subdivisions`. Todas las respuestas llevan `snapshot_version` del catálogo
+consultado: la vigente (`null` con catálogo vacío) y, en `/coverage` con `snapshot_version`
+explícito, la versión histórica pedida; salvo el documento OpenAPI. Errores con códigos
+estables sin traducción: `{snapshot_version, error: {code, message}}`. No hay operaciones de
+escritura (405).
 
 1. `GET /v1/subdivisions`
    - Query: `q` (texto de búsqueda), `country_id` (UUID), `locale_id` (UUID existente),
@@ -136,12 +150,22 @@ traducción: `{snapshot_version, error: {code, message}}`. No hay operaciones de
      `codes_snapshot_version` (desempate `subdivision_id`). Códigos históricos → 404.
    - Ruta estática declarada antes que `/{subdivision_id}`.
 
-4. `GET /v1/subdivisions/coverage?country_id=...`
-   - `country_id` obligatorio y UUID; inválido → 422. País inexistente en Countries → 404
-     `country_not_found`. Devuelve `{snapshot_version, data: {country_id, status,
-     justification}}`; sin snapshot → 404.
-   - Estados: `pending` (no hay subdivisiones cargadas), `not_applicable` (perfil sin
-     subdivisiones elegibles) y `complete`; distinguibles entre sí y de una búsqueda sin
+4. `GET /v1/subdivisions/coverage?country_id=...&snapshot_version=...`
+   - `country_id` obligatorio y UUID; inválido → 422 `invalid_country_id`. País inexistente
+     en Countries → 404 `country_not_found`.
+   - `snapshot_version` opcional: entero positivo; mal formado/no positivo → 422
+     `invalid_snapshot_version`; versión no incorporada → 404 `snapshot_version_not_found`.
+     Si se omite se consulta la versión vigente; si se indica se devuelve la cobertura
+     histórica de esa versión (`snapshot_version` del sobre = versión consultada) sin
+     recalcularla con el estado actual. La consulta histórica es coherente con la cobertura
+     por versión: un país con todas sus subdivisiones retiradas sigue devolviendo `complete`
+     en su versión vigente y en las históricas en que fue cubierto.
+   - Devuelve `{snapshot_version, data: {country_id, status, justification}}`; sin snapshot o
+     sin fila de cobertura para el país/versión → 404 (`snapshot_version_not_found` o
+     `coverage_not_found`).
+   - Estados: `pending` (sin subdivisiones publicadas en la versión), `not_applicable`
+     (perfil sin subdivisiones elegibles, sin filas) y `complete` (al menos una subdivisión
+     publicada, activa o retirada); distinguibles entre sí y de una búsqueda sin
      coincidencias (200 con lista vacía y `coverage` presente).
 
 ### Snapshot (frontera PREP ↔ Reference)

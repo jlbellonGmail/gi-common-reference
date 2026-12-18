@@ -96,6 +96,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "snapshot_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Versión histórica del catálogo a consultar; si se omite, la vigente."
           }
         ],
         "responses": {

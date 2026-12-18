@@ -732,11 +732,9 @@ def _check_coverage(context: _Context) -> list[Violation]:
         if not _is_trimmed(item.justification):
             violations.append(Violation("CA-4", f"{where}: falta justificación"))
         items = subdivisions_by_country.get(item.country_id, [])
-        if item.status == "complete" and not any(
-            subdivision.status == "active" for subdivision in items
-        ):
+        if item.status == "complete" and not items:
             violations.append(
-                Violation("CA-4", f"{where}: complete sin ninguna subdivisión active")
+                Violation("CA-4", f"{where}: complete sin ninguna subdivisión publicada")
             )
         if item.status in ("pending", "not_applicable") and items:
             violations.append(

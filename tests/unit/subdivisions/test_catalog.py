@@ -179,7 +179,10 @@ def test_coverage_states_and_justification() -> None:
         if item["country_id"] == countries_fx.country_id("AR"):
             item["status"] = "inactive"
             item["valid_to"] = "2027-01-01"
-    assert any("complete sin ninguna" in v.message for v in check(fx.seal(document)).violations)
+    plan = check(fx.seal(document))
+    assert not plan.violations
+    ar_coverage = next(c for c in plan.coverage if c.country_id == countries_fx.country_id("AR"))
+    assert ar_coverage.status == "complete"
 
 
 def test_successors_must_exist_and_have_no_cycles_and_only_inactive() -> None:

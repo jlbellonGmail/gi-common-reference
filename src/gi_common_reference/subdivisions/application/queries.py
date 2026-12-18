@@ -224,23 +224,48 @@ def resolve_subdivision(
     return Lookup(LookupStatus.FOUND, version, found)
 
 
-def get_coverage(reader: SubdivisionReader, country_id: str | None) -> Lookup[CoverageView]:
+def get_coverage(
+    reader: SubdivisionReader,
+    country_id: str | None,
+    snapshot_version: str | None = None,
+) -> Lookup[CoverageView]:
     with reader.session() as session:
-        version = session.snapshot_version()
+        current = session.snapshot_version()
         if country_id is None or not UUID_TEXT.fullmatch(country_id):
             return Lookup(
                 LookupStatus.INVALID,
-                version,
+                current,
                 None,
                 "invalid_country_id",
                 "country_id es obligatorio y debe ser un UUID",
             )
+        requested: int | None = None
+        if snapshot_version is not None:
+            if not snapshot_version.isdigit() or int(snapshot_version) < 1:
+                return Lookup(
+                    LookupStatus.INVALID,
+                    current,
+                    None,
+                    "invalid_snapshot_version",
+                    "snapshot_version debe ser un entero positivo",
+                )
+            requested = int(snapshot_version)
+            if not session.snapshot_exists(requested):
+                return Lookup(
+                    LookupStatus.NOT_FOUND,
+                    current,
+                    None,
+                    "snapshot_version_not_found",
+                    "la versión del snapshot no está incorporada",
+                )
+        version = requested if requested is not None else current
         key = country_id.lower()
         if not session.country_exists(key):
             return Lookup(
                 LookupStatus.NOT_FOUND, version, None, "country_not_found", "no encontrado"
             )
-        found = session.coverage(key)
+        # `None` en `session.coverage` consulta la última versión; con `requested` la histórica.
+        found = session.coverage(key, requested)
     if found is None:
         return Lookup(LookupStatus.NOT_FOUND, version, None, "coverage_not_found", "no encontrado")
     return Lookup(LookupStatus.FOUND, version, found)

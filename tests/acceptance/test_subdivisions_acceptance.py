@@ -221,6 +221,58 @@ def test_consumer_flow_search_select_resolve_and_fallback(database_url: str) -> 
     assert coverage.status_code == 200 and coverage.json()["data"]["status"] == "complete"
 
 
+def test_all_retired_country_keeps_complete_coverage_and_historical_query(
+    database_url: str,
+) -> None:
+    """Un país con todas sus subdivisiones retiradas sigue `complete` (cobertura histórica)."""
+    seed(database_url)
+    repo = postgres_subdivision_repository(database_url)
+    for document in (fx.snapshot_v1(), fx.snapshot_v2()):
+        result = incorporate_subdivisions(
+            document, repo, subdivision_required_locales(), subdivision_selection_profile()
+        )
+        assert result.outcome.value == "incorporated", result.violations
+    v3 = copy.deepcopy(fx.snapshot_v2())
+    v3["snapshot_version"] = 3
+    for item in v3["subdivisions"]:
+        if item["country_id"] == countries_fx.country_id("AR") and item["status"] == "active":
+            item["status"] = "inactive"
+            item["valid_to"] = "2027-01-01"
+    result = incorporate_subdivisions(
+        fx.seal(v3), repo, subdivision_required_locales(), subdivision_selection_profile()
+    )
+    assert result.outcome.value == "incorporated", result.violations
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute("ALTER ROLE reference_reader LOGIN PASSWORD 'reader-pw'")
+    reader_url = make_conninfo(database_url, user="reference_reader", password="reader-pw")
+    client = TestClient(create_api(postgres_subdivision_reader(reader_url)))
+    ar = countries_fx.country_id("AR")
+    current = client.get("/v1/subdivisions/coverage", params={"country_id": ar})
+    assert current.status_code == 200
+    assert current.json()["snapshot_version"] == 3
+    assert current.json()["data"]["status"] == "complete"
+    for version in ("1", "2", "3"):
+        historic = client.get(
+            "/v1/subdivisions/coverage",
+            params={"country_id": ar, "snapshot_version": version},
+        )
+        assert historic.status_code == 200
+        assert historic.json()["snapshot_version"] == int(version)
+        assert historic.json()["data"]["status"] == "complete"
+    active = client.get("/v1/subdivisions", params={"country_id": ar, "locale_id": EN})
+    assert active.status_code == 200
+    assert active.json()["data"] == []
+    assert active.json()["coverage"]["status"] == "complete"
+    all_rows = client.get(
+        "/v1/subdivisions",
+        params={"country_id": ar, "locale_id": EN, "status": "all"},
+    )
+    assert all_rows.status_code == 200
+    assert {item["status"] for item in all_rows.json()["data"]} == {"inactive"}
+    resolved = client.get("/v1/subdivisions/resolve", params={"code": "AR-B"})
+    assert resolved.status_code == 200 and resolved.json()["data"]["status"] == "inactive"
+
+
 def _volume_snapshot(count: int = 1000) -> dict[str, Any]:
     base = copy.deepcopy(fx.snapshot_v2())
     base["snapshot_version"] = 3
@@ -289,9 +341,10 @@ def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None
         assert response.status == "found"
         return elapsed
 
-    # Calentamiento (no entra en la medición).
-    for index in range(10):
-        one(index)
+    # Calentamiento concurrente (no entra en la medición): establece y calienta el pool de 8
+    # conexiones del lector antes de medir el estado estacionario.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(one, range(40)))
     with ThreadPoolExecutor(max_workers=8) as pool:
         durations = sorted(pool.map(one, range(200)))
     p95 = durations[int(0.95 * (len(durations) - 1))]

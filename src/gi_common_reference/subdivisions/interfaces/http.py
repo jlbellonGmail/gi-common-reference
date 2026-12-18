@@ -219,8 +219,14 @@ def create_api(reader: SubdivisionReader) -> FastAPI:
         response_model=CoverageEnvelope,
         responses={**NOT_FOUND, **INVALID},
     )
-    def coverage(country_id: str | None = Query(default=None)) -> Any:
-        return _coverage_lookup(get_coverage(reader, country_id))
+    def coverage(
+        country_id: str | None = Query(default=None),
+        snapshot_version: str | None = Query(
+            default=None,
+            description=("Versión histórica del catálogo a consultar; si se omite, la vigente."),
+        ),
+    ) -> Any:
+        return _coverage_lookup(get_coverage(reader, country_id, snapshot_version))
 
     @router.get(
         "/{subdivision_id}",
@@ -321,6 +327,11 @@ def create_api(reader: SubdivisionReader) -> FastAPI:
                     parameters["code"]["schema"] = {
                         "type": "string",
                         "pattern": "^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$",
+                    }
+                if path == "/v1/subdivisions/coverage" and "snapshot_version" in parameters:
+                    parameters["snapshot_version"]["schema"] = {
+                        "type": "integer",
+                        "minimum": 1,
                     }
         app.openapi_schema = schema
         return schema
