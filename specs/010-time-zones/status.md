@@ -137,8 +137,18 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   y logger de Time Zones.
 - **Correcciones aplicadas ronda 2:** runner normaliza cualquier ruta bajo `.venv` a `<venv>/...` y
   registra `git status` excluyendo la evidencia generada; documentación actualizada; evidencia
-  regenerada sobre el commit de código `991d836`. Pendiente re-revisión independiente y validaciones
-  `sdd review validate` sobre la revisión final.
+  regenerada sobre el commit de código `991d836`.
+- **Ronda 3 (packet `0c24217675c957da17fd88d8`, revisión `6c112b0`, 5 corridas `sdd review validate`
+  PASS) — APPROVED:** revisor independiente en contexto aislado y solo lectura
+  (`opencode-go/deepseek-v4.1-flash`) emitió `VERDICT: APPROVED` sin hallazgos abiertos; verificó
+  migración/downgrade, privilegios, atomicidad, idempotencia, compatibilidad `zoneinfo` y
+  conservación de identidad/alias, además de los tres puntos menores previos.
+- **Registro en el ledger de AI-NATIVE:** `sdd review record --kind independent` fue rechazado
+  porque el subagente de OpenCode no produce el `receipt` atestado por el hook del runtime
+  (`no runtime receipt for this review`). No se registró autorrevisión como independiente; el
+  veredicto independiente y el packet quedan como evidencia, y el gate humano de merge sigue
+  `required`. El commit final tras la revisión solo actualiza este `status.md` (código idéntico a
+  `6c112b0`).
 
 ## Etapas y pendientes
 
