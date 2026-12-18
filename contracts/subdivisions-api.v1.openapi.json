@@ -1,0 +1,686 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "gi-common-reference: administrative subdivisions",
+    "description": "Catálogo global de subdivisiones administrativas principales ISO 3166-2, versionado y de solo lectura.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/subdivisions/resolve": {
+      "get": {
+        "tags": [
+          "subdivisions"
+        ],
+        "summary": "Resolver una subdivisión por su código ISO 3166-2 vigente",
+        "description": "`code` ausente o mal formado es 422 `invalid_code` con el sobre estable.",
+        "operationId": "resolveSubdivisionByCode",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$"
+            },
+            "description": "Código ISO 3166-2 completo, sin distinguir mayúsculas."
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubdivisionEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subdivisions/coverage": {
+      "get": {
+        "tags": [
+          "subdivisions"
+        ],
+        "summary": "Obtener la cobertura de subdivisiones de un país",
+        "operationId": "getSubdivisionCoverage",
+        "parameters": [
+          {
+            "name": "country_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "snapshot_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Versión histórica del catálogo a consultar; si se omite, la vigente."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subdivisions/{subdivision_id}": {
+      "get": {
+        "tags": [
+          "subdivisions"
+        ],
+        "summary": "Obtener una subdivisión por su subdivision_id, activa o retirada",
+        "operationId": "getSubdivisionById",
+        "parameters": [
+          {
+            "name": "subdivision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Subdivision Id"
+            }
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubdivisionEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subdivisions": {
+      "get": {
+        "tags": [
+          "subdivisions"
+        ],
+        "summary": "Listar o buscar subdivisiones administrativas",
+        "operationId": "listSubdivisions",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Texto de búsqueda por nombre, código o alias (sin acentos).",
+              "title": "Q"
+            },
+            "description": "Texto de búsqueda por nombre, código o alias (sin acentos)."
+          },
+          {
+            "name": "country_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Filtra por país; con esto se informa su cobertura."
+          },
+          {
+            "name": "locale_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Locale solicitado (UUID de Locale). Si falta la traducción se usa fallback en → es y se informa el locale efectivo."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "default": "active"
+            },
+            "description": "`active` (por defecto), `inactive` o `all`."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtra por categoría administrativa.",
+              "title": "Category"
+            },
+            "description": "Filtra por categoría administrativa."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Máximo de resultados (1..100)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Desplazamiento (>= 0)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubdivisionListEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parámetro inválido (distinto de 404).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El catálogo no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Coverage": {
+        "properties": {
+          "country_id": {
+            "type": "string",
+            "title": "Country Id",
+            "description": "País de la cobertura."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "complete",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "description": "Estado."
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification",
+            "description": "Justificación no vacía."
+          }
+        },
+        "type": "object",
+        "required": [
+          "country_id",
+          "status",
+          "justification"
+        ],
+        "title": "Coverage"
+      },
+      "CoverageEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version",
+            "description": "Snapshot vigente, o la versión histórica consultada si se indicó."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "CoverageEnvelope"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "error"
+        ],
+        "title": "ErrorEnvelope"
+      },
+      "Pagination": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "offset",
+          "total",
+          "has_more"
+        ],
+        "title": "Pagination"
+      },
+      "Subdivision": {
+        "properties": {
+          "subdivision_id": {
+            "type": "string",
+            "title": "Subdivision Id",
+            "description": "Identidad estable de la subdivisión (UUID)."
+          },
+          "country_id": {
+            "type": "string",
+            "title": "Country Id",
+            "description": "Identidad estable del país en Countries."
+          },
+          "country_alpha2": {
+            "type": "string",
+            "title": "Country Alpha2",
+            "description": "ISO 3166-1 alpha-2 del país, para mostrar."
+          },
+          "iso_code": {
+            "type": "string",
+            "title": "Iso Code",
+            "description": "Código ISO 3166-2 completo (p. ej. AR-B)."
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "Categoría administrativa normalizada."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "title": "Status",
+            "description": "Estado del registro."
+          },
+          "valid_from": {
+            "type": "string",
+            "title": "Valid From",
+            "description": "Inicio de vigencia YYYY-MM-DD."
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To",
+            "description": "Fin de vigencia YYYY-MM-DD, o null si active."
+          },
+          "successor_subdivision_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Successor Subdivision Ids",
+            "description": "Sucesores (0..N) en orden ascendente de subdivision_id."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Nombre en el locale efectivo, o null."
+          },
+          "name_locale_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Locale Id",
+            "description": "locale_id del nombre devuelto, o null."
+          },
+          "name_locale_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Locale Code",
+            "description": "Código del locale efectivo (en, es…)."
+          },
+          "name_is_fallback": {
+            "type": "boolean",
+            "title": "Name Is Fallback",
+            "description": "true si el nombre vino de un locale de fallback."
+          }
+        },
+        "type": "object",
+        "required": [
+          "subdivision_id",
+          "country_id",
+          "country_alpha2",
+          "iso_code",
+          "category",
+          "status",
+          "valid_from",
+          "valid_to",
+          "successor_subdivision_ids",
+          "name",
+          "name_locale_id",
+          "name_locale_code",
+          "name_is_fallback"
+        ],
+        "title": "Subdivision"
+      },
+      "SubdivisionEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version",
+            "description": "Snapshot vigente del catálogo."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Subdivision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data"
+        ],
+        "title": "SubdivisionEnvelope"
+      },
+      "SubdivisionListEnvelope": {
+        "properties": {
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version",
+            "description": "Snapshot vigente, o null si vacío."
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Subdivision"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cobertura del país filtrado, o null si no se filtró por country_id."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_version",
+          "data",
+          "pagination",
+          "coverage"
+        ],
+        "title": "SubdivisionListEnvelope"
+      }
+    }
+  }
+}

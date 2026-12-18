@@ -1,0 +1,387 @@
+{
+  "snapshot_version": 1,
+  "content_digest": "sha256:bc25a52bbd641dcceeeb0e61e2e5a8a58de2e2627c345add9e6ce9d2dd77c475",
+  "country_snapshot_version": 1,
+  "selection_profile_version": 1,
+  "provenance": {
+    "sources": [
+      {
+        "role": "identity",
+        "name": "ISO 3166-2 (sintético)",
+        "edition": "synthetic-1",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures (sintético, no productivo)",
+        "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "license": "CC0-1.0 (fixture sintético)"
+      },
+      {
+        "role": "names",
+        "name": "CLDR (sintético)",
+        "edition": "synthetic-1",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures (sintético, no productivo)",
+        "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "license": "CC0-1.0 (fixture sintético)"
+      },
+      {
+        "role": "aliases",
+        "name": "Alias verificados sintéticos",
+        "edition": "synthetic-1",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures (sintético, no productivo)",
+        "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "license": "CC0-1.0 (fixture sintético)"
+      },
+      {
+        "role": "coverage",
+        "name": "Perfil de selección sintético",
+        "edition": "synthetic-1",
+        "retrieved_at": "2026-12-17",
+        "location": "tests/fixtures (sintético, no productivo)",
+        "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "license": "CC0-1.0 (fixture sintético)"
+      }
+    ],
+    "unresolved_conflicts": []
+  },
+  "subdivisions": [
+    {
+      "subdivision_id": "6857a984-e347-5881-a2a3-81f21752965b",
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "iso_code": "AR-B",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "35b87b4c-01ee-5adf-a360-6a5f42997756",
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "iso_code": "AR-C",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "f5821a35-cce3-5ee0-a2fd-5aab70e141d2",
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "iso_code": "AR-SF",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "573b1ec4-195d-52a3-9bc4-964e041e04dc",
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "iso_code": "AR-J",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "eb3eff3e-99b9-5fa1-a4ac-407dfa729370",
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "iso_code": "US-CA",
+      "category": "state",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "6b0e2ff0-df89-5dba-81e6-d3b6a57483b5",
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "iso_code": "US-NY",
+      "category": "state",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "21728915-bca7-5a35-8ad8-9eb7605a2379",
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "iso_code": "US-WA",
+      "category": "state",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "f5bbed9f-e8ee-5ac0-a2ac-da0b6a6b0401",
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "iso_code": "US-TX",
+      "category": "state",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "e9f500fb-cec5-555c-b990-638dee352213",
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "iso_code": "CA-ON",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "cb34d1cd-5662-5c7f-86cc-c64948e98bd9",
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "iso_code": "CA-QC",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "b7663ace-e584-5ef6-8975-f6507556b1bf",
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "iso_code": "CA-YT",
+      "category": "territory",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "d898303a-9f2c-5f77-8b44-f860c19d3b40",
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "iso_code": "CA-SJ",
+      "category": "province",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "962db82e-32ec-5f2b-92ae-55132b169441",
+      "country_id": "4eda76ae-dcca-5dca-8c45-613ce1e1b663",
+      "iso_code": "TW-TPE",
+      "category": "special_municipality",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    },
+    {
+      "subdivision_id": "e116adcd-519e-54af-ba48-dada08d1eeeb",
+      "country_id": "62ecde64-cf73-56e9-9b02-a80b2b579c8d",
+      "iso_code": "NA-KH",
+      "category": "region",
+      "status": "active",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "successor_subdivision_ids": []
+    }
+  ],
+  "subdivision_names": [
+    {
+      "subdivision_id": "6857a984-e347-5881-a2a3-81f21752965b",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Buenos Aires"
+    },
+    {
+      "subdivision_id": "6857a984-e347-5881-a2a3-81f21752965b",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Buenos Aires"
+    },
+    {
+      "subdivision_id": "35b87b4c-01ee-5adf-a360-6a5f42997756",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Córdoba"
+    },
+    {
+      "subdivision_id": "35b87b4c-01ee-5adf-a360-6a5f42997756",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Córdoba"
+    },
+    {
+      "subdivision_id": "f5821a35-cce3-5ee0-a2fd-5aab70e141d2",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Santa Fe"
+    },
+    {
+      "subdivision_id": "f5821a35-cce3-5ee0-a2fd-5aab70e141d2",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Santa Fe"
+    },
+    {
+      "subdivision_id": "573b1ec4-195d-52a3-9bc4-964e041e04dc",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "San Juan"
+    },
+    {
+      "subdivision_id": "573b1ec4-195d-52a3-9bc4-964e041e04dc",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "San Juan"
+    },
+    {
+      "subdivision_id": "eb3eff3e-99b9-5fa1-a4ac-407dfa729370",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "California"
+    },
+    {
+      "subdivision_id": "eb3eff3e-99b9-5fa1-a4ac-407dfa729370",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "California"
+    },
+    {
+      "subdivision_id": "6b0e2ff0-df89-5dba-81e6-d3b6a57483b5",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "New York"
+    },
+    {
+      "subdivision_id": "6b0e2ff0-df89-5dba-81e6-d3b6a57483b5",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Nueva York"
+    },
+    {
+      "subdivision_id": "21728915-bca7-5a35-8ad8-9eb7605a2379",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Washington"
+    },
+    {
+      "subdivision_id": "21728915-bca7-5a35-8ad8-9eb7605a2379",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Washington"
+    },
+    {
+      "subdivision_id": "f5bbed9f-e8ee-5ac0-a2ac-da0b6a6b0401",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Texas"
+    },
+    {
+      "subdivision_id": "f5bbed9f-e8ee-5ac0-a2ac-da0b6a6b0401",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Texas"
+    },
+    {
+      "subdivision_id": "e9f500fb-cec5-555c-b990-638dee352213",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Ontario"
+    },
+    {
+      "subdivision_id": "e9f500fb-cec5-555c-b990-638dee352213",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Ontario"
+    },
+    {
+      "subdivision_id": "cb34d1cd-5662-5c7f-86cc-c64948e98bd9",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Quebec"
+    },
+    {
+      "subdivision_id": "cb34d1cd-5662-5c7f-86cc-c64948e98bd9",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Quebec"
+    },
+    {
+      "subdivision_id": "b7663ace-e584-5ef6-8975-f6507556b1bf",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Yukon"
+    },
+    {
+      "subdivision_id": "b7663ace-e584-5ef6-8975-f6507556b1bf",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Yukón"
+    },
+    {
+      "subdivision_id": "d898303a-9f2c-5f77-8b44-f860c19d3b40",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "San Juan"
+    },
+    {
+      "subdivision_id": "d898303a-9f2c-5f77-8b44-f860c19d3b40",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "San Juan"
+    },
+    {
+      "subdivision_id": "962db82e-32ec-5f2b-92ae-55132b169441",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Taipei"
+    },
+    {
+      "subdivision_id": "962db82e-32ec-5f2b-92ae-55132b169441",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Taipéi"
+    },
+    {
+      "subdivision_id": "e116adcd-519e-54af-ba48-dada08d1eeeb",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "name": "Khomas"
+    },
+    {
+      "subdivision_id": "e116adcd-519e-54af-ba48-dada08d1eeeb",
+      "locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "name": "Khomas"
+    }
+  ],
+  "subdivision_aliases": [
+    {
+      "subdivision_id": "6857a984-e347-5881-a2a3-81f21752965b",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "alias": "PBA"
+    },
+    {
+      "subdivision_id": "eb3eff3e-99b9-5fa1-a4ac-407dfa729370",
+      "locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+      "alias": "Calif."
+    }
+  ],
+  "coverage": [
+    {
+      "country_id": "fe4be564-5597-5c73-b0c0-18ad9209f207",
+      "status": "complete",
+      "justification": "Cobertura sintética completa para el perfil v1"
+    },
+    {
+      "country_id": "71705c97-1868-546f-a495-8ba94dce51a7",
+      "status": "complete",
+      "justification": "Cobertura sintética completa para el perfil v1"
+    },
+    {
+      "country_id": "856b1b92-68d7-5d9f-abb1-54613bea3e90",
+      "status": "complete",
+      "justification": "Cobertura sintética completa para el perfil v1"
+    },
+    {
+      "country_id": "4eda76ae-dcca-5dca-8c45-613ce1e1b663",
+      "status": "complete",
+      "justification": "Cobertura sintética completa para el perfil v1"
+    },
+    {
+      "country_id": "62ecde64-cf73-56e9-9b02-a80b2b579c8d",
+      "status": "complete",
+      "justification": "Cobertura sintética completa para el perfil v1"
+    },
+    {
+      "country_id": "c756eac0-5950-5d6d-b9eb-86c92a68a5ad",
+      "status": "pending",
+      "justification": "Dataset mundial pendiente de la etapa PREP"
+    },
+    {
+      "country_id": "c8e77aeb-98ba-5f0c-8f78-0d01d2fa3b54",
+      "status": "not_applicable",
+      "justification": "Sin subdivisiones elegibles bajo el perfil v1"
+    },
+    {
+      "country_id": "35be21fd-7ddb-5ffb-b954-c8c9f87519d9",
+      "status": "not_applicable",
+      "justification": "Sin subdivisiones elegibles bajo el perfil v1"
+    }
+  ],
+  "recodings": [],
+  "code_reassignments": []
+}

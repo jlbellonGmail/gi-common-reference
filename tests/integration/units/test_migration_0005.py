@@ -999,8 +999,8 @@ def test_downgrade_to_0004_removes_only_the_units_objects(database_url: str) -> 
     assert tables.isdisjoint(COLUMNS)
     assert {"locale", "region", "country", "currency", "country_currency"} <= tables
     assert leftovers == (0,)
-    assert after == before  # 0001–0004 intactos
-    command.upgrade(config, "head")
+    assert after == before  # 0001-0004 intactos
+    command.upgrade(config, "0005")
     with psycopg.connect(database_url, autocommit=True) as conn:
         assert columns_of(conn, "quantity_kind_unit") == COLUMNS["quantity_kind_unit"]
         assert earlier_objects(conn) == before
