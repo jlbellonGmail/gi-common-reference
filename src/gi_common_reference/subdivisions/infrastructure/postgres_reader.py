@@ -90,7 +90,9 @@ def _search_sql() -> str:
         "bool_or(nl.name_normalized = %(search)s) AS exact_name, "
         "bool_or(nl.name_normalized LIKE %(like)s || '%%' ESCAPE '!') AS prefix_name, "
         "bool_or(nl.name_normalized LIKE '%%' || %(like)s || '%%' ESCAPE '!') AS contains_name, "
-        "min(nl.name_normalized) AS sort_name "
+        "(array_agg(nl.name_normalized ORDER BY "
+        "array_position(%(locales)s::uuid[], nl.locale_id)) "
+        "FILTER (WHERE nl.locale_id = ANY(%(locales)s::uuid[])))[1] AS sort_name "
         "FROM reference.subdivision_locale nl GROUP BY nl.subdivision_id), "
         "alias_matches AS ("
         "SELECT a.subdivision_id, "
@@ -201,16 +203,17 @@ class PostgresSubdivisionSession:
         return None if row is None else row[0]
 
     def locale_catalog(self) -> LocaleCatalog:
+        """Locales y versión del catálogo de subdivisions en una sola consulta (uso de lectura)."""
         rows = self._connection.execute(
             "SELECT l.locale_id::text, l.code, l.status, "
-            "(SELECT max(snapshot_version) FROM reference.locale_snapshot) "
+            "(SELECT max(snapshot_version) FROM reference.subdivision_snapshot) "
             "FROM reference.locale l ORDER BY l.code"
         ).fetchall()
         fallback = (
             None
             if rows
             else self._connection.execute(
-                "SELECT max(snapshot_version) FROM reference.locale_snapshot"
+                "SELECT max(snapshot_version) FROM reference.subdivision_snapshot"
             ).fetchone()
         )
         version: int | None = rows[0][3] if rows else None if fallback is None else fallback[0]

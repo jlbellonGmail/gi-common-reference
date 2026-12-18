@@ -132,7 +132,8 @@ escritura (405).
      has_more}, coverage: Coverage|null}`. `coverage` se incluye cuando se filtra por
      `country_id`. Orden: sin `q`, `iso_code` en orden binario (`COLLATE "C"`) y desempate
      `subdivision_id`; con `q`, relevancia (código exacto, nombre exacto, alias exacto,
-     prefijo, contiene) y desempate por nombre normalizado, `iso_code`, `subdivision_id`.
+     prefijo, contiene) y desempate por nombre normalizado del locale efectivo (el mismo que
+     se muestra), `iso_code`, `subdivision_id`.
    - Búsqueda sin distinguir mayúsculas ni acentos; nombre mostrado en escritura original.
    - Fallback de nombre: `locale_id` pedido → `en` → `es`, indicando `name_locale_id`,
      `name_locale_code` y `name_is_fallback`. Si no se pide locale se usa `en` como efectivo.

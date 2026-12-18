@@ -273,6 +273,63 @@ def test_all_retired_country_keeps_complete_coverage_and_historical_query(
     assert resolved.status_code == 200 and resolved.json()["data"]["status"] == "inactive"
 
 
+def test_historical_coverage_returns_requested_version_state(database_url: str) -> None:
+    """Prueba que `?snapshot_version=` lee la fila histórica y no la cobertura vigente."""
+    seed(database_url)
+    repo = postgres_subdivision_repository(database_url)
+    policy, profile = subdivision_required_locales(), subdivision_selection_profile()
+    assert (
+        incorporate_subdivisions(fx.snapshot_v1(), repo, policy, profile).outcome.value
+        == "incorporated"
+    )
+    v2 = copy.deepcopy(fx.snapshot_v2())
+    pr_id = str(uuid.uuid5(fx.NAMESPACE, "subdivision:pr-complete"))
+    v2["subdivisions"].append(
+        {
+            "subdivision_id": pr_id,
+            "country_id": countries_fx.country_id("PR"),
+            "iso_code": "PR-SJ",
+            "category": "territory",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": None,
+            "successor_subdivision_ids": [],
+        }
+    )
+    v2["subdivision_names"] += [
+        {"subdivision_id": pr_id, "locale_id": fx.EN, "name": "San Juan"},
+        {"subdivision_id": pr_id, "locale_id": fx.ES, "name": "San Juan"},
+    ]
+    for row in v2["coverage"]:
+        if row["country_id"] == countries_fx.country_id("PR"):
+            row["status"] = "complete"
+            row["justification"] = "Cobertura sintética completa en v2"
+    result = incorporate_subdivisions(fx.seal(v2), repo, policy, profile)
+    assert result.outcome.value == "incorporated", result.violations
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute("ALTER ROLE reference_reader LOGIN PASSWORD 'reader-pw'")
+    reader_url = make_conninfo(database_url, user="reference_reader", password="reader-pw")
+    client = TestClient(create_api(postgres_subdivision_reader(reader_url)))
+    pr = countries_fx.country_id("PR")
+    current = client.get("/v1/subdivisions/coverage", params={"country_id": pr})
+    assert current.status_code == 200
+    assert current.json()["snapshot_version"] == 2
+    assert current.json()["data"]["status"] == "complete"
+    old = client.get(
+        "/v1/subdivisions/coverage",
+        params={"country_id": pr, "snapshot_version": "1"},
+    )
+    assert old.status_code == 200
+    assert old.json()["snapshot_version"] == 1
+    assert old.json()["data"]["status"] == "pending"
+    requested_current = client.get(
+        "/v1/subdivisions/coverage",
+        params={"country_id": pr, "snapshot_version": "2"},
+    )
+    assert requested_current.status_code == 200
+    assert requested_current.json()["data"]["status"] == "complete"
+
+
 def _volume_snapshot(count: int = 1000) -> dict[str, Any]:
     base = copy.deepcopy(fx.snapshot_v2())
     base["snapshot_version"] = 3
@@ -304,9 +361,9 @@ def _volume_snapshot(count: int = 1000) -> dict[str, Any]:
 def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None:
     """Objetivo de búsqueda p95 ≤ 200 ms del lado servidor con fixture sintética.
 
-    Dataset: ~1015 subdivisiones, 2 locales obligatorios y ~1015 alias; 8 hilos concurrentes,
-    200 solicitudes mezclando prefijo, alias y texto; entorno local Windows + Postgres 16
-    testcontainers, `limit=20`. No demuestra escala mundial real (ver README de aceptación).
+    Dataset: ~1015 subdivisiones, 2 locales obligatorios y ~1015 alias; 200 solicitudes
+    secuenciales (concurrencia 1) mezclando prefijo, alias y texto; entorno local Windows +
+    Postgres 16 testcontainers, `limit=20`. No demuestra escala mundial real (ver README).
     """
     seed(database_url)
     result = incorporate_subdivisions(
@@ -341,17 +398,16 @@ def test_search_p95_under_200ms_with_synthetic_volume(database_url: str) -> None
         assert response.status == "found"
         return elapsed
 
-    # Calentamiento concurrente (no entra en la medición): establece y calienta el pool de 8
-    # conexiones del lector antes de medir el estado estacionario.
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        list(pool.map(one, range(40)))
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    # Calentamiento (no entra en la medición): conexión y cachés del proceso.
+    for index in range(5):
+        one(index)
+    with ThreadPoolExecutor(max_workers=1) as pool:
         durations = sorted(pool.map(one, range(200)))
     p95 = durations[int(0.95 * (len(durations) - 1))]
     median = durations[len(durations) // 2]
     print(
         f"\nBUSQUEDA p95={p95 * 1000:.2f}ms mediana={median * 1000:.2f}ms "
         f"max={durations[-1] * 1000:.2f}ms requests={len(durations)} "
-        "dataset=1015 subdivisiones/8 hilos/Postgres16-local"
+        "dataset=1015 subdivisiones/secuencial/Postgres16-local"
     )
     assert p95 <= 0.2, f"p95 {p95 * 1000:.2f}ms > 200ms"

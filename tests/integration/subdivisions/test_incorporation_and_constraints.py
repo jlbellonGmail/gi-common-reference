@@ -152,6 +152,64 @@ def test_v1_is_idempotent_v2_keeps_identities_and_invalid_is_atomic(
     assert fingerprint(database_url) == before_invalid
 
 
+def test_search_tie_break_uses_effective_locale_name(database_url: str) -> None:
+    seed(database_url)
+    document = copy.deepcopy(fx.snapshot_v1())
+    ids = {
+        "one": str(uuid.uuid5(fx.NAMESPACE, "subdivision:tie-one")),
+        "two": str(uuid.uuid5(fx.NAMESPACE, "subdivision:tie-two")),
+    }
+    for key, iso, name_en, name_es in (
+        ("one", "AR-X1", "Alpha Uno", "Alfa"),
+        ("two", "AR-X2", "Alpha Dos", "Zulu"),
+    ):
+        document["subdivisions"].append(
+            {
+                "subdivision_id": ids[key],
+                "country_id": countries_fx.country_id("AR"),
+                "iso_code": iso,
+                "category": "province",
+                "status": "active",
+                "valid_from": "2026-01-01",
+                "valid_to": None,
+                "successor_subdivision_ids": [],
+            }
+        )
+        document["subdivision_names"] += [
+            {"subdivision_id": ids[key], "locale_id": fx.EN, "name": name_en},
+            {"subdivision_id": ids[key], "locale_id": fx.ES, "name": name_es},
+        ]
+    result = incorporate_snapshot(
+        fx.seal(document),
+        postgres_subdivision_repository(database_url),
+        subdivision_required_locales(),
+        subdivision_selection_profile(),
+    )
+    assert result.outcome is Outcome.INCORPORATED, result.violations
+    reader = PostgresSubdivisionReader(database_url)
+    with reader.session() as session:
+        english, _ = session.search_subdivisions(
+            country_id=countries_fx.country_id("AR"),
+            status="active",
+            category=None,
+            locale_ids=(fx.EN, fx.ES),
+            search="alpha",
+            limit=20,
+            offset=0,
+        )
+        spanish, _ = session.search_subdivisions(
+            country_id=countries_fx.country_id("AR"),
+            status="active",
+            category=None,
+            locale_ids=(fx.ES, fx.EN),
+            search="alpha",
+            limit=20,
+            offset=0,
+        )
+    assert [item.record.iso_code for item in english] == ["AR-X2", "AR-X1"]
+    assert [item.record.iso_code for item in spanish] == ["AR-X1", "AR-X2"]
+
+
 def test_recode_preserves_identity_and_old_code_is_not_resolved(database_url: str) -> None:
     seed(database_url)
     repo = postgres_subdivision_repository(database_url)

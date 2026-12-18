@@ -407,7 +407,7 @@
               }
             ],
             "title": "Snapshot Version",
-            "description": "Snapshot vigente."
+            "description": "Snapshot vigente, o la versión histórica consultada si se indicó."
           },
           "data": {
             "$ref": "#/components/schemas/Coverage"

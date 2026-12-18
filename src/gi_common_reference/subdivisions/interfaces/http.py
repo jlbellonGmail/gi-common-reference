@@ -95,7 +95,9 @@ class SubdivisionListEnvelope(BaseModel):
 
 
 class CoverageEnvelope(BaseModel):
-    snapshot_version: int | None = Field(description="Snapshot vigente.")
+    snapshot_version: int | None = Field(
+        description="Snapshot vigente, o la versión histórica consultada si se indicó."
+    )
     data: Coverage
 
 

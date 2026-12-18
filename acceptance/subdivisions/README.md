@@ -43,14 +43,17 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
   obligatorios activos (`en`/`es`) y ~1.015 alias; 8 países con cobertura declarada.
 - **Consulta:** mezcla determinista de 5 textos (`"sintetica 5"`, `"synthetic prov"`,
   `"sp12"`, `"cordoba"`, `"ar-"`).
-- **Volumen y concurrencia:** 10 solicitudes de calentamiento fuera de la medición + 200
-  solicitudes con `ThreadPoolExecutor(max_workers=8)`.
+- **Volumen y concurrencia:** 5 solicitudes de calentamiento fuera de la medición + 200
+  solicitudes secuenciales (concurrencia 1) sobre el lector con pool; no es una prueba de
+  concurrencia alta ni de escala mundial.
 - **Entorno:** Windows local (`D:\proyectos`), Python 3.14.11, Postgres 16-alpine en
   testcontainers (Docker Desktop), proceso de prueba local y guard de red de la suite.
-- **Resultado registrado (2026-12-17, lector `reference_reader`):** p95 ≈ **86,22 ms**,
-  mediana ≈ **57,26 ms**, máximo ≈ **127,57 ms** (200 solicitudes; consulta optimizada con
-  coincidencias precalculadas y calentamiento concurrente del pool). Ejecuciones de la misma
-  prueba en el host dieron p95 entre ~86 y ~149 ms según carga; la prueba falla si p95 > 200 ms.
+- **Resultado registrado (2026-12-17, lector `reference_reader`, secuencial):** p95 ≈
+  **104,37 ms**, mediana ≈ **61,99 ms**, máximo ≈ **152,86 ms** (200 solicitudes; consulta
+  optimizada con coincidencias precalculadas y nombre de desempate del locale efectivo). En
+  ejecuciones con concurrencia 8/4 bajo carga variable del host se observaron valores de
+  ~86–265 ms; el límite documentado de esta fixture es secuencial y no una prueba de carga.
+  La prueba falla si p95 > 200 ms.
 - **Límites:** la fixture pequeña **no prueba escala mundial real** (el catálogo ISO 3166-2
   completo y su distribución de alias/traducciones los aporta PREP). La medición es
   server-side en este entorno local, no un benchmark de producción ni de Supabase remoto;

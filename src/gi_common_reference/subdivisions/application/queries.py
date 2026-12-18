@@ -129,7 +129,8 @@ def list_subdivisions(
     parsed_limit = _parse_non_negative(limit, "limit", DEFAULT_LIMIT)
     parsed_offset = _parse_non_negative(offset, "offset", 0)
     with reader.session() as session:
-        version = session.snapshot_version()
+        catalog = session.locale_catalog()
+        version = catalog.snapshot_version
         problem: _Invalid | None = None
         if chosen not in STATUS_FILTERS:
             problem = _Invalid(
@@ -149,7 +150,7 @@ def list_subdivisions(
             and not (1 <= parsed_limit <= MAX_LIMIT)
         ):
             problem = _Invalid("invalid_limit", f"limit debe estar entre 1 y {MAX_LIMIT}")
-        locale = _locale_ids(session.locale_catalog(), locale_id) if problem is None else None
+        locale = _locale_ids(catalog, locale_id) if problem is None else None
         if problem is None and locale is not None and locale[2] is not None:
             problem = locale[2]
         if problem is not None:
