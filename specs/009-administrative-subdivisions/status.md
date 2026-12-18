@@ -30,7 +30,7 @@ REFERENCE con fixtures sintéticos.
 
 ## Evidencia técnica ejecutada (2026-12-17, local Windows + Docker Postgres 16)
 
-- `pytest tests/unit/subdivisions tests/contract/test_subdivision_snapshot_contract.py tests/contract/test_subdivisions_api.py tests/integration/subdivisions tests/acceptance/test_subdivisions_acceptance.py -q -s` → **39 passed** (16 unit + 5 snapshot + 12 API + 4 integración + 3 aceptación).
+- `pytest tests/unit/subdivisions tests/contract/test_subdivision_snapshot_contract.py tests/contract/test_subdivisions_api.py tests/integration/subdivisions tests/acceptance/test_subdivisions_acceptance.py -q -s` → **39 passed** (15 unit + 5 snapshot + 12 API + 4 integración + 3 aceptación).
 - `pytest tests/acceptance/test_cross_module_acceptance.py -q -p no:cacheprovider` → **29 passed** (re-ejecutado tras corregir los hallazgos; base con 6 catálogos, migración 0006 y API real).
 - `pytest tests/integration/test_runbook.py tests/integration/test_migration_role.py tests/contract/test_architecture_contract.py tests/contract/test_module_contract.py tests/contract/test_composition_root.py tests/contract/test_layer_imports.py -q` → **130 passed**.
 - `pytest tests/integration/test_release_incorporation.py -q` → **5 passed**; `tests/unit/release` → **78 passed** (expectativas actualizadas a 6 catálogos y `diff` en Subdivisions).
@@ -70,7 +70,7 @@ REFERENCE con fixtures sintéticos.
 | 10 | LOW | Docs con «cinco catálogos»/diff sin Subdivisions | Actualizados `README.md`, `docs/operacion.md`, `docs/desarrollo.md`, docstrings de `app.py`/`bootstrap.py`/pruebas de aceptación |
 | 11 | LOW | Huecos de pruebas (B/C admisión, recodificación integrada, reasignación, etc.) | Agregadas pruebas B/C, recodificación integrada con lector y código histórico no resoluble, reasignación en dominio, ciclo/country_id SQL, `complete` sin activas, perfil por país, offset, `/resolve` sin code, comodines |
 
-**Re-revisión del delta (solo archivos afectados por los hallazgos):** ver commit de correcciones y registro de cierre abajo.
+**Re-revisión del delta (solo archivos afectados por los hallazgos) sobre `26b4c02` — VERDICT: APPROVED.** El revisor verificó los 11 hallazgos como resueltos y no detectó regresiones. Observaciones residuales no bloqueantes registradas para la etapa siguiente (no cambian el veredicto): (a) `StarletteHTTPException` devuelve `snapshot_version: null` y no reenvía la cabecera `Allow` en 405 con catálogo no vacío; (b) definir en la siguiente revisión/PREP el estado de cobertura de un país cuyas subdivisiones estén todas retiradas (hoy `complete` exige al menos una activa y `pending`/`not_applicable` no admiten filas cargadas).
 
 ## Pendientes y limitaciones declaradas
 
@@ -79,7 +79,7 @@ REFERENCE con fixtures sintéticos.
 - **CI Linux:** el repositorio no tiene workflow CI definido; no se agregaron Windows/macOS. La verificación fue local.
 - **Supabase remoto / producción / privacidad / facturación:** no tocados.
 - **`acceptance/cross-module/evidence/`:** conserva la línea base histórica de 006 (5 catálogos/head 0005); la corrida actualizada de 6 catálogos/head 0006 está en la evidencia de este status y en `acceptance/subdivisions/`.
-- **PR en borrador:** creado en GitHub si las herramientas y autorización lo permiten; nunca merge.
+- **PR en borrador:** https://github.com/jlbellonGmail/gi-common-reference/pull/21 (base `develop`, rama `feature/009-administrative-subdivisions`); nunca merge.
 - **Aprobación humana final:** pendiente (HITL de José Luis); no se presenta como aprobada.
 
 ## Siguiente paso
