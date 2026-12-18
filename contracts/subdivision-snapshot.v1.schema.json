@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gi:common-reference:subdivision-snapshot:v1",
+  "title": "Administrative subdivision snapshot v1",
+  "description": "Contrato entre gi-common-reference-prep y gi-common-reference para Administrative Subdivisions (spec 009, REFE-08). Catálogo completo de subdivisiones administrativas principales basado en ISO 3166-2, con nombres por locale_id, alias verificados, cobertura por país y trazabilidad de recodificaciones/reasignaciones. No incluye departamentos, municipios ni localidades en esta versión. Los datos de ejemplo del repositorio son sintéticos y no productivos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshot_version",
+    "content_digest",
+    "country_snapshot_version",
+    "selection_profile_version",
+    "provenance",
+    "subdivisions",
+    "subdivision_names",
+    "subdivision_aliases",
+    "coverage",
+    "recodings",
+    "code_reassignments"
+  ],
+  "properties": {
+    "snapshot_version": {
+      "description": "Versión del catálogo Administrative Subdivisions, positiva y creciente; se admiten saltos.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "content_digest": {
+      "description": "SHA-256 del JSON canónico del documento sin este campo.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "country_snapshot_version": {
+      "description": "Versión del catálogo Countries con la que se construyó este snapshot. Debe estar incorporada y no ser posterior a la vigente.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "selection_profile_version": {
+      "description": "Versión del perfil de selección empaquetado en gu-common-reference.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "provenance": { "$ref": "#/$defs/catalogProvenance" },
+    "subdivisions": {
+      "description": "Todas las subdivisiones publicadas y las nuevas (catálogo completo, no delta).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subdivision_id",
+          "country_id",
+          "iso_code",
+          "category",
+          "status",
+          "valid_from",
+          "valid_to",
+          "successor_subdivision_ids"
+        ],
+        "properties": {
+          "subdivision_id": { "description": "UUID estable asignado por Reference; el sistema no lo genera.", "type": "string" },
+          "country_id": { "description": "country_id de Countries.", "type": "string" },
+          "iso_code": { "description": "Código ISO 3166-2 completo (p. ej. AR-B); el prefijo debe coincidir con el alpha2 del país.", "type": "string", "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$" },
+          "category": { "description": "Categoría administrativa normalizada; debe estar incluida y no excluida por el perfil del país.", "type": "string", "minLength": 1 },
+          "status": { "enum": ["active", "inactive"] },
+          "valid_from": { "description": "Inicio de vigencia YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "valid_to": { "description": "Fin de vigencia YYYY-MM-DD; null si active, fecha posterior a valid_from si inactive.", "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "successor_subdivision_ids": {
+            "description": "Continuidad territorial 0..N de una subdivisión inactive. Sin null ni repetidos; el orden no tiene significado.",
+            "type": "array",
+            "items": { "type": "string" },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "subdivision_names": {
+      "description": "Nombres por subdivision_id y locale_id; debe haber name en cada locale obligatorio (en y es).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subdivision_id", "locale_id", "name"],
+        "properties": {
+          "subdivision_id": { "type": "string" },
+          "locale_id": { "type": "string" },
+          "name": { "description": "Nombre original para mostrar, sin vacío ni espacios al borde.", "type": "string" }
+        }
+      }
+    },
+    "subdivision_aliases": {
+      "description": "Alias verificados de búsqueda asociados a la misma identidad; no crean subdivisiones nuevas.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subdivision_id", "locale_id", "alias"],
+        "properties": {
+          "subdivision_id": { "type": "string" },
+          "locale_id": { "type": "string" },
+          "alias": { "description": "Alias verificado, sin vacío ni espacios al borde.", "type": "string" }
+        }
+      }
+    },
+    "coverage": {
+      "description": "Cobertura por país para este snapshot. Debe declarar cada país presente en Countries vigente, con justificación.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["country_id", "status", "justification"],
+        "properties": {
+          "country_id": { "type": "string" },
+          "status": { "enum": ["pending", "complete", "not_applicable"] },
+          "justification": { "description": "Motivo no vacío de la cobertura (p. ej. perfil sin subdivisiones elegibles).", "type": "string" }
+        }
+      }
+    },
+    "recodings": {
+      "description": "Recodificaciones declaradas: la misma subdivisión cambia su iso_code. previous debe ser el vigente y new el del snapshot.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subdivision_id", "previous", "new", "provenance"],
+        "properties": {
+          "subdivision_id": { "type": "string" },
+          "previous": { "$ref": "#/$defs/isoCodeRef" },
+          "new": { "$ref": "#/$defs/isoCodeRef" },
+          "provenance": { "$ref": "#/$defs/provenance" }
+        }
+      }
+    },
+    "code_reassignments": {
+      "description": "Reasignaciones declaradas: una subdivisión recibe un código vigente o histórico de otra.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subdivision_id", "code", "provenance"],
+        "properties": {
+          "subdivision_id": { "type": "string" },
+          "code": { "type": "string", "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$" },
+          "provenance": { "$ref": "#/$defs/provenance" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "isoCodeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iso_code"],
+      "properties": {
+        "iso_code": { "type": "string", "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$" }
+      }
+    },
+    "provenance": {
+      "description": "Referencia a la fuente de autoridad de una recodificación o reasignación.",
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "catalogProvenance": {
+      "description": "Procedencia del catálogo. Cada fuente declara nombre, edición, fecha de obtención, ubicación, suma de verificación y licencia.",
+      "type": "object",
+      "required": ["sources", "unresolved_conflicts"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "enum": ["identity", "names", "aliases", "coverage", "selection_profile"] },
+              "name": { "type": "string" },
+              "edition": { "type": "string" },
+              "retrieved_at": { "type": "string" },
+              "location": { "type": "string" },
+              "checksum": { "type": "string" },
+              "license": { "type": "string" }
+            }
+          }
+        },
+        "unresolved_conflicts": {
+          "description": "Conflictos entre fuentes sin resolver; debe estar vacío para aceptar el snapshot.",
+          "type": "array"
+        }
+      }
+    }
+  }
+}

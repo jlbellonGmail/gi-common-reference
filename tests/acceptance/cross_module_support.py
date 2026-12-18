@@ -33,6 +33,7 @@ from tests.acceptance.conftest import GUARD, ROOT, Evidence, Stack, free_port
 from tests.conftest import with_database
 from tests.fixtures import countries as countries_fx
 from tests.fixtures import currencies as currencies_fx
+from tests.fixtures import subdivisions as subdivisions_fx
 from tests.fixtures import units as units_fx
 from tests.fixtures.regions import locale_snapshot
 
@@ -42,9 +43,10 @@ CLI = {
     "countries": "gi_common_reference.countries.interfaces.cli",
     "currencies": "gi_common_reference.currencies.interfaces.cli",
     "units": "gi_common_reference.units.interfaces.cli",
+    "subdivisions": "gi_common_reference.subdivisions.interfaces.cli",
 }
 # Orden topológico del grafo de dependencias (docs/dependency-graph.json).
-ORDER = ("locales", "regions", "countries", "currencies", "units")
+ORDER = ("locales", "regions", "countries", "subdivisions", "currencies", "units")
 GRAPH = ROOT / "docs" / "dependency-graph.json"
 
 # Países del snapshot de Countries (fixture de 003) que Currency referencia por `country_id`.
@@ -147,6 +149,7 @@ def snapshots() -> dict[str, dict[str, Any]]:
         "locales": locale_snapshot(1),
         "regions": countries_fx.regions_snapshot(1),
         "countries": countries_snapshot(1),
+        "subdivisions": subdivisions_fx.snapshot_v1(),
         "currencies": currency_snapshot(1),
         "units": units_fx.build_snapshot(1),
     }

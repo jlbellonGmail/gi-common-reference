@@ -38,7 +38,7 @@ Si la conexión falla, el error muestra solo el tipo y, si el servidor lo inform
 
 La migración crea el schema `reference`, las tablas, los constraints y los triggers (incluida la protección contra `UPDATE`, `DELETE` y `TRUNCATE` del historial), y otorga los permisos a `reference_reader` y `reference_loader` **solo si esos roles existen en ese momento**.
 
-`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones).
+`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones) y la migración 0006 (Administrative Subdivisions: tablas `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`, `subdivision_coverage` y `subdivision_recoding`, exclusiones diferidas de código activo y de solapamiento temporal, coherencia de prefijo con Countries, sucesores 0..N, recodificación obligatoria, inmutabilidad de historia y los mismos permisos condicionales; usa `btree_gist`, ya instalada por 0004).
 
 ### Si los roles se crearon después de migrar
 
@@ -112,6 +112,19 @@ GRANT UPDATE (factor, "offset", status, last_changed_snapshot_version)
     ON reference.quantity_kind_unit TO reference_loader;
 GRANT UPDATE (name) ON reference.quantity_kind_locale TO reference_loader;
 GRANT UPDATE (name, plural) ON reference.unit_locale TO reference_loader;
+
+-- Administrative Subdivisions (migración 0006).
+GRANT SELECT ON reference.subdivision_snapshot, reference.subdivision,
+    reference.subdivision_locale, reference.subdivision_alias, reference.subdivision_coverage,
+    reference.subdivision_recoding TO reference_reader;
+GRANT SELECT, INSERT ON reference.subdivision_snapshot, reference.subdivision,
+    reference.subdivision_locale, reference.subdivision_alias, reference.subdivision_coverage,
+    reference.subdivision_recoding TO reference_loader;
+GRANT UPDATE (country_id, iso_code, category, status, valid_from, valid_to,
+    successor_subdivision_ids, codes_snapshot_version, last_changed_snapshot_version)
+    ON reference.subdivision TO reference_loader;
+GRANT UPDATE (name, name_normalized) ON reference.subdivision_locale TO reference_loader;
+GRANT UPDATE (alias) ON reference.subdivision_alias TO reference_loader;
 ```
 
 ### Verificar los permisos
@@ -420,9 +433,29 @@ JOIN reference.quantity_kind k ON k.quantity_kind_id = a.quantity_kind_id
 ORDER BY k.code, u.symbol COLLATE "C", u.unit_id;
 ```
 
+## 12b. Incorporar un snapshot de Administrative Subdivisions
+
+El snapshot lo produce PREP según `contracts/subdivision-snapshot.v1.schema.json` (ejemplo sintético y **no productivo** en `contracts/subdivision-snapshot.v1.example.json`). Requisitos: la migración 0006 aplicada, un snapshot de Locale incorporado con `en` y `es` activos (política propia `required-locales.v1.json`) y un snapshot de Countries incorporado cuya versión se declara en `country_snapshot_version`. Subdivisions depende directamente de Locale y Countries; Regions/Subregions es dependencia transitiva a través de Countries.
+
+Orden de despliegue: roles → `alembic upgrade head` (0006) → API → snapshot de Subdivisions.
+
+```text
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+    python -m gi_common_reference.subdivisions.interfaces.cli diff ruta/al/subdivisions.json
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+    python -m gi_common_reference.subdivisions.interfaces.cli incorporate ruta/al/subdivisions.json
+```
+
+`diff` solo lee y muestra altas/cambios de subdivisiones, recodificaciones, nombres, alias y cobertura, o las violaciones. Reglas operativas relevantes:
+
+- El snapshot es el catálogo completo y declara cobertura para cada país de Countries vigente (`pending`, `complete` o `not_applicable`, con justificación). Omitir filas publicadas se rechaza; un retiro es `status = inactive` con `valid_to` y sucesores opcionales 0..N.
+- El perfil de selección empaquetado (`subdivisions/infrastructure/selection-profile.v1.json`) incluye categorías principales (provincia, estado, cantón, región administrativa nacional, territorio, distrito federal y equivalentes) y excluye departamentos, municipios, localidades y niveles inferiores. Un país sin subdivisiones elegibles se declara `not_applicable` con justificación; no se afirma cobertura mundial completa.
+- `iso_code` debe tener formato ISO 3166-2 completo (`AR-B`) y su prefijo coincidir con el `alpha2` del país. Un cambio de código requiere recodificación declarada con provenance; reutilizar un código ajeno exige reasignación declarada. La unicidad de códigos activos y el solapamiento temporal de vigencias se protegen en la base.
+- La identidad `subdivision_id` es estable ante renombres; los consumidores almacenan `subdivision_id`. La API `GET /v1/subdivisions*` es de solo lectura y los retirados se excluyen por defecto de listados y sugerencias.
+
 ## 13. Incorporar un release completo
 
-PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Subdivisions v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
 
 PowerShell:
 
@@ -445,7 +478,7 @@ unset REFERENCE_DATABASE_URL
 Qué hace `incorporate`:
 
 1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare exactamente los catálogos del grafo, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
-2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → currencies → units`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 9 y 11 (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
+2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → subdivisions → currencies → units`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 12b, 9 y 11 (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
 3. Se detiene en el primer `RECHAZADO` (con el catálogo y sus violaciones) o error operativo; lo siguiente queda `NO EJECUTADO`.
 4. Si no se detuvo, ejecuta `currencies check-integrity`.
 5. Imprime un resumen de una línea por catálogo y la integridad, y `RESULTADO`.

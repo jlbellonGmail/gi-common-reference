@@ -60,6 +60,29 @@ from gi_common_reference.regions.infrastructure.postgres_repository import (
 from gi_common_reference.regions.infrastructure.snapshot_reader import (
     read_snapshot_document as read_region_snapshot_document,
 )
+from gi_common_reference.subdivisions.domain.policy import (
+    RequiredLocales as SubdivisionRequiredLocales,
+)
+from gi_common_reference.subdivisions.domain.policy import SelectionProfile
+from gi_common_reference.subdivisions.domain.ports import (
+    SubdivisionReader,
+    SubdivisionRepository,
+)
+from gi_common_reference.subdivisions.infrastructure.policy_reader import (
+    load_required_locales as load_subdivision_required_locales,
+)
+from gi_common_reference.subdivisions.infrastructure.policy_reader import (
+    load_selection_profile as load_subdivision_selection_profile,
+)
+from gi_common_reference.subdivisions.infrastructure.postgres_reader import (
+    PostgresSubdivisionReader,
+)
+from gi_common_reference.subdivisions.infrastructure.postgres_repository import (
+    PostgresSubdivisionRepository,
+)
+from gi_common_reference.subdivisions.infrastructure.snapshot_reader import (
+    read_snapshot_document as read_subdivision_snapshot_document,
+)
 from gi_common_reference.units.domain.model import UcumTable
 from gi_common_reference.units.domain.policy import RequiredLocales as UnitRequiredLocales
 from gi_common_reference.units.domain.ports import UnitsReader, UnitsRepository
@@ -160,3 +183,23 @@ def units_required_locales() -> UnitRequiredLocales:
 
 def units_ucum_table() -> UcumTable:
     return load_ucum_table()
+
+
+def postgres_subdivision_repository(conninfo: str) -> SubdivisionRepository:
+    return PostgresSubdivisionRepository(conninfo)
+
+
+def read_subdivision_snapshot(path: Path) -> dict[str, Any]:
+    return read_subdivision_snapshot_document(path)
+
+
+def subdivision_required_locales() -> SubdivisionRequiredLocales:
+    return load_subdivision_required_locales()
+
+
+def subdivision_selection_profile() -> SelectionProfile:
+    return load_subdivision_selection_profile()
+
+
+def postgres_subdivision_reader(conninfo: str) -> SubdivisionReader:
+    return PostgresSubdivisionReader(conninfo)
