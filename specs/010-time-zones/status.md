@@ -88,18 +88,18 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
   `acceptance/time-zones/evidence/`:
   - `01-environment.txt` sha256
-    `973498a6e94ec5525e5d3d47ba5ca7baf434ac95fa142a2c612bfb75cdb61f49`
-    (HEAD de código `ca4c773`; el commit siguiente solo agrega la evidencia y el estado)
+    `27fb864e3a8f2f88949c817e3ac6a938f9b8a9a31c8e14e6fe72d02e891c7952`
+    (HEAD de código `552e6b6`; el commit siguiente solo agrega la evidencia y el estado)
   - `02-inputs-sha256.json` sha256
     `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
   - `03-commands.json` sha256
-    `1f5fd55a4c9db9c68206daba14649c8f64c7157a96c77dfdc93c40c664cf8234`
+    `c3b00881dbb7db6f6fdb16ed0ed86af9d0072f10f2691db6ecde04eae4bcdee6`
   - `04-http-transcripts.json` sha256
     `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
   - `05-acceptance-results.txt` sha256
-    `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
+    `6fb16df08f95b414a7706121b52c2483ff14e156dce69413ca20f3879dfd4a71`
   - `06-manifest-sha256.txt` sha256
-    `6b98d7916c80c398fb717bb5ddf0b114921cacc5f9ed01e5af37946ac4644242`
+    `c7566b11614201378be52891a0904ceb61b21c096521707df38b7f4723443a82`
   - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
     `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
@@ -211,10 +211,6 @@ Una revisión independiente sobre `f381ce7` pidió cambios (registrada en
    prueba en ambas capas. La migración no cambió.
 5. **LOW - código sin uso:** quitados `current_by_key` y `available_zones`.
 
-**Sin tocar, esperan decisión humana:** el perfil `tzdb-iana-v1` ante nombres de `zone.tab` que
-también son enlaces `backward`, y si Reference debe rechazar perfiles desconocidos o países
-inactivos.
-
 **Límite conocido:** la edición se lee del disco; si el sistema actualiza tzdb con el proceso en
 marcha, las zonas ya cacheadas por `zoneinfo` siguen siendo las anteriores hasta reiniciar.
 
@@ -236,13 +232,73 @@ marcha, las zonas ya cacheadas por `zoneinfo` siguen siendo las anteriores hasta
 - **No ejecutado:** la suite completa ni el workflow de GitHub Actions (el contenedor no es el
   runner `ubuntu-24.04`).
 
+## Decisiones humanas aplicadas
+
+Decididas por el responsable humano y comunicadas al Builder por el coordinador, sobre los dos
+puntos que `14472be` dejaba abiertos. **Pendientes de revisión independiente.**
+
+- **A - Perfil `tzdb-iana-v1` (spec D-1, `brief.md`, `entrega-prep.md`, descripción del schema):** un
+  nombre de `zone.tab`/`zone1970.tab` es zona canónica propia, con su `timezone_id` y asociación de
+  país, aunque tzdb lo defina como `Link`; solo son alias los `Link` cuyo nombre no está en esas
+  tablas, con cadenas resueltas hasta el primer nombre canónico. La derivación la hace PREP:
+  Reference no puede verificarla.
+- **B - Reference lo hace cumplir (RF-7, RF-9, D-8):** incorporación y `diff` rechazan un
+  `tzdb.profile` distinto de `tzdb-iana-v1` (también `const` en las dos copias del schema; por la CLI
+  lo rechaza primero el schema, en `/tzdb/profile`) y una asociación país-zona nueva con país
+  `inactive`. Las vigentes se conservan. Rechazo atómico, sin cambios de migración. Pruebas en
+  `tests/unit/timezones` e `integration/timezones/test_incorporation.py`. El ejemplo publicado y el
+  que generan los fixtures siguen idénticos y válidos.
+
+**Coherencia de A con los datos reales** (script local no versionado, paquete `tzdata` 2026.5, IANA
+2026e, `tzdata.zi` + `zone.tab` + `zone1970.tab`): 344 `Zone` sin `Factory` + 106 nombres de las
+tablas que son `Link` = 450 canónicos y 147 alias; sin solapamiento, ciclos ni cadenas de `Link`.
+
+**Por confirmar antes de publicar el paquete mundial** (consecuencias de la regla, sin cambios del
+Builder): `Iceland` queda como alias de `Africa/Abidjan` y `Atlantic/Jan_Mayen` de `Europe/Berlin`
+(destino publicado de su `Link`, y el destino de un alias es inmutable); `NO`, `SE`, `DK` o `IS`
+quedan con dos zonas por la unión de `zone.tab` y `zone1970.tab`.
+
+### Verificado sobre `552e6b6`
+
+- Windows: `tests/unit/timezones` (62), `contract/timezones` (11), `integration/timezones` (18) y
+  la aceptación de Time Zones (2): **93 passed**.
+- `tests/contract` completo, `test_runbook.py`, `test_runbook_units.py` y
+  `units/test_dependency_direction.py`: **564 passed** (22 min).
+- Linux, contenedor `python:3.14-slim`: unit y contract de timezones, **73 passed**.
+- `ruff format --check`, `ruff check .`, `mypy` (321 archivos), `git diff --check` contra
+  `origin/develop` y `sdd validate 010-time-zones`: PASS.
+- Aceptación `--base origin/develop` desde árbol limpio (solo `.serena/` y `reviews.jsonl` sin
+  seguimiento): exit 0.
+- Guardas `test_14`: **FALLAN contra `origin/develop` `ebdfd19`** (ver abajo). Contra la base de la
+  rama `27189dc`, la de Units pasa; la de Currency tiene la base fija, así que se reprodujeron a
+  mano sus dos comandos, con resultado dentro de lo permitido.
+- **No ejecutado:** la suite completa ni el workflow de GitHub Actions.
+
+## BLOQUEO para integrar: `origin/develop` avanzó (009 mergeada)
+
+Detectado al regenerar la evidencia: `origin/develop` pasó de `27189dc` a `ebdfd19` (PR #21,
+`009-administrative-subdivisions`). Esta rama no lo contiene y **no se hizo merge ni rebase**.
+
+- **Colisión de migración:** `develop` tiene `0006_subdivisions.py` y esta rama
+  `0006_time_zones.py`, ambas `revision = "0006"` con `down_revision = "0005"`.
+- **Conflictos:** `git merge-tree` marca conflictos en `app.py`, `bootstrap.py`,
+  `release/orchestrator.py`, `architecture.json`, `docs/dependency-graph.json`, `pyproject.toml`,
+  `docs/operacion.md`, `docs/desarrollo.md` y pruebas compartidas.
+- Las guardas `test_14` fallan porque comparan contra la punta de `develop` y aquí faltan los
+  archivos de 009.
+- La evidencia registra `git base (origin/develop): ebdfd19`: es la referencia en el momento de la
+  corrida, no la base de la rama (`27189dc`).
+- Falta: integrar `develop`, renumerar la migración de Time Zones (0007 sobre 0006), actualizar
+  grafo, listas de catálogos y guardas, y volver a verificar y revisar.
+
 ## Etapas y pendientes
 
 - **E1 Diseño y contratos:** PASS.
 - **E2 Implementación Reference y aceptación local:** PASS (fixtures sintéticos; no catálogo mundial).
 - **E3 PREP y paquete mundial versionado:** PENDING (fuera de alcance).
 - **E4 Importación y aceptación integrada:** PENDING (fuera de alcance; sin consumidores reales).
-- **Decisiones humanas:** revisar/aprobar el diff y el merge; aprobar perfil `tzdb-iana-v1` y la
+- **Decisiones humanas:** revisar/aprobar el diff y el merge; aprobar el resto del perfil
+  `tzdb-iana-v1` (ver «Por confirmar») y la
   política de alias inmutable/renombre con alias; decidir si E3 incluye localizaciones `es` opcionales.
 - **Próximo paso:** PREP implementa el contrato de `entrega-prep.md` y genera el paquete mundial
   versionado; luego se importa en entorno local/gi-dev para E4.

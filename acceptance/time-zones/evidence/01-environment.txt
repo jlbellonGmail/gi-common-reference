@@ -1,8 +1,8 @@
 # Aceptación local Time Zones (sintético, no productivo)
 python: 3.14.11 (Windows)
-git HEAD: ca4c77391ba22cc64c33e8c727e49e2b142b59c8
+git HEAD: 552e6b6d30eb73750c207a8ab096d08094bc0458
 worktree: D:\proyectos\worktrees\gi-common-references\feature-010-time-zones
-git base (origin/develop): 27189dc910a00462a8d1edea3478d6c08bdaaca9
+git base (origin/develop): ebdfd1916156765f3d0448532e985063817e0862
 git status (sin evidencia generada): ?? .serena/; ?? specs/010-time-zones/reviews.jsonl
 ai-native: v4.0.1 878322ae4f3d0fd0446330e83b86761aa9a32d5e
 base de datos: postgres:16-alpine (testcontainers, descartable)
