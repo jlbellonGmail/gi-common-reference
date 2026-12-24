@@ -14,10 +14,12 @@ REFERENCE con fixtures sintéticos.
   `49eb8c5` (cobertura todas retiradas + consulta histórica), `900bd46` (desempate por locale
   efectivo + prueba histórica), `e73b431` (índice de búsqueda denormalizado + `QueryContext`
   + p95 con concurrencia 4), `53cbce8` (guardas de pruebas cerradas para sexto catálogo/0006).
-- **Commits probados / revisados:** suite completa `pytest -q` ejecutada sobre `53cbce8`
-  (**3662 passed**, ver abajo). Código/migración/contratos revisados independientemente en
-  `e73b431` (**APPROVED**); el delta de solo-pruebas `53cbce8` también fue revisado
-  independientemente (**APPROVED**). El commit final posterior a `53cbce8` es únicamente de
+- **Commits probados / revisados:** suite completa verde sobre `53cbce8` (**3662 passed**);
+  re-ejecución completa posterior sobre `85b66f8` (idéntico en código a `53cbce8`, solo
+  documentación) dio **3661 passed + 1 fallo transitorio ajeno de socket en Units**,
+  re-ejecutado aislado **1 passed** (ver abajo). Código/migración/contratos revisados
+  independientemente en `e73b431` (**APPROVED**); el delta de solo-pruebas `53cbce8` también
+  fue revisado independientemente (**APPROVED**). El commit final posterior es únicamente de
   documentación de cierre (`status.md` y cuerpo del PR); no cambia código, migración,
   contrato ni pruebas.
 - **Alcance:** catálogo global `subdivisions`, perfil de selección v1, cobertura, alias,
@@ -41,8 +43,8 @@ REFERENCE con fixtures sintéticos.
 
 ## Evidencia técnica ejecutada (2026-12-17/18, local Windows + Docker Postgres 16)
 
-- **Suite completa final:** `pytest -q -p no:cacheprovider` sobre `53cbce8` →
-  **3662 passed, 0 failed, 0 errors** en 2297,26 s (38:17), 4 warnings conocidos
+- **Suite completa (corrida base, 2026-12-18):** `pytest -q -p no:cacheprovider` sobre
+  `53cbce8` → **3662 passed, 0 failed, 0 errors** en 2297,26 s (38:17), 4 warnings conocidos
   (`PytestAssertRewriteWarning` por plugins de aceptación, `StarletteDeprecationWarning` y
   un `UserWarning` esperado del guard de red).
   - Nota de secuencia: una ejecución previa de la suite sobre `e73b431` dio 3659 passed y 3
@@ -50,6 +52,17 @@ REFERENCE con fixtures sintéticos.
     allowlist previa al sexto catálogo; se corrigieron solo pruebas en `53cbce8` (pinned a
     `0005` para el downgrade de 0005 y allowlist explícita `spec_009_test_updates`) y la
     suite completa volvió a ejecutarse íntegra sobre `53cbce8` con 3662 passed.
+- **Re-ejecución completa (2026-12-23, cierre previo a aprobación humana) sobre `85b66f8`:**
+  `pytest -q -p no:cacheprovider` → **3661 passed, 1 failed**, 4 warnings, 8650,07 s
+  (2:24:10; host con carga externa alta).
+  - Único fallo: `tests/acceptance/test_units_acceptance.py::test_11_the_published_contract_and_error_shapes_ca15`
+    con `ConnectionResetError [WinError 10054]` al leer la respuesta de un `PUT /v1/units`
+    contra el uvicorn de aceptación. Es un fallo transitorio de socket en una prueba de
+    Units (ajena a 009 y sin cambios en su ruta/contrato; el dispatch de Subdivisions ya
+    estaba presente en la corrida verde de `53cbce8`).
+  - Re-ejecución aislada del caso: **1 passed** en 105,56 s. `85b66f8` solo difiere de
+    `53cbce8` en `status.md` (documentación); no hay cambios de código, migración, contrato
+    ni pruebas desde la corrida completa verde. No se amplió alcance ni se tocó Units.
 - Pruebas dirigidas de 009 sobre el estado final:
   `tests/unit/subdivisions` (15), `tests/contract/test_subdivision_snapshot_contract.py` (5),
   `tests/contract/test_subdivisions_api.py` (12), `tests/integration/subdivisions` (6),
