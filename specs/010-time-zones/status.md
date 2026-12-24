@@ -384,7 +384,8 @@ Subdivisions.
 
 ## Cuatro observaciones: fuente recortada, códigos, downgrade y `/version`
 
-**Pendientes de revisión independiente**; el Builder no las aprueba.
+El veredicto independiente de estos cambios consta en `specs/010-time-zones/reviews.jsonl` y en
+`sdd review status`.
 
 1. **`source` con espacios en los bordes:** el dominio lo rechaza en asociaciones (RF-7) y
    localizaciones (RF-8), así que `diff` coincide con `incorporate`. Schema y migración sin cambios.
@@ -430,8 +431,10 @@ medirlo en el despliegue de destino.
 - `sdd validate 010-time-zones`: PASS.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia
   regenerada (sumas en T8).
-- **No ejecutado:** la suite completa (la corre el coordinador), `hitl`, la revisión
-  independiente ni el workflow de GitHub Actions.
+- **No ejecutado:** la suite completa no se repite para este cambio; la última corrida completa
+  (3818 passed, informada por el coordinador) fue sobre `57ce562`, antes de `24b155f`, y el cambio
+  posterior se cubre con las suites afectadas (`tasks.md` T9) que el coordinador registra con
+  `sdd review validate`. `hitl` no se ejecutó y GitHub Actions sigue sin ejecutarse.
 
 ## Etapas y pendientes
 
