@@ -1,6 +1,6 @@
 # Aceptación local Time Zones (sintético, no productivo)
 python: 3.14.11 (Windows)
-git HEAD: 552e6b6d30eb73750c207a8ab096d08094bc0458
+git HEAD: 18b962953850de1e89799bc0acfbd8dbf62fa165
 worktree: D:\proyectos\worktrees\gi-common-references\feature-010-time-zones
 git base (origin/develop): ebdfd1916156765f3d0448532e985063817e0862
 git status (sin evidencia generada): ?? .serena/; ?? specs/010-time-zones/reviews.jsonl

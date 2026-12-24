@@ -3,8 +3,9 @@
 Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 quedan PENDING.
 
 - Rama: `feature/010-time-zones` en `D:\proyectos\worktrees\gi-common-references\feature-010-time-zones`.
-- Base verificada: `origin/develop` `27189dc` (001-008 mergeadas). No se tocó la rama/worktree de
-  divisiones administrativas (`feature/009-administrative-subdivisions`).
+- Base verificada: `origin/develop` `ebdfd19` (001-009 mergeadas), integrada con el merge local
+  `18b9629` (sin rebase ni push). La etapa se implementó antes sobre `27189dc`. No se tocó la
+  rama/worktree de divisiones administrativas.
 - AI-NATIVE detectada: CLI/lock `v4.0.1` (`878322ae4f3d0fd0446330e83b86761aa9a32d5e`). No se
   actualizó el framework ni se invocaron comandos inexistentes (sin Native Acceptance ni Dependency
   Graph nativos en v4.0.1).
@@ -24,15 +25,17 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 
 ### T1 - Especificación, roadmap y contrato PREP (done)
 - `specs/010-time-zones/{brief,spec,plan,tasks,roadmap,entrega-prep,resumen-jose-luis}.md`.
-- `docs/dependency-graph.json`: módulo `timezones`, migración `0006`, tablas propias, `dependsOn:
-  ["locales","countries"]`, orden de incorporación al final (6 módulos).
+- `docs/dependency-graph.json`: módulo `timezones`, migración `0007` (era `0006` antes de integrar
+  009), tablas propias, `dependsOn: ["locales","countries"]`, orden de incorporación al final (7
+  módulos).
 - `sdd validate 010-time-zones`: PASS.
 
-### T2 - Migración 0006 y privilegios (done)
-- `migrations/versions/0006_time_zones.py`: 5 tablas, constraints de formato/estado, índices únicos
+### T2 - Migración 0007 y privilegios (done)
+- `migrations/versions/0007_time_zones.py` (`down_revision = 0006`): 5 tablas, constraints de formato/estado, índices únicos
   case-insensitive, triggers de inmutabilidad y disjunción canónico/alias, FKs a Locale y Countries,
   `downgrade 0005`, grants condicionales; `docs/operacion.md` bloque `runbook:grants` actualizado.
-- `pytest tests/integration/timezones/test_migration_0006.py`: 7 passed (dentro de 11 de integración).
+- `pytest tests/integration/timezones/test_migration_0006.py` (hoy `test_migration_0007.py`): 7
+  passed en la ronda original.
 - `pytest tests/integration/test_runbook.py tests/integration/units/test_runbook_units.py`: PASS
   (incluido en 172 passed abajo).
 
@@ -85,21 +88,22 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 - `tests/integration/timezones`: 11 passed.
 - `tests/integration/timezones/test_dependency_direction.py`: Time Zones solo depende de Locale y
   Countries; ningún catálogo anterior ni trigger lo referencia.
-- `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
-  `acceptance/time-zones/evidence/`:
+- `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0 (2 passed);
+  evidencia en `acceptance/time-zones/evidence/`:
   - `01-environment.txt` sha256
-    `27fb864e3a8f2f88949c817e3ac6a938f9b8a9a31c8e14e6fe72d02e891c7952`
-    (HEAD de código `552e6b6`; el commit siguiente solo agrega la evidencia y el estado)
+    `1e7d61bbc96ee247bdfedb136e84685daf5d2f34ac5f1eabe731fce4a7d81518`
+    (HEAD de código `18b9629`, `origin/develop` `ebdfd19`; el commit siguiente solo agrega la
+    evidencia y el estado)
   - `02-inputs-sha256.json` sha256
     `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
   - `03-commands.json` sha256
-    `c3b00881dbb7db6f6fdb16ed0ed86af9d0072f10f2691db6ecde04eae4bcdee6`
+    `c7eb73ec707266266356d28686c857de201f56de64d6a6b23277b6f0295219f1`
   - `04-http-transcripts.json` sha256
     `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
   - `05-acceptance-results.txt` sha256
-    `6fb16df08f95b414a7706121b52c2483ff14e156dce69413ca20f3879dfd4a71`
+    `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
   - `06-manifest-sha256.txt` sha256
-    `c7566b11614201378be52891a0904ceb61b21c096521707df38b7f4723443a82`
+    `c45395bd8c4e88cf6fe90387a6b0510c1371cf2362e6cfb9c38bf1a1d8de5361`
   - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
     `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
@@ -107,7 +111,7 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   tabla consumidora de prueba con FK real → lector sin permiso de escritura → fallback/errores.
 
 ### T9 - Documentación y verificaciones globales (done)
-- `docs/operacion.md` (migración 0006, grants, CLI `incorporate|diff`, API y metadatos),
+- `docs/operacion.md` (migración 0007, grants, CLI `incorporate|diff`, API y metadatos),
   `docs/desarrollo.md` (schema, ejemplo y aceptación local), `README.md` (catálogo Time Zones).
 - `pytest tests/unit tests/contract/timezones tests/integration/timezones tests/acceptance/test_time_zones_acceptance.py -q`:
   **2331 passed** (2026-12-17).
@@ -274,22 +278,53 @@ quedan con dos zonas por la unión de `zone.tab` y `zone1970.tab`.
   mano sus dos comandos, con resultado dentro de lo permitido.
 - **No ejecutado:** la suite completa ni el workflow de GitHub Actions.
 
-## BLOQUEO para integrar: `origin/develop` avanzó (009 mergeada)
+## Integración de `origin/develop` `ebdfd19` (009) y migración 0007
 
-Detectado al regenerar la evidencia: `origin/develop` pasó de `27189dc` a `ebdfd19` (PR #21,
-`009-administrative-subdivisions`). Esta rama no lo contiene y **no se hizo merge ni rebase**.
+Autorizada por el responsable humano (comunicada por el coordinador): merge local, sin rebase ni
+push, renumeración de la migración y revalidación. Resuelve el bloqueo registrado en `22540b2`
+(colisión de revisión `0006`, conflictos y guardas `test_14` fallando). **Pendiente de revisión
+independiente**; el Builder no la aprueba.
 
-- **Colisión de migración:** `develop` tiene `0006_subdivisions.py` y esta rama
-  `0006_time_zones.py`, ambas `revision = "0006"` con `down_revision = "0005"`.
-- **Conflictos:** `git merge-tree` marca conflictos en `app.py`, `bootstrap.py`,
-  `release/orchestrator.py`, `architecture.json`, `docs/dependency-graph.json`, `pyproject.toml`,
-  `docs/operacion.md`, `docs/desarrollo.md` y pruebas compartidas.
-- Las guardas `test_14` fallan porque comparan contra la punta de `develop` y aquí faltan los
-  archivos de 009.
-- La evidencia registra `git base (origin/develop): ebdfd19`: es la referencia en el momento de la
-  corrida, no la base de la rama (`27189dc`).
-- Falta: integrar `develop`, renumerar la migración de Time Zones (0007 sobre 0006), actualizar
-  grafo, listas de catálogos y guardas, y volver a verificar y revisar.
+- **Merge `18b9629`:** 23 archivos en conflicto, resueltos conservando ambos lados (siete
+  catálogos; orden `locales → regions → countries → subdivisions → currencies → units →
+  timezones`).
+- **Migración:** `0007_time_zones.py`, `down_revision = 0006`. `downgrade 0006` quita solo los
+  objetos de Time Zones; `test_migration_0007.py` compara antes y después columnas, funciones,
+  constraints, triggers, índices y privilegios del resto (incluido Subdivisions).
+- **Guardas `test_14`:** la lista de pruebas modificadas refleja el diff contra `ebdfd19`; las
+  aserciones no cambian. `integration/conftest.py` y `units/test_migration_0005.py` quedan iguales
+  a `develop`.
+- **Expectativa corregida:** el merge automático dejaba
+  `test_without_diff_in_locales_every_dependent_is_provisional` con cuatro dependientes; son cinco.
+- **Archivos compartidos con texto de 009 ajustados para convivir:** `docs/operacion.md` (siete
+  APIs, párrafo de migraciones, rollback, «0006 o posterior»; la sección de Time Zones pasa a `12c`,
+  detrás de `12b`), `docs/desarrollo.md`, `acceptance/cross-module/README.md` (nota de 010) y las
+  pruebas compartidas. Código, migración `0006`, contratos, spec y pruebas propias de 009: sin
+  cambios respecto de `develop`.
+- **Composición:** `create_catalog_app` recibe `subdivisions_reader` antes que `time_zones_reader`,
+  como en `develop`; los llamadores de Time Zones usan argumentos por nombre.
+
+### Verificado sobre el contenido de `18b9629` (Windows, Python 3.14.11)
+
+- `pytest tests/unit tests/contract`: **2912 passed, 1 failed** (la expectativa anterior);
+  corregida, `pytest tests/unit/release`: **79 passed**. Incluye timezones (62 unit, 11 contract) y
+  subdivisions (15 unit, 17 contract) y las pruebas de dependencias y empaquetado de
+  `tests/contract`.
+- Integración seleccionada: `timezones` (19), `subdivisions` (5), migraciones 0001-0005 (la 0004 y
+  0005 en `currencies/` y `units/`), `btree_gist`, `test_migration_env.py`,
+  `test_migration_role.py`, `test_release_incorporation.py`, dependencias de Currency y Units y los
+  runbooks: **607 passed**.
+- `pytest tests/acceptance` (currency 15, units 16, cross-module 30, subdivisions 5, timezones 2):
+  **68 passed**.
+- Linux, contenedor descartable `python:3.14-slim` con `constraints.txt`: `tests/unit/timezones` y
+  `tests/contract/timezones`: **73 passed**.
+- `ruff format --check .` (465 archivos), `ruff check .`, `mypy` (352 archivos), `git diff --check
+  origin/develop` y `sdd validate 010-time-zones`: PASS.
+- Aceptación `--base origin/develop` desde árbol limpio (solo `.serena/` y `reviews.jsonl` sin
+  seguimiento): exit 0.
+- **No ejecutado:** la suite completa (la corre el coordinador; quedan fuera las demás pruebas de
+  incorporación, lectores y conexión en `tests/integration`), `hitl`, la revisión independiente y el
+  workflow de GitHub Actions.
 
 ## Etapas y pendientes
 
