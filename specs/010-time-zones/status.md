@@ -95,7 +95,8 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   - `05-acceptance-results.txt` sha256 `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
   - `06-manifest-sha256.txt` sha256
     `df969250ddd5b120af858ec95bbb633f79356f21cb2778ad5e9a6a76d77367d7`
-  - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git.
+  - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
+    `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
   búsqueda con país/locale → selección → resolución de alias `US/Eastern` → referencia desde una
   tabla consumidora de prueba con FK real → lector sin permiso de escritura → fallback/errores.
