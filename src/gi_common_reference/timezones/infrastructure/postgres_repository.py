@@ -110,7 +110,17 @@ class PostgresCatalogView:
                 "FROM reference.timezone_locale ORDER BY timezone_id, locale_id"
             ).fetchall()
         )
-        return CatalogState(timezones, aliases, associations, localizations)
+        return CatalogState(timezones, aliases, associations, localizations, self._tzdb())
+
+    def _tzdb(self) -> TzdbInfo | None:
+        row = self._connection.execute(
+            "SELECT tzdb_version, tzdb_profile, tzdb_files FROM reference.timezone_snapshot "
+            "ORDER BY snapshot_version DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            return None
+        files = tuple(TzdbFile(str(item["name"]), str(item["sha256"])) for item in row[2])
+        return TzdbInfo(str(row[0]), str(row[1]), files)
 
     def locale_catalog(self) -> LocaleCatalog:
         row = self._connection.execute(

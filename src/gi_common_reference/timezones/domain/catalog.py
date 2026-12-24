@@ -294,9 +294,9 @@ def _check_identities(
                     )
                 )
             if record.iana_name != published.iana_name:
+                # Escritura exacta (RF-5, RF-14): el alias publicado ya no puede cambiarla.
                 old_as_alias = any(
-                    alias.alias.lower() == published.iana_name.lower()
-                    and alias.timezone_id == record.timezone_id
+                    alias.alias == published.iana_name and alias.timezone_id == record.timezone_id
                     for alias in incoming.aliases
                 )
                 if not old_as_alias:
@@ -305,7 +305,7 @@ def _check_identities(
                             "RF-5",
                             f"{record.timezone_id}: cambia el nombre IANA de "
                             f"{published.iana_name} a {record.iana_name} sin conservar el anterior "
-                            "como alias del mismo timezone_id",
+                            "como alias, con la misma escritura, del mismo timezone_id",
                         )
                     )
         elif record.iana_name.lower() in {alias.alias.lower() for alias in current.aliases}:
@@ -336,7 +336,6 @@ def _check_aliases(
     violations: list[Violation] = []
     timezones = {record.timezone_id: record for record in incoming.timezones}
     canonical = {record.iana_name.lower(): record.timezone_id for record in incoming.timezones}
-    current_by_key = {alias.alias.lower(): alias for alias in current.aliases}
     incoming_by_key = {alias.alias.lower(): alias for alias in incoming.aliases}
     counts = Counter(alias.alias.lower() for alias in incoming.aliases)
 
@@ -387,8 +386,6 @@ def _check_aliases(
     for key, count in counts.items():
         if count > 1:
             violations.append(Violation("RF-3", f"el alias {key!r} está repetido"))
-    # Referencia para evitar variables sin uso en chequeos futuros; documenta la semántica.
-    _ = current_by_key
     return violations
 
 

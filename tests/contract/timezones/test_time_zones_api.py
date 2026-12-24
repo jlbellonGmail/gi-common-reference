@@ -1,6 +1,8 @@
 """Contrato HTTP de Time Zones: OpenAPI publicado = generado, errores y solo lectura."""
 
 import json
+import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -111,9 +113,14 @@ def test_runtime_incompatibility_is_explicit_in_metadata() -> None:
 
 def test_runtime_tzdb_version_may_be_null_when_undetectable() -> None:
     class NoTzdbRuntime(FakeRuntime):
-        @property
-        def tzdb_version(self) -> str | None:
+        def tzdb_version(self, iana_names: Sequence[str] = ()) -> str | None:
             return None
 
     api = client(runtime=NoTzdbRuntime())
     assert api.get("/v1/time-zones/version").json()["data"]["runtime"]["tzdb_version"] is None
+
+
+def test_tzdata_fallback_used_by_the_runtime_is_a_declared_dependency() -> None:
+    # Sin datos de sistema `zoneinfo` depende del paquete: no basta con que llegue como transitiva.
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    assert "tzdata" in pyproject["project"]["dependencies"]

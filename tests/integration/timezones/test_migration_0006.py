@@ -228,6 +228,19 @@ def test_immutability_and_delete_protection(base: psycopg.Connection) -> None:
     base.execute("UPDATE reference.timezone SET status = 'inactive'")
     with rejected(errors.CheckViolation, "timezone_rename_requires_alias"):
         base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
+    # El alias de respaldo conserva la escritura exacta del nombre anterior (igual que el dominio).
+    with rejected(errors.CheckViolation, "timezone_rename_requires_alias"):
+        with base.transaction():
+            base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
+            insert(
+                base,
+                "timezone_alias",
+                {
+                    "alias": "america/argentina/buenos_aires",
+                    "timezone_id": ZONE,
+                    "first_snapshot_version": 1,
+                },
+            )
     with base.transaction():
         base.execute("UPDATE reference.timezone SET iana_name = 'America/Argentina/Cordoba'")
         insert(

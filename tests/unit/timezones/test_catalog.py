@@ -161,6 +161,18 @@ def test_rename_requires_the_old_name_as_alias_of_the_same_identity() -> None:
     assert any(a.alias == "America/Los_Angeles" for a in result.new_aliases)
 
 
+def test_rename_backup_alias_must_keep_the_exact_spelling_of_the_old_name() -> None:
+    current = state_of(build_snapshot())
+    zones = timezones_default()
+    zones[2]["iana_name"] = "America/Los_Angeles_Nueva"
+    lowered = [
+        *aliases_default(),
+        {"alias": "america/los_angeles", "timezone_id": timezone_id("la")},
+    ]
+    result = plan(build_snapshot(timezones=zones, aliases=lowered), current=current)
+    assert rules(result) == {"RF-5"}
+
+
 def test_status_change_is_an_update_and_kind_is_immutable() -> None:
     v1 = build_snapshot()
     current = state_of(v1)

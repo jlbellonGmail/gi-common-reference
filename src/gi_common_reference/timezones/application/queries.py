@@ -135,6 +135,7 @@ def get_publication(reader: TimeZoneReader, runtime: ZoneRuntime) -> Publication
             view.record.iana_name for view in views if not runtime.available(view.record.iana_name)
         )
     )
+    runtime_tzdb_version = runtime.tzdb_version([view.record.iana_name for view in views])
     if publication is None:
         return PublicationMetadata(
             snapshot_version=None,
@@ -146,7 +147,7 @@ def get_publication(reader: TimeZoneReader, runtime: ZoneRuntime) -> Publication
             locale_snapshot_version=None,
             country_snapshot_version=None,
             engine=runtime.engine,
-            runtime_tzdb_version=runtime.tzdb_version,
+            runtime_tzdb_version=runtime_tzdb_version,
             compatible=not unavailable,
             unavailable_zones=unavailable,
         )
@@ -160,7 +161,7 @@ def get_publication(reader: TimeZoneReader, runtime: ZoneRuntime) -> Publication
         locale_snapshot_version=publication.locale_snapshot_version,
         country_snapshot_version=publication.country_snapshot_version,
         engine=runtime.engine,
-        runtime_tzdb_version=runtime.tzdb_version,
+        runtime_tzdb_version=runtime_tzdb_version,
         compatible=not unavailable,
         unavailable_zones=unavailable,
     )

@@ -426,7 +426,9 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
 Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
 error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
 versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
-`runtime.unavailable_zones`.
+`runtime.unavailable_zones`. `runtime.tzdb_version` es la edición de la fuente que usa
+`zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
+`tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
 
 ## 12. Consultar la trazabilidad de unidades de medida
 

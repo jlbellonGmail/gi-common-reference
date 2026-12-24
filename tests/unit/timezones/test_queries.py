@@ -1,5 +1,6 @@
 """Consultas de solo lectura, búsqueda tolerante, fallback y resolución de alias."""
 
+from collections.abc import Sequence
 from typing import Any
 
 from gi_common_reference.timezones.application.queries import (
@@ -13,7 +14,7 @@ from gi_common_reference.timezones.application.queries import (
 )
 from tests.fixtures.countries import country_id
 from tests.fixtures.regions import EN, ES, FR
-from tests.fixtures.timezones import build_snapshot, timezone_id
+from tests.fixtures.timezones import build_snapshot, timezone_id, timezones_default
 from tests.fixtures.timezones_reader import InMemoryTimeZoneReader
 
 GHOST = "00000000-0000-4000-8000-000000000000"
@@ -27,8 +28,7 @@ class FakeRuntime:
     def engine(self) -> str:
         return "fake-runtime"
 
-    @property
-    def tzdb_version(self) -> str | None:
+    def tzdb_version(self, iana_names: Sequence[str] = ()) -> str | None:
         return "2026e-fake"
 
     def available(self, iana_name: str) -> bool:
@@ -159,3 +159,16 @@ def test_publication_metadata_and_runtime_compatibility() -> None:
     empty = reader(None)
     result = get_publication(empty, FakeRuntime())
     assert result.snapshot_version is None and result.catalog_snapshot_version is None
+
+
+def test_runtime_tzdb_version_is_asked_for_the_published_zones() -> None:
+    class RecordingRuntime(FakeRuntime):
+        asked: tuple[str, ...] = ()
+
+        def tzdb_version(self, iana_names: Sequence[str] = ()) -> str | None:
+            self.asked = tuple(iana_names)
+            return None
+
+    runtime = RecordingRuntime()
+    assert get_publication(reader(), runtime).runtime_tzdb_version is None
+    assert sorted(runtime.asked) == sorted(z["iana_name"] for z in timezones_default())

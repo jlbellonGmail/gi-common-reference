@@ -100,6 +100,7 @@ class CatalogState:
     aliases: tuple[AliasRecord, ...] = ()
     associations: tuple[CountryTimeZoneRecord, ...] = ()
     localizations: tuple[LocalizationRecord, ...] = ()
+    tzdb: TzdbInfo | None = None
 
 
 @dataclass(frozen=True)

@@ -132,12 +132,13 @@ class TimeZoneReader(Protocol):
 
 
 class ZoneRuntime(Protocol):
-    """Motor temporal existente (stdlib `zoneinfo`): solo consulta disponibilidad de zonas."""
+    """Motor temporal existente (stdlib `zoneinfo`): solo consulta disponibilidad y origen."""
 
     @property
     def engine(self) -> str: ...
 
-    @property
-    def tzdb_version(self) -> str | None: ...
+    def tzdb_version(self, iana_names: Sequence[str] = ()) -> str | None:
+        """Edición tzdb de la fuente usada para esas zonas, o None si no se puede determinar."""
+        ...
 
     def available(self, iana_name: str) -> bool: ...

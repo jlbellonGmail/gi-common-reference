@@ -85,8 +85,9 @@ class RuntimeInfo(BaseModel):
     engine: str = Field(description="Motor temporal del runtime (p. ej. python-zoneinfo).")
     tzdb_version: str | None = Field(
         description=(
-            "Edición tzdb IANA del runtime si es detectable (tzdata.IANA_VERSION), o null; "
-            "distinta de la versión del paquete de distribución y de tzdb_version del catálogo."
+            "Edición tzdb IANA de la fuente que usa el motor para las zonas active (datos del "
+            "sistema o paquete tzdata), o null si no se puede determinar o hay varias; "
+            "distinta de tzdb_version del catálogo."
         )
     )
     compatible: bool = Field(

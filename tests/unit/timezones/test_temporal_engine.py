@@ -9,12 +9,19 @@ este repositorio; ver specs/010-time-zones/brief.md §Motor temporal):
 - Recurrencia civil diaria 09:00 en America/New_York: 23 h el día de inicio DST y 25 h el de fin.
 """
 
+import importlib
+import sys
+import zoneinfo
+from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
 from gi_common_reference.timezones.infrastructure.runtime import ZoneInfoRuntime
+
+tzdata = importlib.import_module("tzdata")
 
 
 def test_fixed_tzdb_fixture_repeated_hour() -> None:
@@ -67,15 +74,106 @@ def test_civil_recurrence_differs_from_absolute_duration_across_dst() -> None:
 
 
 def test_zone_info_runtime_reports_engine_and_availability() -> None:
-    import importlib
-
-    tzdata = importlib.import_module("tzdata")
     runtime = ZoneInfoRuntime()
     assert runtime.engine == "python-zoneinfo"
-    assert runtime.tzdb_version == getattr(tzdata, "IANA_VERSION", None)
-    assert runtime.tzdb_version != getattr(tzdata, "__version__", runtime.tzdb_version)
     assert runtime.available("America/Argentina/Buenos_Aires") is True
     assert runtime.available("Etc/GMT+3") is True
     assert runtime.available("Not/AZone") is False
     with pytest.raises(ZoneInfoNotFoundError):
         ZoneInfo("Not/AZone")
+
+
+SystemTree = Callable[..., str]
+
+
+@pytest.fixture
+def system_tree(tmp_path: Path) -> Iterator[SystemTree]:
+    """Crea árboles tzdb de sistema sintéticos y los pone en `TZPATH`, en orden de creación."""
+    original = zoneinfo.TZPATH
+    trees: list[str] = []
+    zoneinfo.reset_tzpath(to=[])
+
+    def build(*zones: str, **files: str) -> str:
+        root = tmp_path / f"zoneinfo{len(trees)}"
+        for zone in zones:
+            (root / zone).parent.mkdir(parents=True, exist_ok=True)
+            (root / zone).write_bytes(b"TZif")  # basta con que exista: no se carga
+        for name, text in files.items():
+            (root / name.replace("__", ".").replace("VERSION_", "+VERSION")).write_text(
+                text, encoding="utf-8"
+            )
+        trees.append(str(root))
+        zoneinfo.reset_tzpath(to=trees)
+        return str(root)
+
+    yield build
+    zoneinfo.reset_tzpath(to=original)
+
+
+ZONES = ("America/New_York", "Asia/Kolkata")
+
+
+def test_tzdb_version_without_system_data_is_the_package_edition(
+    system_tree: SystemTree,
+) -> None:
+    runtime = ZoneInfoRuntime()
+    assert runtime.tzdb_version(ZONES) == tzdata.IANA_VERSION
+    assert runtime.tzdb_version() == tzdata.IANA_VERSION
+    assert runtime.tzdb_version(ZONES) != tzdata.__version__
+
+
+@pytest.mark.parametrize(
+    "files",
+    [{"tzdata__zi": "# version 2030z\nR x\n"}, {"VERSION_": "2030z\n"}],
+    ids=["tzdata.zi", "+VERSION"],
+)
+def test_tzdb_version_with_system_data_is_the_system_edition_not_the_package(
+    system_tree: SystemTree, files: dict[str, str]
+) -> None:
+    system_tree("Etc/UTC", *ZONES, **files)
+    runtime = ZoneInfoRuntime()
+    assert tzdata.IANA_VERSION != "2030z"
+    assert runtime.tzdb_version(ZONES) == "2030z"
+    assert runtime.tzdb_version() == "2030z"
+
+
+@pytest.mark.parametrize(
+    "files",
+    [{}, {"tzdata__zi": "# version unknown\n"}, {"tzdata__zi": "R x\n"}],
+    ids=["sin metadatos", "edición no IANA", "sin cabecera"],
+)
+def test_tzdb_version_is_null_when_system_data_does_not_declare_it(
+    system_tree: SystemTree, files: dict[str, str]
+) -> None:
+    system_tree("Etc/UTC", *ZONES, **files)
+    assert ZoneInfoRuntime().tzdb_version(ZONES) is None
+
+
+def test_tzdb_version_follows_tzpath_order_and_is_null_for_mixed_sources(
+    system_tree: SystemTree,
+) -> None:
+    system_tree("America/New_York", tzdata__zi="# version 2030a\n")
+    system_tree(*ZONES, tzdata__zi="# version 2030b\n")
+    runtime = ZoneInfoRuntime()
+    assert runtime.tzdb_version(["America/New_York"]) == "2030a"
+    assert runtime.tzdb_version(["Asia/Kolkata"]) == "2030b"
+    assert runtime.tzdb_version(ZONES) is None
+
+
+def test_tzdb_version_is_null_when_a_zone_falls_back_to_the_package(
+    system_tree: SystemTree,
+) -> None:
+    system_tree("America/New_York", tzdata__zi="# version 2030z\n")
+    runtime = ZoneInfoRuntime()
+    assert runtime.tzdb_version(["America/New_York"]) == "2030z"
+    assert runtime.tzdb_version(["Asia/Kolkata"]) == tzdata.IANA_VERSION
+    assert runtime.tzdb_version(ZONES) is None
+    # una zona que ninguna fuente tiene no cuenta: ya figura en `unavailable_zones`
+    assert runtime.tzdb_version(["America/New_York", "Not/AZone"]) == "2030z"
+
+
+def test_tzdb_version_is_null_without_system_data_nor_package(
+    system_tree: SystemTree, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, "tzdata", None)  # el import falla
+    assert ZoneInfoRuntime().tzdb_version(ZONES) is None

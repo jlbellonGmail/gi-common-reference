@@ -275,3 +275,37 @@ def test_http_contract_end_to_end_with_reader_role(url: str) -> None:
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             with reader_conn.transaction():
                 reader_conn.execute("DELETE FROM reference.timezone")
+
+
+def test_diff_of_v2_over_an_applied_catalog_shows_only_real_changes(
+    url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert incorporate(url, build_snapshot(1)).outcome is Outcome.INCORPORATED
+    before = logical_state(url)
+
+    def diff(document: dict[str, Any]) -> list[str]:
+        capsys.readouterr()
+        code = main(
+            ["diff", "en-memoria.json"],
+            environ={"REFERENCE_DATABASE_URL": url},
+            repository_factory=postgres_time_zones_repository,
+            snapshot_reader=lambda _: document,
+        )
+        assert code == 0
+        return capsys.readouterr().out.splitlines()
+
+    assert diff(build_snapshot(2)) == ["DIFF snapshot_version=2: 0 cambio(s)"]
+    associations = build_snapshot(1)["country_timezones"]
+    associations[0]["source"] = "zone.tab (sintético)"
+    changed = build_snapshot(2, country_timezones=associations)
+    assert diff(changed) == [
+        "DIFF snapshot_version=2: 1 cambio(s)",
+        f"  país-zona    cambio {countries_fx.country_id('AR')} / {timezone_id('ba')}: "
+        "source zone1970.tab (sintético) -> zone.tab (sintético)",
+    ]
+    newer = build_snapshot(2, tzdb={**build_snapshot(1)["tzdb"], "version": "2025c"})
+    assert diff(newer) == [
+        "DIFF snapshot_version=2: 1 cambio(s)",
+        "  tzdb         cambio versión 2025b -> 2025c",
+    ]
+    assert logical_state(url) == before

@@ -703,7 +703,7 @@
               }
             ],
             "title": "Tzdb Version",
-            "description": "Edición tzdb IANA del runtime si es detectable (tzdata.IANA_VERSION), o null; distinta de la versión del paquete de distribución y de tzdb_version del catálogo."
+            "description": "Edición tzdb IANA de la fuente que usa el motor para las zonas active (datos del sistema o paquete tzdata), o null si no se puede determinar o hay varias; distinta de tzdb_version del catálogo."
           },
           "compatible": {
             "type": "boolean",

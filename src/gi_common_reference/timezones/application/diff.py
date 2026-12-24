@@ -10,7 +10,12 @@ from gi_common_reference.timezones.domain.catalog import (
     incoming_from,
     plan_catalog_changes,
 )
-from gi_common_reference.timezones.domain.model import CatalogState, IncomingCatalog, Violation
+from gi_common_reference.timezones.domain.model import (
+    CatalogState,
+    IncomingCatalog,
+    TzdbInfo,
+    Violation,
+)
 from gi_common_reference.timezones.domain.ports import TimeZoneRepository
 from gi_common_reference.timezones.domain.snapshot import evaluate_snapshot
 
@@ -67,12 +72,18 @@ def _lines(incoming: IncomingCatalog, plan: CatalogPlan, current: CatalogState) 
     for alias in plan.new_aliases:
         if (alias.alias.lower(), alias.timezone_id) not in current_aliases:
             lines.append(f"alias        {alias.alias} -> {alias.timezone_id}")
-    old_assoc = {(a.country_id, a.timezone_id) for a in current.associations}
-    new_assoc = {(a.country_id, a.timezone_id) for a in plan.associations}
-    for country_id, timezone_id in sorted(new_assoc - old_assoc):
+    old_assoc = {(a.country_id, a.timezone_id): a.source for a in current.associations}
+    new_assoc = {(a.country_id, a.timezone_id): a.source for a in plan.associations}
+    for country_id, timezone_id in sorted(new_assoc.keys() - old_assoc.keys()):
         lines.append(f"país-zona    alta {country_id} / {timezone_id}")
-    for country_id, timezone_id in sorted(old_assoc - new_assoc):
+    for country_id, timezone_id in sorted(old_assoc.keys() - new_assoc.keys()):
         lines.append(f"país-zona    baja {country_id} / {timezone_id}")
+    for key in sorted(old_assoc.keys() & new_assoc.keys()):
+        if old_assoc[key] != new_assoc[key]:
+            lines.append(
+                f"país-zona    cambio {key[0]} / {key[1]}: "
+                f"source {old_assoc[key]} -> {new_assoc[key]}"
+            )
     old_loc = {(loc.timezone_id, loc.locale_id): loc for loc in current.localizations}
     new_loc = {(loc.timezone_id, loc.locale_id): loc for loc in plan.localizations}
     for key in sorted(new_loc.keys() - old_loc.keys()):
@@ -81,11 +92,35 @@ def _lines(incoming: IncomingCatalog, plan: CatalogPlan, current: CatalogState) 
     for key in sorted(old_loc.keys() - new_loc.keys()):
         lines.append(f"localización baja {key[0]} / {key[1]}")
     for key in sorted(old_loc.keys() & new_loc.keys()):
-        if old_loc[key] != new_loc[key]:
-            lines.append(
-                f"localización cambio {key[0]} / {key[1]}: "
-                f"{old_loc[key].label} -> {new_loc[key].label}"
-            )
-    if incoming.tzdb.version:
-        lines.insert(0, f"tzdb         versión {incoming.tzdb.version} ({incoming.tzdb.profile})")
-    return lines
+        before, after = old_loc[key], new_loc[key]
+        changes = []
+        if before.label != after.label:
+            changes.append(f"label {before.label} -> {after.label}")
+        if before.search_terms != after.search_terms:
+            old_terms, new_terms = list(before.search_terms), list(after.search_terms)
+            changes.append(f"términos {old_terms} -> {new_terms}")
+        if before.source != after.source:
+            changes.append(f"source {before.source} -> {after.source}")
+        if changes:
+            lines.append(f"localización cambio {key[0]} / {key[1]}: " + ", ".join(changes))
+    return _tzdb_lines(current.tzdb, incoming.tzdb) + lines
+
+
+def _tzdb_lines(old: TzdbInfo | None, new: TzdbInfo) -> list[str]:
+    if old is None:
+        return [f"tzdb         alta versión {new.version} ({new.profile})"]
+    changes = []
+    if old.version != new.version:
+        changes.append(f"versión {old.version} -> {new.version}")
+    if old.profile != new.profile:
+        changes.append(f"perfil {old.profile} -> {new.profile}")
+    old_files = {f.name: f.sha256 for f in old.files}
+    new_files = {f.name: f.sha256 for f in new.files}
+    changed = sorted(
+        name
+        for name in old_files.keys() | new_files.keys()
+        if old_files.get(name) != new_files.get(name)
+    )
+    if changed:
+        changes.append("archivos " + ", ".join(changed))
+    return ["tzdb         cambio " + "; ".join(changes)] if changes else []
