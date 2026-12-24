@@ -13,7 +13,10 @@ from gi_common_reference.timezones.domain.ports import (
     TimeZoneView,
 )
 from gi_common_reference.timezones.infrastructure.conninfo import validate_conninfo
-from gi_common_reference.timezones.infrastructure.postgres_repository import publication_from_row
+from gi_common_reference.timezones.infrastructure.postgres_repository import (
+    LATEST_PUBLICATION,
+    publication_from_row,
+)
 
 TIMEZONE_COLUMNS = "timezone_id::text, iana_name, kind, status"
 
@@ -48,11 +51,7 @@ class PostgresTimeZoneSession:
         return None if row is None or row[0] is None else int(row[0])
 
     def publication(self) -> Publication | None:
-        row = self._connection.execute(
-            "SELECT snapshot_version, content_digest, locale_snapshot_version, "
-            "country_snapshot_version, tzdb_version, tzdb_profile, tzdb_files, provenance "
-            "FROM reference.timezone_snapshot ORDER BY snapshot_version DESC LIMIT 1"
-        ).fetchone()
+        row = self._connection.execute(LATEST_PUBLICATION).fetchone()
         return None if row is None else publication_from_row(row)
 
     def locale_exists(self, locale_id: str) -> bool:

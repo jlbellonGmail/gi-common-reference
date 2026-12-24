@@ -2,7 +2,9 @@
 
 Todas las respuestas llevan `snapshot_version`: `{snapshot_version, data}` si hay resultado o
 `{snapshot_version, error}` si no (`null` con el catálogo vacío). Consultas: 200, no encontrado 404,
-entrada inválida 422, falla técnica 503. No hay operaciones de escritura (405).
+entrada inválida 422, falla técnica 503. No hay operaciones de escritura (405). Una ruta desconocida
+(404 `not_found`) o un método no permitido (405 `method_not_allowed`) usan el mismo sobre, con
+`snapshot_version` `null`.
 """
 
 import logging
@@ -13,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from gi_common_reference.timezones.application.queries import (
     DEFAULT_LIMIT,
@@ -386,6 +389,16 @@ def create_api(reader: TimeZoneReader, runtime: ZoneRuntime) -> FastAPI:
     async def invalid_parameter(request: Request, error: RequestValidationError) -> JSONResponse:
         names = sorted({str(part) for item in error.errors() for part in item["loc"][1:]})
         return _error(422, None, "invalid_parameter", f"parámetro inválido: {', '.join(names)}")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
+        code, message = {
+            404: ("not_found", "no encontrado"),
+            405: ("method_not_allowed", "método no permitido"),
+        }.get(error.status_code, ("http_error", "error http"))
+        response = _error(error.status_code, None, code, message)
+        response.headers.update(error.headers or {})  # conserva `Allow` en el 405
+        return response
 
     @app.exception_handler(ReaderUnavailable)
     async def unavailable(request: Request, error: ReaderUnavailable) -> JSONResponse:

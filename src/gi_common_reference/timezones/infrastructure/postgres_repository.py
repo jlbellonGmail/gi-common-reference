@@ -24,6 +24,7 @@ from gi_common_reference.timezones.domain.model import (
     LocalizationRecord,
     Provenance,
     ProvenanceSource,
+    Publication,
     TimeZoneRecord,
     TzdbFile,
     TzdbInfo,
@@ -34,6 +35,13 @@ from gi_common_reference.timezones.infrastructure.conninfo import validate_conni
 LOCK_NAME = "gi-common-reference.timezones.incorporation"
 LOCALES_LOCK_NAME = "gi-common-reference.locales.incorporation"
 COUNTRIES_LOCK_NAME = "gi-common-reference.countries.incorporation"
+
+# Columnas del último snapshot, en el orden que espera `publication_from_row`.
+LATEST_PUBLICATION = (
+    "SELECT snapshot_version, content_digest, locale_snapshot_version, "
+    "country_snapshot_version, tzdb_version, tzdb_profile, tzdb_files, provenance "
+    "FROM reference.timezone_snapshot ORDER BY snapshot_version DESC LIMIT 1"
+)
 
 
 class PostgresTimeZoneRepository:
@@ -110,17 +118,9 @@ class PostgresCatalogView:
                 "FROM reference.timezone_locale ORDER BY timezone_id, locale_id"
             ).fetchall()
         )
-        return CatalogState(timezones, aliases, associations, localizations, self._tzdb())
-
-    def _tzdb(self) -> TzdbInfo | None:
-        row = self._connection.execute(
-            "SELECT tzdb_version, tzdb_profile, tzdb_files FROM reference.timezone_snapshot "
-            "ORDER BY snapshot_version DESC LIMIT 1"
-        ).fetchone()
-        if row is None:
-            return None
-        files = tuple(TzdbFile(str(item["name"]), str(item["sha256"])) for item in row[2])
-        return TzdbInfo(str(row[0]), str(row[1]), files)
+        row = self._connection.execute(LATEST_PUBLICATION).fetchone()
+        publication = None if row is None else publication_from_row(row)
+        return CatalogState(timezones, aliases, associations, localizations, publication)
 
     def locale_catalog(self) -> LocaleCatalog:
         row = self._connection.execute(
@@ -226,9 +226,7 @@ class PostgresTimeZoneTransaction(PostgresCatalogView):
         self._connection.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
 
-def publication_from_row(row: tuple[Any, ...]) -> Any:
-    from gi_common_reference.timezones.domain.model import Publication
-
+def publication_from_row(row: tuple[Any, ...]) -> Publication:
     files = tuple(
         TzdbFile(str(item.get("name", "")), str(item.get("sha256", "")))
         for item in (row[6] or [])

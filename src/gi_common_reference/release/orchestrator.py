@@ -5,6 +5,9 @@ subproceso `python -m <cli>`), así que las reglas, validaciones, transacción y
 `incorporate`/`diff` de ese catálogo (RF-5). Aquí solo se decide qué ejecutar, cuándo parar y qué
 resumir. Cada catálogo es atómico por separado; no hay transacción conjunta (RF-8).
 
+Un catálogo opcional que el release no declara (`Release.omitted`) no se ejecuta: se avisa y figura
+`OMITIDO` en el resumen. Como el release no lo cambia, no vuelve `provisional` a ningún dependiente.
+
 Resultado de un paso (D5 del plan): código de salida de la CLI + prefijo de la primera línea de su
 stdout. Cualquier otra combinación es un error operativo, nunca un éxito supuesto.
 """
@@ -43,6 +46,7 @@ class Status(StrEnum):
     REJECTED = "RECHAZADO"
     ERROR = "ERROR"
     NOT_RUN = "NO EJECUTADO"
+    OMITTED = "OMITIDO"
 
 
 class Integrity(StrEnum):
@@ -154,8 +158,13 @@ def run_release(
     """Ejecuta el release en el orden de `nodes` y devuelve el informe con el código de salida."""
     report = ReleaseReport(mode)
     plan: list[tuple[CatalogNode, SnapshotEntry]] = [
-        (node, entry) for node in nodes for entry in release.entries[node.name]
+        (node, entry) for node in nodes for entry in release.entries.get(node.name, ())
     ]
+    for name in release.omitted:
+        console.warn(
+            f"aviso: el release no declara {name} (catálogo opcional): se omite; no se ejecuta su "
+            "CLI y la base conserva lo que ya tenga de ese catálogo."
+        )
     settled: dict[str, bool] = {node.name: True for node in nodes}  # todo NO-OP hasta ahora
     stopped = False
     for node, entry in plan:
@@ -206,11 +215,13 @@ def run_release(
             report.exit_code = max(report.exit_code, EXIT_REJECTED)
         elif report.integrity is Integrity.ERROR:
             report.exit_code = EXIT_ERROR
-    _summary(nodes, report, console)
+    _summary(nodes, release.omitted, report, console)
     return report
 
 
-def _summary(nodes: Sequence[CatalogNode], report: ReleaseReport, console: Console) -> None:
+def _summary(
+    nodes: Sequence[CatalogNode], omitted: Sequence[str], report: ReleaseReport, console: Console
+) -> None:
     width = max([len(node.name) for node in nodes] + [len("integridad")])
     console.say()
     console.say(f"RESUMEN ({report.mode})")
@@ -220,6 +231,8 @@ def _summary(nodes: Sequence[CatalogNode], report: ReleaseReport, console: Conso
             f"v{s.version} {s.status.value}{' (provisional)' if s.provisional else ''}"
             for s in steps
         )
+        if node.name in omitted:
+            text = f"{Status.OMITTED.value} (opcional; el release no lo declara)"
         console.say(f"  {node.name:<{width}}  {text}")
     console.say(f"  {'integridad':<{width}}  {report.integrity.value}")
     if any(step.provisional for step in report.steps):

@@ -34,6 +34,7 @@ snapshots); ningún módulo anterior importa `timezones`.
 | D9 | `TimeZoneLocale` opcional, sin CLDR ni política de locales obligatorios; localizaciones nuevas requieren locale existente/activo. | RF-8, D-2 |
 | D10 | Diff de solo lectura reutiliza el plan puro; imprime altas/cambios/relaciones. | RF-11 |
 | D11 | Aceptación local con Postgres + Alembic + CLIs subproceso + API compuesta con `reference_reader` y evidencia sha256; sin UI nueva. | CA-10 |
+| D12 | Transición del release: `OPTIONAL_CATALOGS = {"timezones"}` en `release/manifest.py` es el único lugar. El manifiesto informa `omitted`; el orquestador no los ejecuta, avisa y los resume `OMITIDO`. El orden sigue saliendo del grafo; un omitido no vuelve `provisional` a nadie (el release no lo cambia) y ningún obligatorio depende de él (prueba contra el grafo real). Análisis de compatibilidad en la spec. | RF-24, CA-13 |
 
 ## Datos (migración 0007)
 
@@ -56,6 +57,7 @@ zonas/alias/países, hashes y reconciliación. En esta etapa solo hay fixtures s
 
 `pytest tests/unit/timezones tests/integration/timezones tests/contract/timezones tests/acceptance/test_time_zones_acceptance.py`,
 `python tools/acceptance/time_zones_acceptance.py`, contratos de arquitectura/composición/fronteras,
-`pytest tests/unit/release tests/integration/test_release_incorporation.py`, 006 actualizado,
+`pytest tests/unit/release tests/integration/test_release_incorporation.py` (con y sin `timezones`),
+006 actualizado,
 `ruff format --check .`, `ruff check .`, `mypy`, `sdd validate 010-time-zones`, `hitl --base develop`
 y revisión independiente acotada al diff (`sdd review`).

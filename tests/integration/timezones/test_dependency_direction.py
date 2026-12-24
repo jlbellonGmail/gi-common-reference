@@ -13,6 +13,7 @@ from tests.integration.currencies.test_dependency_direction import (
     edges,
     targets,
 )
+from tests.integration.units.test_dependency_direction import SUBDIVISIONS
 
 ROOT = Path(__file__).resolve().parents[3]
 UNITS = {
@@ -41,7 +42,7 @@ def test_timezones_depends_only_on_locales_and_countries(conn: psycopg.Connectio
 
 
 def test_no_earlier_catalog_references_timezones(conn: psycopg.Connection) -> None:
-    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS
+    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS | SUBDIVISIONS
     assert not {s for s, t in edges(conn) if t in TIMEZONES and s in older}
     triggers = conn.execute(
         "SELECT c.relname, pg_get_functiondef(t.tgfoid) FROM pg_trigger t "
@@ -54,7 +55,7 @@ def test_no_earlier_catalog_references_timezones(conn: psycopg.Connection) -> No
 
 def test_no_inverse_dependency_exists_in_the_sources() -> None:
     package = ROOT / "src" / "gi_common_reference"
-    for module in ("locales", "regions", "countries", "currencies", "units"):
+    for module in ("locales", "regions", "countries", "currencies", "units", "subdivisions"):
         for path in (package / module).rglob("*.py"):
             text = path.read_text("utf-8")
             assert "gi_common_reference.timezones" not in text, path

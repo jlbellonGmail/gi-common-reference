@@ -95,6 +95,15 @@ class IncomingCatalog:
 
 
 @dataclass(frozen=True)
+class Publication:
+    snapshot_version: int
+    tzdb: TzdbInfo
+    provenance: Provenance
+    locale_snapshot_version: int
+    country_snapshot_version: int
+
+
+@dataclass(frozen=True)
 class CatalogState:
     """Estado vigente del catálogo Time Zones."""
 
@@ -102,7 +111,7 @@ class CatalogState:
     aliases: tuple[AliasRecord, ...] = ()
     associations: tuple[CountryTimeZoneRecord, ...] = ()
     localizations: tuple[LocalizationRecord, ...] = ()
-    tzdb: TzdbInfo | None = None
+    publication: Publication | None = None  # metadatos publicados del último snapshot
 
 
 @dataclass(frozen=True)
@@ -128,15 +137,6 @@ class CountryInfo:
 class CountryCatalog:
     snapshot_version: int | None
     countries: tuple[CountryInfo, ...] = ()
-
-
-@dataclass(frozen=True)
-class Publication:
-    snapshot_version: int
-    tzdb: TzdbInfo
-    provenance: Provenance
-    locale_snapshot_version: int
-    country_snapshot_version: int
 
 
 Document = dict[str, Any]

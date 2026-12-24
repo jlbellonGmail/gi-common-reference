@@ -252,7 +252,9 @@ def test_the_timezones_declaration_is_enforced_for_static_imports(tmp_path: Path
     assert "public contract" in output and "timezones/interfaces/http" in output
 
 
-@pytest.mark.parametrize("other", ["locales", "regions", "countries", "currencies", "units"])
+@pytest.mark.parametrize(
+    "other", ["locales", "regions", "countries", "currencies", "units", "subdivisions"]
+)
 def test_timezones_cannot_reach_other_catalogs_internals(tmp_path: Path, other: str) -> None:
     project = sample_project(tmp_path, "")
     source = project / TIMEZONES / "domain" / "uses_other.py"
@@ -261,3 +263,17 @@ def test_timezones_cannot_reach_other_catalogs_internals(tmp_path: Path, other: 
     output = result.stdout + result.stderr
     assert result.returncode == 1, output
     assert f"{other}/interfaces/http" in output
+
+
+@pytest.mark.parametrize(
+    "other", ["locales", "regions", "countries", "currencies", "units", "subdivisions"]
+)
+def test_other_catalogs_cannot_reach_timezones_internals(tmp_path: Path, other: str) -> None:
+    """CA-11: ningún catálogo anterior depende de Time Zones."""
+    project = sample_project(tmp_path, "")
+    source = project / "src" / "gi_common_reference" / other / "domain" / "uses_timezones.py"
+    source.write_text("from ...timezones.domain import model\n", encoding="utf-8")
+    result = run_check(project)
+    output = result.stdout + result.stderr
+    assert result.returncode == 1, output
+    assert "timezones/interfaces/http" in output

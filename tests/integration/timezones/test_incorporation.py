@@ -308,6 +308,13 @@ def test_diff_of_v2_over_an_applied_catalog_shows_only_real_changes(
         "DIFF snapshot_version=2: 1 cambio(s)",
         "  tzdb         cambio versión 2025b -> 2025c",
     ]
+    provenance = build_snapshot(1)["provenance"]
+    provenance["sources"][0]["retrieved_at"] = "2026-12-24"
+    assert diff(build_snapshot(2, provenance=provenance)) == [
+        "DIFF snapshot_version=2: 1 cambio(s)",
+        "  procedencia  cambio zones / tzdb sintético (zones): "
+        "retrieved_at 2026-12-17 -> 2026-12-24",
+    ]
     assert logical_state(url) == before
 
 
@@ -367,12 +374,16 @@ def test_new_association_with_an_inactive_country_is_rejected_atomically(
     assert "está inactive" in capsys.readouterr().err
 
 
-def test_published_association_is_kept_after_its_country_becomes_inactive(url: str) -> None:
+def test_published_association_is_kept_after_its_country_becomes_inactive(
+    url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
     assert incorporate(url, build_snapshot(1)).outcome is Outcome.INCORPORATED
     published = logical_state(url)["country_timezone"]
     retire_country(url, "CA")
     v2 = build_snapshot(2, country_snapshot_version=2)
+    capsys.readouterr()
     assert run_diff(url, v2) == 0
+    assert "dependencia  cambio country_snapshot_version 1 -> 2" in capsys.readouterr().out
     result = incorporate(url, v2)
     assert result.outcome is Outcome.INCORPORATED, result.violations
     assert sorted(logical_state(url)["country_timezone"], key=str) == sorted(published, key=str)

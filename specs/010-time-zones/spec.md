@@ -63,7 +63,8 @@ transiciones ni motor temporal, no se crea UI nueva.
   resueltos, versiones de dependencias válidas y digest recalculado; se clasifica A/B/C/D.
   `tzdb.profile` SHALL ser `tzdb-iana-v1`: la incorporación y `diff` SHALL rechazar cualquier otro.
 - RF-10. La incorporación SHALL ser atómica e idempotente; zonas y alias publicados nunca se borran.
-- RF-11. `diff` SHALL mostrar cambios sin escribir.
+- RF-11. `diff` SHALL mostrar cambios sin escribir, incluidos los de los metadatos publicados en
+  `/version`: tzdb, procedencia y versiones vigentes de Locale y Countries.
 - RF-12. La publicación SHALL distinguir versión del catálogo (`snapshot_version`) de versión tzdb
   (`tzdb.version`) y del motor temporal; la compatibilidad se calcula contra el runtime (`engine`,
   `runtime.tzdb_version`, `compatible`, `unavailable_zones`).
@@ -85,7 +86,9 @@ transiciones ni motor temporal, no se crea UI nueva.
   IANA con `label_fallback=true`, `label_source=null`; un locale inválido/inexistente es 422
   (`invalid_locale_id` / `unknown_locale`).
 - RF-20. Todos los contratos SHALL ser de solo lectura (405 en escritura), con sobre
-  `{snapshot_version, data|error}`, códigos estables y 503 para falla técnica.
+  `{snapshot_version, data|error}`, códigos estables y 503 para falla técnica. Una ruta desconocida
+  bajo `/v1/time-zones` (404 `not_found`) y un método no permitido (405 `method_not_allowed`) usan
+  el mismo sobre, con `snapshot_version` `null`.
 - RF-21. El contrato de autocompletado SHALL documentarse sin UI nueva: un campo Zona horaria, país
   como filtro, detección del navegador solo como sugerencia (nunca inferencia silenciosa con varias
   opciones), sin prometer búsqueda por ciudades arbitrarias y cualquier offset mostrado debe indicar
@@ -95,6 +98,14 @@ transiciones ni motor temporal, no se crea UI nueva.
   esperados independientes del código probado.
 - RF-23. Consumidores de lectura SHALL tener solo `SELECT`; el cargador SHALL tener permisos mínimos;
   `anon`, `authenticated` y `PUBLIC` no acceden al schema `reference`.
+- RF-24. Hasta que PREP publique Time Zones (etapa E3), `timezones` SHALL ser opcional en un release
+  completo (spec 007). Un `index.json` que no lo declare SHALL aceptarse en `release incorporate` y
+  `release diff`: se avisa que se omite, no se ejecuta su CLI ni se toca su catálogo en la base y el
+  resumen lo muestra `OMITIDO`. Declarado, SHALL validarse e incorporarse como los demás (una
+  declaración vacía o inválida es un error, no una omisión). Los otros seis catálogos SHALL seguir
+  siendo obligatorios y uno fuera del grafo SHALL rechazarse. La opcionalidad SHALL declararse en un
+  solo lugar (`OPTIONAL_CATALOGS` en `release/manifest.py`), sin depender de `--graph`. Modifica
+  RF-2 y RF-12 de la spec 007 solo para este catálogo.
 
 ## Criterios de aceptación
 
@@ -116,6 +127,10 @@ transiciones ni motor temporal, no se crea UI nueva.
   alias → FK desde un consumidor de prueba → lector sin escritura; evidencia reproducible.
 - CA-11. Ausencia de dependencias inversas (arquitectura, imports, triggers y FKs); grafo actualizado.
 - CA-12. `ruff format --check`, `ruff check`, `mypy` strict y `sdd validate 010-time-zones` en verde.
+- CA-13. Con el grafo real: un release sin `timezones` incorpora y previsualiza los otros seis (exit
+  0, aviso y `OMITIDO`); con `timezones` lo incorpora; sin un obligatorio o con un catálogo
+  desconocido sale con 2 sin escribir; un release posterior que lo agrega da `NO-OP` en lo anterior
+  e incorpora Time Zones. Pruebas unitarias y de integración.
 
 ## Decisiones de diseño
 
@@ -152,6 +167,27 @@ transiciones ni motor temporal, no se crea UI nueva.
   atómica. La derivación de zonas y alias de D-1 es responsabilidad de PREP: Reference no recibe las
   tablas tzdb y no puede verificarla.
   *Decisión humana (responsable, comunicada por el coordinador), tras la revisión independiente.*
+- D-9. `timezones` es opcional en un release hasta que PREP lo publique (E3), y solo él (RF-24). Sin
+  esta excepción, agregar el módulo al grafo exigía a todo release un catálogo que PREP todavía no
+  publica.
+  *Decisión humana (responsable, comunicada por el coordinador), tras la revisión independiente.*
+
+## Compatibilidad del contrato del release
+
+Afecta el contrato entre PREP (`catalogs/index.json`) y `release incorporate|diff` (spec 007).
+
+- **Release sin `timezones`** (los publicados hasta E3): se procesa como antes de 010, con los
+  mismos códigos de salida; se agregan un aviso en `stderr` y la línea `OMITIDO` del resumen. No
+  requiere la migración 0007 ni modifica datos de Time Zones ya incorporados.
+- **Release con `timezones`:** requiere la migración 0007 y un `reference` que incluya 010. Una
+  versión anterior lo rechaza como catálogo desconocido (salida 2, sin escribir), así que PREP no
+  debe publicarlo hasta que 010 esté desplegada donde se cargue.
+- **Migración de datos:** ninguna.
+- **Fin de la transición:** cuando PREP publique Time Zones (E3), quitarlo de `OPTIONAL_CATALOGS`
+  con sus pruebas y documentación. Desde entonces un release sin `timezones` se rechaza; es un
+  cambio de contrato y requiere decisión humana explícita.
+- **Fuera de esta excepción:** `subdivisions` (009) es obligatorio. Un release que no lo declare,
+  como v1.0.0, se rechaza con o sin 010.
 
 ## Casos límite y no-objetivos
 

@@ -475,7 +475,9 @@ El snapshot lo produce PREP según `contracts/time-zones-snapshot.v1.schema.json
 En la etapa Reference el ejemplo `contracts/time-zones-snapshot.v1.example.json` es sintético y no
 productivo; requiere Locale y Countries ya incorporados. `incorporate` y `diff` rechazan un
 `tzdb.profile` distinto de `tzdb-iana-v1` y una asociación país-zona nueva con un país `inactive` (las
-vigentes se conservan aunque el país haya pasado a `inactive`).
+vigentes se conservan aunque el país haya pasado a `inactive`). `diff` muestra además lo que
+cambiaría en `/v1/time-zones/version`: tzdb, procedencia y versiones de Locale y Countries (las
+vigentes al incorporar).
 
 ```text
 REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
@@ -493,7 +495,9 @@ versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible`
 
 ## 13. Incorporar un release completo
 
-PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Subdivisions v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+
+**Qué catálogos debe declarar.** Obligatorios: `locales`, `regions`, `countries`, `subdivisions`, `currencies` y `units`. `timezones` es **opcional** hasta que PREP lo publique (spec 010, RF-24): si el índice no lo declara, el comando avisa `aviso: el release no declara timezones (catálogo opcional): se omite…`, lo muestra `OMITIDO` en el resumen y no toca ese catálogo; si lo declara, se valida e incorpora como los demás (requiere la migración 0007). Un catálogo que no esté en el grafo se rechaza. El release v1.0.0 es anterior a Administrative Subdivisions y no declara `subdivisions`: este comando lo rechaza (salida 2); sus cinco catálogos se cargan con las CLIs individuales (secciones 4, 5, 7, 9 y 11).
 
 PowerShell:
 
@@ -515,7 +519,7 @@ unset REFERENCE_DATABASE_URL
 
 Qué hace `incorporate`:
 
-1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare exactamente los catálogos del grafo, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
+1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare los catálogos del grafo y ningún otro, salvo los opcionales que puede omitir, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
 2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → subdivisions → currencies → units → timezones`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 12b, 9, 11 y 12c (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
 3. Se detiene en el primer `RECHAZADO` (con el catálogo y sus violaciones) o error operativo; lo siguiente queda `NO EJECUTADO`.
 4. Si no se detuvo, ejecuta `currencies check-integrity`.
@@ -523,13 +527,13 @@ Qué hace `incorporate`:
 
 | Código de salida | Significado |
 |---|---|
-| 0 | cada snapshot `INCORPORADO` o `NO-OP`, e `INTEGRO` |
+| 0 | cada snapshot declarado `INCORPORADO` o `NO-OP`, e `INTEGRO` (un opcional omitido no cambia el código) |
 | 1 | `RECHAZADO` en un catálogo (se detiene) o `INTEGRIDAD VIOLADA` |
 | 2 | error operativo: variable ausente, índice o grafo inválidos, `sha256` distinto, falla de una CLI o de la base |
 
 **No hay una transacción conjunta.** Cada catálogo es atómico por separado (lo garantiza su CLI); si el release se detiene en Countries, Locales y Regions quedan incorporados. El comando es idempotente: corregida la causa, volver a ejecutarlo da `NO-OP` en lo ya incorporado y continúa con lo pendiente. Lo mismo tras un corte de conexión.
 
-**`diff` no escribe.** Ejecuta `diff` en Countries, Subdivisions, Currencies, Units y Time Zones y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
+**`diff` no escribe.** Ejecuta `diff` en Countries, Subdivisions, Currencies, Units y Time Zones (si el release lo declara) y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
 
 **Banderas.** Siguen siendo package-data de Countries (ver «Banderas» en la sección 7): este comando **no** las copia. Copiar los SVG de la carpeta `assets` del índice (`catalogs/countries/country-snapshot.v1.flags`) a `src/gi_common_reference/countries/assets/flags/` y reinstalar el paquete es tarea del mantenedor, antes de incorporar. Si faltan, Countries se rechaza con `RF-49 … el asset no existe en el repositorio` y el comando agrega una nota que lo explica.
 

@@ -6,10 +6,12 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from gi_common_reference.app import (
     belongs_to_time_zones,
+    create_catalog_app,
     openapi_document,
     time_zones_openapi_document,
 )
@@ -34,6 +36,11 @@ def client(
         country_ids={country_id("AR"), country_id("US"), country_id("CA")},
     )
     return TestClient(create_api(reader, runtime or FakeRuntime()), raise_server_exceptions=False)
+
+
+def openapi_unused() -> Any:
+    """Lector o almacén que la prueba nunca llega a usar."""
+    return object()
 
 
 def test_published_openapi_equals_generated_document() -> None:
@@ -124,3 +131,46 @@ def test_tzdata_fallback_used_by_the_runtime_is_a_declared_dependency() -> None:
     # Sin datos de sistema `zoneinfo` depende del paquete: no basta con que llegue como transitiva.
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
     assert "tzdata" in pyproject["project"]["dependencies"]
+
+
+@pytest.mark.parametrize("path", ["/v1/time-zones", "/v1/time-zones/version"])
+@pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
+def test_a_write_is_405_with_the_stable_envelope(method: str, path: str) -> None:
+    response = client().request(method, path, json={})
+    assert response.status_code == 405
+    assert response.json() == {
+        "snapshot_version": None,
+        "error": {"code": "method_not_allowed", "message": "método no permitido"},
+    }
+    assert response.headers["allow"] == "GET"
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/v1/time-zones/", "/v1/time-zones/a/b", "/v1/time-zones/version/extra"],
+)
+def test_an_unknown_route_is_404_with_the_stable_envelope(path: str) -> None:
+    response = client().get(path)
+    assert response.status_code == 404
+    assert response.json() == {
+        "snapshot_version": None,
+        "error": {"code": "not_found", "message": "no encontrado"},
+    }
+
+
+def test_the_composed_app_keeps_the_time_zones_envelope_and_other_catalogs_as_they_were() -> None:
+    reader = InMemoryTimeZoneReader(None, locale_ids=set(), country_ids=set())
+    app = create_catalog_app(
+        openapi_unused(),
+        openapi_unused(),
+        openapi_unused(),
+        openapi_unused(),
+        time_zones_reader=reader,
+        time_zone_runtime=FakeRuntime(),
+    )
+    api = TestClient(app)
+    assert api.post("/v1/time-zones").json()["error"]["code"] == "method_not_allowed"
+    assert api.get("/v1/time-zones/a/b").json()["error"]["code"] == "not_found"
+    # Locale conserva la respuesta por defecto del framework.
+    assert api.post("/v1/locales").json() == {"detail": "Method Not Allowed"}
+    assert api.get("/v1/time-zones-other").json() == {"detail": "Not Found"}

@@ -27,6 +27,9 @@
 - [x] **T9. Documentación y verificación global.** `docs/operacion.md`, `docs/desarrollo.md`, `README.md`, resumen para José Luis, checks `ruff`/`mypy`/pytest/sdd/hitl y revisión independiente acotada al diff. RF-23
   - Done when: `ruff format --check .`, `ruff check .`, `mypy`, suites afectadas, `sdd validate 010-time-zones`, `hitl --base develop` y revisión independiente registradas en `status.md`.
 
+- [x] **T10. Release transitorio y correcciones de la revisión independiente.** `timezones` opcional en el release, sobre de error en 404/405, guardas con `subdivisions`, `diff` de metadatos publicados y `.serena/` ignorado. RF-11, RF-20, RF-24
+  - Done when: `pytest tests/unit/release tests/integration/test_release_incorporation.py tests/unit/timezones tests/contract tests/integration/timezones` PASS; `ruff`, `mypy` y `git diff --check origin/develop` PASS.
+
 ## Roadmap de la etapa
 
 - **E1 Diseño y contratos — PASS** (spec, plan, grafo, esquema, OpenAPI, contrato PREP).

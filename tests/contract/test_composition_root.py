@@ -382,7 +382,7 @@ def test_no_other_catalog_imports_timezones_at_all_in_the_repository() -> None:
         path.relative_to(SOURCE).as_posix()
         for path in sorted(SOURCE.rglob("*.py"))
         if path.relative_to(SOURCE).parts[0]
-        in ("locales", "regions", "countries", "currencies", "units")
+        in ("locales", "regions", "countries", "currencies", "units", "subdivisions")
         and any(_within(name, {TIMEZONES}) for name in internal_imports(path))
     ]
     assert importers == []

@@ -77,6 +77,20 @@ solapamiento, sin ciclos y sin cadenas de `Link`. Con esos datos:
 - La unión de ambas tablas asocia a `NO`, `SE`, `DK` o `IS` dos zonas (la propia, de `zone.tab`, y la
   compartida, de `zone1970.tab`).
 
+## Publicación en un release completo
+
+El release (`catalogs/index.json`, spec 007) declara Time Zones con la clave `timezones` y la misma
+forma que los demás catálogos (`version`, `file` bajo `catalogs/`, `sha256`, `content_digest`).
+
+- **Hasta E3:** `timezones` es opcional (spec RF-24). `release incorporate` y `release diff`
+  aceptan un release sin él, avisan que se omite y siguen con los otros seis, que son obligatorios
+  (incluido `subdivisions`).
+- **Primera publicación:** agregar la clave solo cuando la base de destino tenga la migración 0007 y
+  el código de `reference` incluya 010; una versión anterior la rechaza como catálogo desconocido.
+  Una vez declarado, se valida e incorpora como cualquiera: un rechazo detiene el release.
+- **Después:** Reference quitará la opcionalidad con una decisión explícita; desde entonces todo
+  release debe declarar `timezones`.
+
 ## Compatibilidad y motor temporal
 
 - La versión tzdb del catálogo (`tzdb.version`) es independiente de la versión tzdb del runtime
