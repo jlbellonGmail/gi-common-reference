@@ -232,27 +232,27 @@ def _check_dependency_versions(
 ) -> list[Violation]:
     violations: list[Violation] = []
     if locales.snapshot_version is None:
-        violations.append(Violation("RF-12", "no hay una versión vigente del catálogo Locale"))
+        violations.append(Violation("RF-9", "no hay una versión vigente del catálogo Locale"))
     elif (
         incoming.locale_snapshot_version < 1
         or incoming.locale_snapshot_version > locales.snapshot_version
     ):
         violations.append(
             Violation(
-                "RF-12",
+                "RF-9",
                 f"locale_snapshot_version {incoming.locale_snapshot_version} no es válida "
                 f"(vigente {locales.snapshot_version})",
             )
         )
     if countries.snapshot_version is None:
-        violations.append(Violation("RF-12", "no hay una versión vigente del catálogo Countries"))
+        violations.append(Violation("RF-9", "no hay una versión vigente del catálogo Countries"))
     elif (
         incoming.country_snapshot_version < 1
         or incoming.country_snapshot_version > countries.snapshot_version
     ):
         violations.append(
             Violation(
-                "RF-12",
+                "RF-9",
                 f"country_snapshot_version {incoming.country_snapshot_version} no es válida "
                 f"(vigente {countries.snapshot_version})",
             )
@@ -437,9 +437,13 @@ def _check_associations(
                     f"la asociación país-zona apunta a timezone_id inexistente {item.timezone_id}",
                 )
             )
-        if not item.source.strip():
+        if not item.source.strip() or item.source != item.source.strip():
             violations.append(
-                Violation("RF-7", "cada asociación país-zona debe declarar su procedencia")
+                Violation(
+                    "RF-7",
+                    f"{item.timezone_id}: la procedencia de la asociación país-zona está vacía "
+                    "o tiene espacios en los bordes",
+                )
             )
     for (country_id, timezone_id), count in seen.items():
         if count > 1:
@@ -492,9 +496,13 @@ def _check_localizations(
             violations.append(
                 Violation("RF-8", f"{item.timezone_id}: label vacío o con espacios en los bordes")
             )
-        if not item.source.strip():
+        if not item.source.strip() or item.source != item.source.strip():
             violations.append(
-                Violation("RF-8", f"{item.timezone_id}: la localización debe declarar su fuente")
+                Violation(
+                    "RF-8",
+                    f"{item.timezone_id}: fuente de la localización vacía o con espacios en los "
+                    "bordes",
+                )
             )
         terms = Counter(item.search_terms)
         for term in item.search_terms:

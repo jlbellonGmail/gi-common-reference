@@ -10,6 +10,10 @@
   `tzdb-iana-v1` (ver `entrega-prep.md`), descargar/verificar tzdb oficial, construir el snapshot
   completo, validar unicidad/resolución de alias y emitir el release con `sha256`/`content_digest`.
   No se modificó PREP ni se descargó tzdb en esta ejecución.
-- **E4. Importación y aceptación integrada — PENDING.** Incorporar el paquete mundial en un entorno
+  **Condición:** antes de publicar datos mundiales, decisión humana sobre `Iceland` (hoy alias de
+  `Africa/Abidjan`) y sobre los alias irreversibles (p. ej. `Atlantic/Jan_Mayen` ->
+  `Europe/Berlin`): el destino de un alias publicado es inmutable.
+- **E4. Importación y aceptación integrada — PENDING.** Requiere antes resolver el costo por pedido
+  de `/version` (`status.md`, «Pendiente obligatorio antes de E4»). Incorporar el paquete mundial en un entorno
   (gi-dev/desa) con revisión humana, verificar volumen/compatibilidad con el motor temporal del
   despliegue y ejecutar aceptación transversal con consumidores reales de Agendas, Pagos y Vigencia.

@@ -33,7 +33,7 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 ### T2 - Migración 0007 y privilegios (done)
 - `migrations/versions/0007_time_zones.py` (`down_revision = 0006`): 5 tablas, constraints de formato/estado, índices únicos
   case-insensitive, triggers de inmutabilidad y disjunción canónico/alias, FKs a Locale y Countries,
-  `downgrade 0005`, grants condicionales; `docs/operacion.md` bloque `runbook:grants` actualizado.
+  `downgrade 0006`, grants condicionales; `docs/operacion.md` bloque `runbook:grants` actualizado.
 - `pytest tests/integration/timezones/test_migration_0006.py` (hoy `test_migration_0007.py`): 7
   passed en la ronda original.
 - `pytest tests/integration/test_runbook.py tests/integration/units/test_runbook_units.py`: PASS
@@ -378,16 +378,59 @@ Subdivisions.
   `release incorporate` y `diff` lo rechazan con o sin 010. Fuera de la excepción decidida.
 - `/version` y las columnas de `timezone_snapshot` llevan las versiones de Locale y Countries
   vigentes al incorporar; las declaradas en el documento quedan en `artifact`.
-- El dominio rotula las versiones de dependencias inválidas como `RF-12` (la spec las pide en RF-9)
-  y una constraint no mapeada como `RNF-4`, que la spec 010 no define.
+- El dominio rotulaba las versiones de dependencias inválidas como `RF-12` y una constraint no
+  mapeada como `RNF-4`; corregido a RF-9 y RF-10 (ver «Cuatro observaciones»).
 - La spec 007 no se editó: su RF-2 y RF-12 quedan modificados por RF-24 de 010.
+
+## Cuatro observaciones: fuente recortada, códigos, downgrade y `/version`
+
+**Pendientes de revisión independiente**; el Builder no las aprueba.
+
+1. **`source` con espacios en los bordes:** el dominio lo rechaza en asociaciones (RF-7) y
+   localizaciones (RF-8), así que `diff` coincide con `incorporate`. Schema y migración sin cambios.
+2. **Códigos:** versiones de Locale/Countries inválidas o sin versión vigente pasan de `RF-12` a
+   `RF-9`; una constraint no mapeada pasa de `RNF-4` a `RF-10`.
+3. **T2:** el downgrade de la migración 0007 es hacia `0006`.
+4. **`/version`:** cada edición tzdb se lee una vez por llamada y, sin datos de sistema, se deja de
+   reparsear zonas para identificar la edición del paquete. Sin caché entre pedidos.
+
+### Medición de `GET /v1/time-zones/version`
+
+`get_publication` en tres pedidos consecutivos (conteos iguales en los tres) con un lector en memoria
+y las zonas reales del runtime, **sin base de datos ni HTTP**; tiempo: mediana de 10 llamadas
+posteriores a la primera, sin instrumentar (mín-máx). «Antes» es `0cbc454`. Los `stat` son los de
+`os.path.isfile` en Linux, no llamadas adicionales.
+
+| Runtime | Momento | Aperturas | `isfile` | Parseos TZif | Tiempo por llamada |
+|---|---|---|---|---|---|
+| Windows 11, Python 3.14.11, paquete `tzdata` 2026e, 598 zonas | antes | 1196 | 0 | 1196 | 11,0 s (8,9-26,2) |
+| Ídem | después | 598 | 0 | 598 | 4,4 s (3,2-5,6) |
+| `python:3.14-slim`, tzdb del sistema 2026f, 486 zonas | antes | 972 (486 de `tzdata.zi`) | 972 | 486 | 448 ms (382-693) |
+| Ídem | después | 487 (1 de `tzdata.zi`) | 972 | 486 | 341 ms (247-478) |
+
+Los tiempos son de un equipo de desarrollo, con dispersión alta: valen como orden de magnitud. No se
+midió el costo de la base, la concurrencia ni un despliegue real.
+
+### Pendiente obligatorio antes de E4
+
+`/version` sigue haciendo en cada pedido, **por zona `active`**, un parseo TZif (`available`;
+`zoneinfo` solo retiene unas pocas instancias) y, con tzdb del sistema, dos `isfile`. El costo crece
+linealmente con el catálogo: con los datos mundiales, cada llamada ocupa un hilo del servicio durante
+los tiempos de la tabla (segundos sin datos de sistema, como en Windows; cientos de ms en el
+contenedor Linux), y es un endpoint de lectura sin caché. Antes de E4 hay que resolverlo (p. ej. una
+caché con invalidación por `snapshot_version` y por cambio de la fuente tzdb, que requiere diseño) y
+medirlo en el despliegue de destino.
 
 ## Etapas y pendientes
 
 - **E1 Diseño y contratos:** PASS.
 - **E2 Implementación Reference y aceptación local:** PASS (fixtures sintéticos; no catálogo mundial).
 - **E3 PREP y paquete mundial versionado:** PENDING (fuera de alcance).
+  - **Condición de E3 (decisión humana, ANTES de publicar datos mundiales):** resolver `Iceland`
+    (con la regla vigente queda alias de `Africa/Abidjan`) y revisar los alias irreversibles (p. ej.
+    `Atlantic/Jan_Mayen` -> `Europe/Berlin`): el destino de un alias publicado es inmutable.
 - **E4 Importación y aceptación integrada:** PENDING (fuera de alcance; sin consumidores reales).
+  Antes: el pendiente obligatorio de `/version` (ver «Cuatro observaciones»).
 - **Decisiones humanas:** revisar/aprobar el diff y el merge; aprobar el resto del perfil
   `tzdb-iana-v1` (ver «Por confirmar») y la
   política de alias inmutable/renombre con alias; decidir si E3 incluye localizaciones `es` opcionales.

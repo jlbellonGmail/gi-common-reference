@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
+from gi_common_reference.timezones.infrastructure import runtime as runtime_module
 from gi_common_reference.timezones.infrastructure.runtime import ZoneInfoRuntime
 
 tzdata = importlib.import_module("tzdata")
@@ -170,6 +171,42 @@ def test_tzdb_version_is_null_when_a_zone_falls_back_to_the_package(
     assert runtime.tzdb_version(ZONES) is None
     # una zona que ninguna fuente tiene no cuenta: ya figura en `unavailable_zones`
     assert runtime.tzdb_version(["America/New_York", "Not/AZone"]) == "2030z"
+
+
+def test_each_system_edition_is_read_once_per_call_and_never_cached_between_calls(
+    system_tree: SystemTree, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = system_tree(*ZONES, tzdata__zi="# version 2030a\n")
+    read: list[str] = []
+    original = runtime_module._system_edition
+
+    def counting(directory: str) -> str | None:
+        read.append(directory)
+        return original(directory)
+
+    monkeypatch.setattr(runtime_module, "_system_edition", counting)
+    runtime = ZoneInfoRuntime()
+    assert runtime.tzdb_version(ZONES) == "2030a"
+    assert read == [root]
+    Path(root, "tzdata.zi").write_text("# version 2030b\n", encoding="utf-8")
+    assert runtime.tzdb_version(ZONES) == "2030b"
+    assert read == [root, root]
+
+
+def test_tzdb_version_loads_only_one_package_zone_per_call(
+    system_tree: SystemTree, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loaded: list[str] = []
+    runtime = ZoneInfoRuntime()
+    original = runtime.available
+
+    def counting(iana_name: str) -> bool:
+        loaded.append(iana_name)
+        return original(iana_name)
+
+    monkeypatch.setattr(runtime, "available", counting)
+    assert runtime.tzdb_version(["Not/AZone", *ZONES]) == tzdata.IANA_VERSION
+    assert loaded == ["Not/AZone", ZONES[0]]
 
 
 def test_tzdb_version_is_null_without_system_data_nor_package(

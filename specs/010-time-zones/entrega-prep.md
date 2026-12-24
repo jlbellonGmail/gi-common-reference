@@ -26,8 +26,10 @@ Campos raíz obligatorios:
   PREP, `iana_name` oficial, `kind` (`geographic` | `fixed_offset`), `status` (`active` | `inactive`).
 - `aliases`: todos los alias (`alias`, `timezone_id` destino directo canónico). Sin cadenas/ciclos,
   sin colisión con nombres canónicos, sin alias nuevos para nombres canónicos publicados.
-- `country_timezones`: asociaciones (`country_id` real de Countries, `timezone_id`, `source`).
-- `localizations`: opcional; `{timezone_id, locale_id real de Locale, label, search_terms[], source}`.
+- `country_timezones`: asociaciones (`country_id` real de Countries, `timezone_id`, `source` sin
+  espacios en los bordes).
+- `localizations`: opcional; `{timezone_id, locale_id real de Locale, label, search_terms[], source}`;
+  `label`, términos y `source` sin espacios en los bordes.
   Sin CLDR obligatorio; no atribuir traducciones a IANA.
 
 ## Fuentes y perfil `tzdb-iana-v1`
@@ -76,6 +78,13 @@ solapamiento, sin ciclos y sin cadenas de `Link`. Con esos datos:
   canónicos. El destino de un alias publicado es inmutable: conviene confirmarlo antes de publicar.
 - La unión de ambas tablas asocia a `NO`, `SE`, `DK` o `IS` dos zonas (la propia, de `zone.tab`, y la
   compartida, de `zone1970.tab`).
+
+### Condición para E3: decisión humana sobre alias irreversibles
+
+**Antes de publicar datos mundiales** una persona debe decidir sobre `Iceland` (con la regla vigente
+queda alias de `Africa/Abidjan`) y revisar los demás alias irreversibles (p. ej.
+`Atlantic/Jan_Mayen` -> `Europe/Berlin`): el destino de un alias publicado es inmutable. PREP no debe
+publicar el paquete mundial sin esa decisión registrada.
 
 ## Publicación en un release completo
 

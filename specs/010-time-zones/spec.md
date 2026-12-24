@@ -52,12 +52,13 @@ transiciones ni motor temporal, no se crea UI nueva.
   nombre anterior queda como alias del mismo `timezone_id`.
 - RF-6. La resolución de un alias SHALL ser directa y determinista al `timezone_id` canónico; NO SHALL
   haber cadenas, ciclos ni alias igual al nombre canónico.
-- RF-7. `CountryTimeZone` SHALL tener combinación única, FK a Countries y procedencia no vacía; un
+- RF-7. `CountryTimeZone` SHALL tener combinación única, FK a Countries y procedencia (`source`)
+  no vacía y sin espacios en los bordes; un
   país inexistente SHALL rechazar el snapshot. Una asociación nueva respecto de la vigente con un
   país `inactive` SHALL rechazarlo; una vigente se admite aunque su país haya pasado a `inactive`.
 - RF-8. `TimeZoneLocale` SHALL ser opcional, único por par, con `locale_id` existente en Locale (y
-  `active` para altas nuevas), `label` y términos recortados, y fuente explícita. No se exige CLDR ni
-  locales obligatorios.
+  `active` para altas nuevas), `label`, términos y fuente explícita (`source`) no vacíos y sin
+  espacios en los bordes. No se exige CLDR ni locales obligatorios.
 - RF-9. Cada snapshot SHALL declarar `tzdb.version`, `tzdb.profile`, archivos con `sha256`, procedencia
   por rol (`zones`, `aliases`, y `country_associations`/`localizations` cuando correspondan), conflictos
   resueltos, versiones de dependencias válidas y digest recalculado; se clasifica A/B/C/D.

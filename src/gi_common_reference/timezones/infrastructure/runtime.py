@@ -26,14 +26,21 @@ class ZoneInfoRuntime:
         Sigue el orden de `zoneinfo`: cada zona sale del primer directorio de `TZPATH` que la
         tenga y, si ninguno la tiene, del paquete `tzdata`. None si la fuente no declara su
         edición o si las zonas salen de ediciones distintas.
+
+        Cada edición se lee una sola vez por llamada y no se guarda entre llamadas.
         """
-        editions: set[str | None] = set()
+        directories: set[str] = set()
+        from_package = False
         for name in iana_names or (_PROBE_ZONE,):
             directory = _system_directory(name)
             if directory is not None:
-                editions.add(_system_edition(directory))
-            elif self.available(name):
-                editions.add(_package_edition())
+                directories.add(directory)
+            elif not from_package:
+                # Con una zona del paquete ya alcanza: las demás no cambian el resultado.
+                from_package = self.available(name)
+        editions = {_system_edition(directory) for directory in directories}
+        if from_package:
+            editions.add(_package_edition())
         return editions.pop() if len(editions) == 1 else None
 
     def available(self, iana_name: str) -> bool:

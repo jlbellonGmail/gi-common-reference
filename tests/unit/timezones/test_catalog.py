@@ -1,11 +1,18 @@
 """Validación pura del catálogo Time Zones y clasificación A/B/C/D."""
 
-from typing import Any
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any, cast
 
 import pytest
 
-from gi_common_reference.timezones.application.incorporate import RULE_BY_CONSTRAINT
+from gi_common_reference.timezones.application.incorporate import (
+    RULE_BY_CONSTRAINT,
+    Outcome,
+    incorporate_snapshot,
+)
 from gi_common_reference.timezones.domain.catalog import incoming_from, plan_catalog_changes
+from gi_common_reference.timezones.domain.errors import ConstraintRejected
 from gi_common_reference.timezones.domain.model import (
     CatalogState,
     CountryCatalog,
@@ -13,6 +20,7 @@ from gi_common_reference.timezones.domain.model import (
     LocaleCatalog,
     LocaleInfo,
 )
+from gi_common_reference.timezones.domain.ports import TimeZoneRepository
 from gi_common_reference.timezones.domain.snapshot import (
     Classification,
     HistoricalSnapshot,
@@ -197,6 +205,16 @@ def test_status_change_is_an_update_and_kind_is_immutable() -> None:
     assert "RF-4" in rules(plan(build_snapshot(timezones=zones), current=current))
 
 
+@pytest.mark.parametrize("source", [" zone1970.tab", "zone1970.tab ", "zone1970.tab\t"])
+def test_a_source_with_surrounding_whitespace_is_rejected(source: str) -> None:
+    associations = associations_default()
+    associations[0]["source"] = source
+    assert rules(plan(build_snapshot(country_timezones=associations))) == {"RF-7"}
+    localizations = localizations_default()
+    localizations[0]["source"] = source
+    assert rules(plan(build_snapshot(localizations=localizations))) == {"RF-8"}
+
+
 def test_country_associations_validated_and_zone_without_country_allowed() -> None:
     associations = associations_default()
     associations.append({**associations[0]})
@@ -271,9 +289,25 @@ def test_tzdb_and_provenance_metadata_are_required() -> None:
 def test_missing_dependency_snapshots_or_future_versions_are_rejected() -> None:
     document = build_snapshot(country_snapshot_version=2)
     result = plan(document, country_catalog=countries())
-    assert "RF-12" in rules(result)
-    result = plan(document, locale_catalog=LocaleCatalog(None, ()))
-    assert "RF-12" in rules(result)
+    assert rules(result) == {"RF-9"}
+    result = plan(build_snapshot(locale_snapshot_version=2))
+    assert rules(result) == {"RF-9"}
+    result = plan(build_snapshot(), locale_catalog=LocaleCatalog(None, ()))
+    assert rules(result) == {"RF-9"}
+    result = plan(build_snapshot(), country_catalog=CountryCatalog(None, ()))
+    assert rules(result) == {"RF-9"}
+
+
+def test_an_unmapped_database_constraint_is_rejected_as_an_incorporation_failure() -> None:
+    class Rejecting:
+        @contextmanager
+        def transaction(self) -> Iterator[Any]:
+            raise ConstraintRejected("constraint_sin_mapa", "23514")
+            yield
+
+    result = incorporate_snapshot(build_snapshot(), cast(TimeZoneRepository, Rejecting()))
+    assert result.outcome is Outcome.REJECTED
+    assert [violation.rule for violation in result.violations] == ["RF-10"]
 
 
 @pytest.mark.parametrize("profile", ["tzdb-iana-v2", "TZDB-IANA-V1", "tzdb-iana-v1 "])

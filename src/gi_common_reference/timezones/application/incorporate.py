@@ -87,7 +87,7 @@ def incorporate_snapshot(
             tx.replace_localizations(plan.localizations)
             tx.check_constraints()
     except ConstraintRejected as error:
-        rule = RULE_BY_CONSTRAINT.get(error.constraint or "", "RNF-4")
+        rule = RULE_BY_CONSTRAINT.get(error.constraint or "", "RF-10")
         message = f"la base de datos rechazó el estado final del catálogo: {error}"
         return IncorporationResult(Outcome.REJECTED, version, (Violation(rule, message),))
     return IncorporationResult(
