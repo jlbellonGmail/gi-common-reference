@@ -1,4 +1,4 @@
-"""Aceptación transversal 006: los cinco catálogos (001–005) juntos, caja negra.
+"""Aceptación transversal 006+009+010: los siete catálogos (001–006, 009 y 010), caja negra.
 
 Sistema real: Postgres 16 descartable (testcontainers), migraciones con `alembic` como subproceso,
 cada catálogo incorporado con SU CLI (subproceso) en el orden del grafo de dependencias, y la API
@@ -36,6 +36,7 @@ from tests.acceptance.cross_module_support import (
 from tests.fixtures import countries as countries_fx
 from tests.fixtures import currencies as currencies_fx
 from tests.fixtures import regions as regions_fx
+from tests.fixtures import subdivisions as subdivisions_fx
 from tests.fixtures import timezones as timezones_fx
 from tests.fixtures import units as units_fx
 
@@ -45,7 +46,7 @@ EN, ES, FR = regions_fx.EN, regions_fx.ES, regions_fx.FR
 GHOST = "00000000-0000-4000-8000-000000000000"
 # Rechazo por dependencia ausente (texto de las CLIs de 002–005).
 MISSING_DEPENDENCY = re.compile(
-    r"RF-\d+: (el catálogo .* no tiene ningún snapshot|no hay una versión vigente)"
+    r"(?:RF|CA)-\d+: (el catálogo .* no tiene ningún snapshot|no hay una versión vigente)"
 )
 GRAPH_DATA: dict[str, Any] = json.loads(GRAPH.read_text("utf-8"))
 MODULES: dict[str, Any] = GRAPH_DATA["modules"]
@@ -55,6 +56,7 @@ OPENAPI = {
     "countries": ("/v1/openapi/countries.json", "countries-api.v1.openapi.json"),
     "currencies": ("/v1/openapi/currencies.json", "currencies-api.v1.openapi.json"),
     "units": ("/v1/openapi/units.json", "units-api.v1.openapi.json"),
+    "subdivisions": ("/v1/openapi/subdivisions.json", "subdivisions-api.v1.openapi.json"),
     "timezones": ("/v1/openapi/time-zones.json", "time-zones-api.v1.openapi.json"),
 }
 
@@ -140,12 +142,12 @@ def enable_logins(stack: ReferenceStack) -> None:
 def test_01_migrations_reach_head_and_every_reference_is_global(
     reference_stack: ReferenceStack,
 ) -> None:
-    """CA-1: head = 0005; cada tabla tiene un único módulo dueño; ninguna lleva `tenant_id`;
+    """CA-1: head = 0007; cada tabla tiene un único módulo dueño; ninguna lleva `tenant_id`;
     `anon`/`authenticated`/`PUBLIC` no tienen privilegios; `reference_reader` solo lee."""
     stack = reference_stack
     current = stack.alembic("current")
     assert current.returncode == 0, current.stderr
-    assert "0006 (head)" in current.stdout + current.stderr
+    assert "0007 (head)" in current.stdout + current.stderr
 
     with psycopg.connect(stack.admin_url) as conn:
         tables = {
@@ -221,6 +223,7 @@ def test_02_dependency_graph_matches_the_real_system(reference_stack: ReferenceS
         "0004": "0003",
         "0005": "0004",
         "0006": "0005",
+        "0007": "0006",
     }
 
     architecture = json.loads((ROOT / "architecture.json").read_text("utf-8"))
@@ -249,10 +252,10 @@ def test_02_dependency_graph_matches_the_real_system(reference_stack: ReferenceS
     )
 
 
-def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
+def test_03_all_seven_catalogs_incorporated_in_order_and_diff_does_not_write(
     reference_stack: ReferenceStack,
 ) -> None:
-    """CA-3: las cinco CLIs incorporaron v1 (exit 0) en orden; `diff` de cada v1 no escribe."""
+    """CA-3: las siete CLIs incorporaron v1 (exit 0) en orden; `diff` de cada v1 no escribe."""
     stack = reference_stack
     incorporations = [c for c in stack.evidence.commands if " incorporate " in c["command"]][
         : len(ORDER)
@@ -277,13 +280,14 @@ def test_03_all_five_catalogs_incorporated_in_order_and_diff_does_not_write(
             "countries": "country_snapshot",
             "currencies": "currency_snapshot",
             "units": "unit_snapshot",
+            "subdivisions": "subdivision_snapshot",
             "timezones": "timezone_snapshot",
         }[module]
         assert counts[snapshot_table] == 1, (module, counts)
 
 
 def test_04_reincorporating_every_catalog_is_idempotent(reference_stack: ReferenceStack) -> None:
-    """CA-4: reenviar los cinco snapshots idénticos es un no-op (exit 0, dump idéntico)."""
+    """CA-4: reenviar los siete snapshots idénticos es un no-op (exit 0, dump idéntico)."""
     stack = reference_stack
     before = stack.fingerprint()
     for module, document in snapshots().items():
@@ -307,6 +311,11 @@ def test_05_consumers_navigate_across_catalogs_through_the_public_api(
     assert argentina["country_id"] == countries_fx.country_id("AR")
     assert argentina["region_id"] == regions_fx.region_id("019")
     assert argentina["subregion_id"] == regions_fx.subregion_id("419")
+
+    status, body = stack.get(f"/v1/subdivisions?country_id={argentina['country_id']}")
+    assert status == 200, body
+    assert {item["iso_code"] for item in data(body)} >= {"AR-B", "AR-C"}
+    assert data(body)[0]["country_id"] == argentina["country_id"]
 
     status, body = stack.get(f"/v1/regions/{argentina['region_id']}")
     assert status == 200, body
@@ -428,6 +437,27 @@ def test_07_cross_module_references_are_validated_on_incorporation(
         ],
     )
     region_ids = [regions_fx.region_id(k) for k in ("002", "019", "142")]
+    ghost_country_subdivision = subdivisions_fx.seal(
+        {
+            **subdivisions_fx.snapshot_v1(),
+            "snapshot_version": 2,
+            "subdivisions": [
+                (
+                    {**subdivisions_fx.subdivision("ar-b"), "country_id": GHOST}
+                    if item["subdivision_id"] == subdivisions_fx.subdivision_id("ar-b")
+                    else item
+                )
+                for item in subdivisions_fx.snapshot_v1()["subdivisions"]
+            ],
+        }
+    )
+    future_countries_subdivision = subdivisions_fx.seal(
+        {
+            **subdivisions_fx.snapshot_v1(),
+            "snapshot_version": 2,
+            "country_snapshot_version": 2,
+        }
+    )
     ghost_locale_region = countries_fx.regions_snapshot(
         2,
         region_names=[
@@ -443,6 +473,13 @@ def test_07_cross_module_references_are_validated_on_incorporation(
         ("currencies", future_countries, "currency-future-countries.json", "RF-41"),
         ("units", ghost_locale_unit, "units-ghost-locale.json", GHOST),
         ("regions", ghost_locale_region, "regions-ghost-locale.json", GHOST),
+        ("subdivisions", ghost_country_subdivision, "subdivisions-ghost-country.json", GHOST),
+        (
+            "subdivisions",
+            future_countries_subdivision,
+            "subdivisions-future-countries.json",
+            "CA-1",
+        ),
     )
     for module, document, name, reason in cases:
         rejected = stack.incorporate(module, document, name)
@@ -483,6 +520,15 @@ FOREIGN_KEYS = (
     ("currencies → locales", "currency_locale", {"locale_id": GHOST}),
     ("units → locales", "unit_locale", {"locale_id": GHOST}),
     ("units → locales", "quantity_kind_locale", {"locale_id": GHOST}),
+    ("subdivisions → locales", "subdivision_locale", {"locale_id": GHOST}),
+    (
+        "subdivisions → countries",
+        "subdivision",
+        {
+            "subdivision_id": "6f1f9a3c-0000-4000-8000-000000000002",
+            "country_id": GHOST,
+        },
+    ),
     ("timezones locales", "timezone_locale", {"locale_id": GHOST}),
     ("timezones countries", "country_timezone", {"country_id": GHOST}),
     (
@@ -523,6 +569,10 @@ def test_08_the_database_protects_cross_module_integrity(reference_stack: Refere
         ("DELETE FROM reference.country WHERE country_id = %s", countries_fx.country_id("AR")),
         ("DELETE FROM reference.currency WHERE currency_id = %s", currencies_fx.currency_id("USD")),
         ("DELETE FROM reference.unit WHERE unit_id = %s", units_fx.unit_id("kg")),
+        (
+            "DELETE FROM reference.subdivision WHERE subdivision_id = %s",
+            subdivisions_fx.subdivision_id("ar-b"),
+        ),
         ("DELETE FROM reference.timezone WHERE timezone_id = %s", timezones_fx.timezone_id("ny")),
     ):
         error = attempt(statement, [target])
@@ -547,7 +597,7 @@ def test_09_runtime_enforces_the_dependency_order(blank_stack: ReferenceStack) -
     documents = snapshots()
     empty = stack.fingerprint()
     assert all(value.startswith("0:") for value in empty.values())
-    for module in ("regions", "countries", "currencies", "units", "timezones"):
+    for module in ("regions", "countries", "currencies", "units", "subdivisions", "timezones"):
         early = stack.incorporate(module, documents[module], f"early-{module}.json")
         assert early.returncode != 0, (module, early.stdout, early.stderr)
         assert "Traceback" not in early.stderr, (module, early.stderr)
@@ -563,7 +613,7 @@ def test_09_runtime_enforces_the_dependency_order(blank_stack: ReferenceStack) -
     partial = stack.incorporate("currencies", documents["currencies"], "k-early.json")
     assert partial.returncode == 1, (partial.stdout, partial.stderr)
     assert "RF-40: no hay una versión vigente del catálogo Countries" in partial.stderr
-    for module in ("countries", "currencies", "units", "timezones"):
+    for module in ("countries", "subdivisions", "currencies", "units", "timezones"):
         done = stack.incorporate(module, documents[module], f"{module}.json")
         assert done.returncode == 0, (module, done.stdout, done.stderr)
 
@@ -597,6 +647,7 @@ def test_10_the_api_is_read_only_and_roles_are_least_privilege(
         "/v1/currencies",
         "/v1/units",
         "/v1/quantity-kinds",
+        "/v1/subdivisions",
         "/v1/time-zones",
     ):
         for method in ("POST", "PUT", "PATCH", "DELETE"):
@@ -609,6 +660,7 @@ def test_10_the_api_is_read_only_and_roles_are_least_privilege(
             "UPDATE reference.country SET calling_code = '0'",
             "INSERT INTO reference.currency_snapshot DEFAULT VALUES",
             "TRUNCATE reference.unit",
+            "UPDATE reference.subdivision SET status = 'inactive'",
         ):
             with pytest.raises(errors.InsufficientPrivilege):
                 with conn.transaction():

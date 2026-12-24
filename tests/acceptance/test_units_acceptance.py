@@ -593,21 +593,19 @@ def test_14_the_closed_modules_were_not_modified_by_005_ca17(units_stack: UnitsS
         "tests/contract/test_layer_imports.py",
         "tests/contract/test_module_contract.py",
     }
-    # 010 (Time Zones) agrega un sexto catálogo y la migración 0006. Estas pruebas compartidas
-    # enumeran los catálogos, la cabeza de Alembic o el total de pasos del release y se actualizan
-    # solo por eso. `integration/conftest.py` y `test_migration_0005.py` fijan en 0005 la prueba de
-    # downgrade de Units, y las dos aceptaciones de 004/005 declaran esta lista. Las garantías
-    # sobre producto, contratos y migraciones de 001-004 no cambian.
+    # 010 (Time Zones) agrega el séptimo catálogo y la migración 0007. Frente a `origin/develop`
+    # (que ya incluye 009) estas pruebas compartidas enumeran los catálogos, la cabeza de Alembic o
+    # el total de pasos del release y se actualizan solo por eso; las dos aceptaciones de 004/005
+    # declaran esta lista. Las garantías sobre producto, contratos y migraciones de las specs
+    # anteriores no cambian.
     spec_010_test_updates = {
         "tests/acceptance/cross_module_support.py",
         "tests/acceptance/test_cross_module_acceptance.py",
         "tests/acceptance/test_currency_acceptance.py",
         "tests/acceptance/test_units_acceptance.py",
-        "tests/integration/conftest.py",
         "tests/integration/test_migration_role.py",
         "tests/integration/test_release_incorporation.py",
         "tests/integration/units/test_dependency_direction.py",
-        "tests/integration/units/test_migration_0005.py",
         "tests/unit/release/helpers.py",
         "tests/unit/release/test_cli.py",
         "tests/unit/release/test_graph.py",

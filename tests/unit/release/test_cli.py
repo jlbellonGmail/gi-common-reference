@@ -80,8 +80,11 @@ def test_a_valid_release_runs_each_cli_and_never_prints_the_url(
     captured = capsys.readouterr()
     assert code == 0
     assert {args[0] for _, args in runner.calls} == {command, "check-integrity"}
-    assert "6 snapshot(s) verificados" in captured.out
-    assert "locales → regions → countries → currencies → units → timezones" in captured.out
+    assert "7 snapshot(s) verificados" in captured.out
+    assert (
+        "locales → regions → countries → subdivisions → currencies → units → timezones"
+        in captured.out
+    )
     assert "muy-secreta" not in captured.out + captured.err and URL not in captured.out
 
 

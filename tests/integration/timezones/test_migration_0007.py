@@ -1,4 +1,4 @@
-"""Migración 0006 (Time Zones): constraints, triggers, privilegios y downgrade."""
+"""Migración 0007 (Time Zones): constraints, triggers, privilegios y downgrade."""
 
 import uuid
 from typing import Any
@@ -6,6 +6,7 @@ from typing import Any
 import psycopg
 import pytest
 from alembic import command
+from alembic.script import ScriptDirectory
 from psycopg import errors, sql
 
 from tests.conftest import alembic_config
@@ -285,16 +286,63 @@ def test_privileges_reader_and_loader(base: psycopg.Connection) -> None:
             base.execute("DELETE FROM reference.timezone")
 
 
-def test_downgrade_0005_and_upgrade_head(database_url: str) -> None:
+def objects_outside_time_zones(conn: psycopg.Connection) -> dict[str, Any]:
+    """Todo lo que no es de Time Zones: columnas, funciones, constraints, triggers, índices y
+    privilegios (incluye los objetos de Administrative Subdivisions)."""
+    queries = {
+        "columns": "SELECT table_name, column_name, data_type FROM information_schema.columns "
+        "WHERE table_schema = 'reference' AND table_name !~ 'timezone' ORDER BY 1, 2",
+        "functions": "SELECT proname FROM pg_proc "
+        "WHERE pronamespace = 'reference'::regnamespace AND proname !~ '^tz_' ORDER BY 1",
+        "constraints": "SELECT conrelid::regclass::text, conname FROM pg_constraint "
+        "WHERE connamespace = 'reference'::regnamespace "
+        "AND conrelid::regclass::text !~ 'timezone' ORDER BY 1, 2",
+        "triggers": "SELECT c.relname, t.tgname FROM pg_trigger t "
+        "JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal "
+        "AND c.relnamespace = 'reference'::regnamespace AND c.relname !~ 'timezone' ORDER BY 1, 2",
+        "indexes": "SELECT tablename, indexdef FROM pg_indexes "
+        "WHERE schemaname = 'reference' AND tablename !~ 'timezone' ORDER BY 1, 2",
+        "table_grants": "SELECT grantee, table_name, privilege_type "
+        "FROM information_schema.role_table_grants "
+        "WHERE table_schema = 'reference' AND table_name !~ 'timezone' ORDER BY 1, 2, 3",
+        "column_grants": "SELECT grantee, table_name, column_name, privilege_type "
+        "FROM information_schema.column_privileges "
+        "WHERE table_schema = 'reference' AND table_name !~ 'timezone' ORDER BY 1, 2, 3, 4",
+    }
+    return {name: conn.execute(query).fetchall() for name, query in queries.items()}
+
+
+def test_downgrade_to_0006_removes_only_the_time_zones_objects(database_url: str) -> None:
     config = alembic_config(database_url)
-    command.downgrade(config, "0005")
     with psycopg.connect(database_url, autocommit=True) as conn:
-        assert conn.execute("SELECT to_regclass('reference.timezone')").fetchone() == (None,)
-        assert conn.execute("SELECT to_regclass('reference.unit_snapshot')").fetchone() == (
-            "reference.unit_snapshot",
+        before = objects_outside_time_zones(conn)
+    command.downgrade(config, "0006")
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        for table in COLUMNS:
+            assert conn.execute("SELECT to_regclass(%s)", [f"reference.{table}"]).fetchone() == (
+                None,
+            )
+        assert conn.execute(
+            "SELECT count(*) FROM pg_proc WHERE pronamespace = 'reference'::regnamespace "
+            "AND proname ~ '^tz_'"
+        ).fetchone() == (0,)
+        assert conn.execute("SELECT to_regclass('reference.subdivision')").fetchone() == (
+            "reference.subdivision",
         )
-    command.upgrade(config, "head")
-    with psycopg.connect(database_url, autocommit=True) as conn:
+        assert objects_outside_time_zones(conn) == before  # 0001-0006 intactos
         assert conn.execute("SELECT version_num FROM reference.alembic_version").fetchone() == (
             "0006",
         )
+    command.upgrade(config, "head")
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        assert objects_outside_time_zones(conn) == before
+        assert conn.execute("SELECT version_num FROM reference.alembic_version").fetchone() == (
+            "0007",
+        )
+
+
+def test_migration_0007_follows_0006() -> None:
+    script = ScriptDirectory.from_config(alembic_config("postgresql://x/y"))
+    revision = script.get_revision("0007")
+    assert revision is not None and revision.down_revision == "0006"
+    assert script.get_heads() == ["0007"]

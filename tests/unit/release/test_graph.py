@@ -27,6 +27,7 @@ def test_the_repository_graph_gives_the_documented_order_and_clis() -> None:
     assert tuple(node.name for node in nodes) == ORDER
     assert all(node.cli == f"gi_common_reference.{node.name}.interfaces.cli" for node in nodes)
     assert dict((n.name, n.depends_on) for n in nodes)["currencies"] == ("locales", "countries")
+    assert dict((n.name, n.depends_on) for n in nodes)["subdivisions"] == ("locales", "countries")
 
 
 def test_another_valid_order_in_the_graph_changes_the_order() -> None:
@@ -36,6 +37,7 @@ def test_another_valid_order_in_the_graph_changes_the_order() -> None:
         "units",
         "regions",
         "countries",
+        "subdivisions",
         "currencies",
         "timezones",
     ]
@@ -48,6 +50,7 @@ def test_a_dependency_after_its_dependent_is_refused() -> None:
         "locales",
         "countries",
         "regions",
+        "subdivisions",
         "currencies",
         "units",
         "timezones",

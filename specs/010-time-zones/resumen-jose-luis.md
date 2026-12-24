@@ -1,6 +1,6 @@
 # Resumen para José Luis — Time Zones (REFE-08, etapa Reference)
 
-- **Qué quedó:** módulo `timezones` completo en Reference (snapshot v1, migración 0006, dominio,
+- **Qué quedó:** módulo `timezones` completo en Reference (snapshot v1, migración 0007, dominio,
   incorporación/diff, API de solo lectura `/v1/time-zones*`, grafo actualizado con dependencias
   `locales` + `countries`), con fixtures sintéticos y ejemplo sellado no productivo.
 - **Contratos clave:** identidad estable `timezone_id` separada del nombre IANA; alias sin cadenas y

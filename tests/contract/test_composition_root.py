@@ -24,8 +24,17 @@ REGIONS = f"{PACKAGE}.regions"
 COUNTRIES = f"{PACKAGE}.countries"
 CURRENCIES = f"{PACKAGE}.currencies"
 UNITS = f"{PACKAGE}.units"
+SUBDIVISIONS = f"{PACKAGE}.subdivisions"
 TIMEZONES = f"{PACKAGE}.timezones"
-CATALOGS = ("locales", "regions", "countries", "currencies", "units", "timezones")
+CATALOGS = (
+    "locales",
+    "regions",
+    "countries",
+    "currencies",
+    "units",
+    "subdivisions",
+    "timezones",
+)
 PUBLIC = f"{LOCALES}.interfaces.http"
 PUBLIC_SURFACES = {f"{PACKAGE}.{catalog}.interfaces.http" for catalog in CATALOGS}
 ANCESTORS = {PACKAGE} | {
@@ -67,6 +76,12 @@ COMPOSITION_ROOT_MAY_IMPORT = {
     f"{UNITS}.infrastructure.postgres_repository",
     f"{UNITS}.infrastructure.snapshot_reader",
     f"{UNITS}.infrastructure.ucum_reader",
+    f"{SUBDIVISIONS}.domain.policy",
+    f"{SUBDIVISIONS}.domain.ports",
+    f"{SUBDIVISIONS}.infrastructure.policy_reader",
+    f"{SUBDIVISIONS}.infrastructure.postgres_reader",
+    f"{SUBDIVISIONS}.infrastructure.postgres_repository",
+    f"{SUBDIVISIONS}.infrastructure.snapshot_reader",
     f"{TIMEZONES}.domain.ports",
     f"{TIMEZONES}.infrastructure.postgres_reader",
     f"{TIMEZONES}.infrastructure.postgres_repository",

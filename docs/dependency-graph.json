@@ -54,9 +54,23 @@
       ],
       "dependsOn": ["locales"]
     },
+    "subdivisions": {
+      "spec": "009-administrative-subdivisions",
+      "migration": "0006",
+      "cli": "gi_common_reference.subdivisions.interfaces.cli",
+      "tables": [
+        "subdivision_snapshot",
+        "subdivision",
+        "subdivision_locale",
+        "subdivision_alias",
+        "subdivision_coverage",
+        "subdivision_recoding"
+      ],
+      "dependsOn": ["locales", "countries"]
+    },
     "timezones": {
       "spec": "010-time-zones",
-      "migration": "0006",
+      "migration": "0007",
       "cli": "gi_common_reference.timezones.interfaces.cli",
       "tables": [
         "timezone_snapshot",
@@ -68,5 +82,5 @@
       "dependsOn": ["locales", "countries"]
     }
   },
-  "incorporationOrder": ["locales", "regions", "countries", "currencies", "units", "timezones"]
+  "incorporationOrder": ["locales", "regions", "countries", "subdivisions", "currencies", "units", "timezones"]
 }

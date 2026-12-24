@@ -3,8 +3,8 @@
 - [x] **T1. Especificación, roadmap y contrato de entrega a PREP.** Brief, spec, plan, roadmap E1-E4, grafo actualizado y `entrega-prep.md`. RF-9, RF-13
   - Done when: `spec.md`, `plan.md`, `brief.md`, `roadmap.md` y `entrega-prep.md` existen; el grafo declara `timezones` con dependencias `locales` y `countries`; `sdd validate 010-time-zones` PASS.
 
-- [x] **T2. Migración 0006 y privilegios.** Tablas, constraints, triggers, FKs a Locale/Countries, grants mínimos, `downgrade 0005` y bloque `runbook:grants`. RF-1, RF-3, RF-4, RF-7, RF-8, RF-23
-  - Done when: `pytest tests/integration/timezones/test_migration_0006.py tests/integration/test_runbook.py` PASS; `reference_reader` solo SELECT y `anon`/`authenticated`/`PUBLIC` sin acceso.
+- [x] **T2. Migración 0007 y privilegios.** Tablas, constraints, triggers, FKs a Locale/Countries, grants mínimos, `downgrade 0006` y bloque `runbook:grants`. RF-1, RF-3, RF-4, RF-7, RF-8, RF-23
+  - Done when: `pytest tests/integration/timezones/test_migration_0007.py tests/integration/test_runbook.py` PASS; `reference_reader` solo SELECT y `anon`/`authenticated`/`PUBLIC` sin acceso.
 
 - [x] **T3. Contrato de snapshot, digest, schema y ejemplo sintético.** Schema empaquetado/publicado, ejemplo sellado, lector JSON Schema, fixture builder sintético. RF-9
   - Done when: `pytest tests/unit/timezones/test_snapshot_contract.py tests/contract/timezones/test_time_zones_snapshot_contract.py` PASS; schema publicado = empaquetado y ejemplo sellado no productivo.
@@ -30,6 +30,6 @@
 ## Roadmap de la etapa
 
 - **E1 Diseño y contratos — PASS** (spec, plan, grafo, esquema, OpenAPI, contrato PREP).
-- **E2 Implementación Reference y aceptación local — PASS** (migración 0006, módulo, pruebas, aceptación local con fixtures sintéticos).
+- **E2 Implementación Reference y aceptación local — PASS** (migración 0007, módulo, pruebas, aceptación local con fixtures sintéticos).
 - **E3 PREP y paquete mundial versionado — PENDING** (fuera de alcance: no se modificó PREP ni se descargó tzdb; contrato y perfil `tzdb-iana-v1` documentados en `entrega-prep.md`).
 - **E4 Importación y aceptación integrada — PENDING** (no hay catálogo mundial ni módulos Agendas/Pagos/Vigencia reales).

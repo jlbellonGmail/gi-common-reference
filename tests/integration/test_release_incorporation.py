@@ -23,11 +23,20 @@ from tests.acceptance import cross_module_support as cross
 from tests.fixtures import countries as countries_fx
 
 ROOT = Path(__file__).resolve().parents[2]
-ORDER = ("locales", "regions", "countries", "currencies", "units", "timezones")
+ORDER = (
+    "locales",
+    "regions",
+    "countries",
+    "subdivisions",
+    "currencies",
+    "units",
+    "timezones",
+)
 SNAPSHOT_TABLES = {
     "locales": "locale_snapshot",
     "regions": "region_snapshot",
     "countries": "country_snapshot",
+    "subdivisions": "subdivision_snapshot",
     "currencies": "currency_snapshot",
     "units": "unit_snapshot",
     "timezones": "timezone_snapshot",
@@ -159,6 +168,7 @@ def test_the_release_stops_at_the_first_rejection_and_resumes_after_fixing_it(
         "locales": "v1 INCORPORADO",
         "regions": "v1 INCORPORADO",
         "countries": "v1 RECHAZADO",
+        "subdivisions": "v1 NO EJECUTADO",
         "currencies": "v1 NO EJECUTADO",
         "units": "v1 NO EJECUTADO",
         "timezones": "v1 NO EJECUTADO",
@@ -174,6 +184,7 @@ def test_the_release_stops_at_the_first_rejection_and_resumes_after_fixing_it(
         "locales": "v1 NO-OP",
         "regions": "v1 NO-OP",
         "countries": "v1 INCORPORADO",
+        "subdivisions": "v1 INCORPORADO",
         "currencies": "v1 INCORPORADO",
         "units": "v1 INCORPORADO",
         "timezones": "v1 INCORPORADO",
@@ -204,9 +215,15 @@ def test_diff_writes_nothing_and_reports_noop_once_incorporated(url: str, tmp_pa
     assert table["locales"] == table["regions"] == "v1 SIN DIFF"
     assert all(
         table[c].endswith("(provisional)")
-        for c in ("countries", "currencies", "units", "timezones")
+        for c in ("countries", "subdivisions", "currencies", "units", "timezones")
     )
-    assert started(preview.stdout) == ["countries", "currencies", "units", "timezones"]
+    assert started(preview.stdout) == [
+        "countries",
+        "subdivisions",
+        "currencies",
+        "units",
+        "timezones",
+    ]
 
     assert release(url, "incorporate", str(catalogs)).returncode == 0
     state = snapshots_in(url)
@@ -216,6 +233,7 @@ def test_diff_writes_nothing_and_reports_noop_once_incorporated(url: str, tmp_pa
         "locales": "v1 SIN DIFF",
         "regions": "v1 SIN DIFF",
         "countries": "v1 NO-OP",
+        "subdivisions": "v1 NO-OP",
         "currencies": "v1 NO-OP",
         "units": "v1 NO-OP",
         "timezones": "v1 NO-OP",

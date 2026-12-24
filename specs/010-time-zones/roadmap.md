@@ -2,7 +2,7 @@
 
 - **E1. Diseño y contratos — PASS (esta ejecución).** Brief integral, spec, plan, modelo de datos,
   grafo de dependencias/relaciones, contrato de snapshot v1, OpenAPI v1, contrato de entrega a PREP.
-- **E2. Implementación Reference y aceptación local — PASS (esta ejecución).** Migración 0006,
+- **E2. Implementación Reference y aceptación local — PASS (esta ejecución).** Migración 0007,
   módulo `timezones`, CLI `incorporate|diff`, API de solo lectura, fixtures sintéticos mínimos,
   pruebas unitarias/integración/contrato/aceptación local con evidencia reproducible. Sin catálogo
   mundial.

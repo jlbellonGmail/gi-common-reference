@@ -1,6 +1,13 @@
 # Aceptación transversal 006 — evidencia
 
-Caja negra de los cinco catálogos juntos: Postgres 16 descartable (testcontainers), `alembic upgrade head` como subproceso, cada catálogo incorporado con **su CLI** en el orden `locales → regions → countries → currencies → units`, y la API real (uvicorn, rol `reference_reader`) por HTTP. Todos los procesos corren con el guard de red de 004. Datos sintéticos, deterministas y no productivos (`tests/fixtures/*`).
+Caja negra de los catálogos juntos: Postgres 16 descartable (testcontainers), `alembic upgrade head` como subproceso, cada catálogo incorporado con **su CLI** en el orden del grafo (`locales → regions → countries → subdivisions → currencies → units` desde la spec 009), y la API real (uvicorn, rol `reference_reader`) por HTTP. Todos los procesos corren con el guard de red de 004. Datos sintéticos, deterministas y no productivos (`tests/fixtures/*`).
+
+> **Nota histórica (spec 009):** los archivos de `acceptance/cross-module/evidence/` y las
+> cifras de 5 catálogos/head `0005` son la línea base original de la spec 006. La spec 009
+> extiende el grafo y la prueba a 6 catálogos/head `0006`; la re-ejecución de la aceptación
+> transversal actualizada (29 passed, 6 catálogos) está registrada en
+> `specs/009-administrative-subdivisions/status.md` y en `acceptance/subdivisions/README.md`.
+> La spec 010 la amplía a 7 catálogos/head `0007` (orden terminado en `units → timezones`).
 
 Reproducir (Docker en ejecución):
 

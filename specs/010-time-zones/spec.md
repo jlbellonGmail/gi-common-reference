@@ -99,8 +99,8 @@ transiciones ni motor temporal, no se crea UI nueva.
 ## Criterios de aceptación
 
 - CA-1. Schema publicado = empaquetado; ejemplo sellado con digest y procedencia sintética.
-- CA-2. Migración 0006 reproducible: constraints, unicidad, alias sin colisión, FK a Countries/Locale,
-  inmutabilidad, sin offsets/DST, privilegios y `downgrade 0005`/`upgrade head`.
+- CA-2. Migración 0007 reproducible: constraints, unicidad, alias sin colisión, FK a Countries/Locale,
+  inmutabilidad, sin offsets/DST, privilegios y `downgrade 0006`/`upgrade head`.
 - CA-3. Unicidad de zonas y alias (incluida case-insensitive) y alias que no pueden ser canónicos.
 - CA-4. Incorporación válida, no-op idempotente, rechazos atómicos (país/locale inexistente, omisión,
   cambio de destino de alias, digest adulterado, perfil no soportado, asociación nueva con país
@@ -143,7 +143,9 @@ transiciones ni motor temporal, no se crea UI nueva.
   navegador) es solo sugerencia a validar contra el catálogo; no se infiere si hay varias zonas.
 - D-7. Numeración: se reserva `010-time-zones` (001-009 ocupadas/colisión con divisiones
   administrativas 009); no existe mecanismo de reserva transaccional, por lo que el número se valida
-  contra `specs/` y `docs/dependency-graph.json` en la rama aislada.
+  contra `specs/` y `docs/dependency-graph.json` en la rama aislada. Con 009 mergeada en `develop`
+  (`0006_subdivisions`), la migración de Time Zones se renumera a `0007` (`down_revision = 0006`).
+  *Decisión humana (responsable, comunicada por el coordinador) al autorizar la integración.*
 
 - D-8. Reference hace cumplir en la incorporación y en `diff` el perfil `tzdb-iana-v1` (RF-9; también
   fijado en el schema) y rechaza asociaciones país-zona nuevas con país `inactive` (RF-7), de forma
@@ -167,5 +169,5 @@ transiciones ni motor temporal, no se crea UI nueva.
 
 Suites `tests/unit/timezones`, `tests/integration/timezones`, `tests/contract/timezones`,
 `tests/acceptance/test_time_zones_acceptance.py`, `tools/acceptance/time_zones_acceptance.py`,
-contratos de arquitectura/fronteras, 006/007 actualizados al grafo de seis módulos, `ruff`, `mypy`,
+contratos de arquitectura/fronteras, 006/007 actualizados al grafo de siete módulos, `ruff`, `mypy`,
 `sdd validate 010-time-zones`, `hitl --base develop` y revisión independiente acotada al diff.

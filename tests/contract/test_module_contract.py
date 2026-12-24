@@ -28,6 +28,8 @@ CURRENCIES_PUBLIC = ["src/gi_common_reference/currencies/interfaces/http"]
 CURRENCIES = "src/gi_common_reference/currencies"
 UNITS_PUBLIC = ["src/gi_common_reference/units/interfaces/http"]
 UNITS = "src/gi_common_reference/units"
+SUBDIVISIONS_PUBLIC = ["src/gi_common_reference/subdivisions/interfaces/http"]
+SUBDIVISIONS = "src/gi_common_reference/subdivisions"
 TIMEZONES_PUBLIC = ["src/gi_common_reference/timezones/interfaces/http"]
 TIMEZONES = "src/gi_common_reference/timezones"
 
@@ -69,6 +71,15 @@ def test_architecture_json_limits_the_public_surface_of_units_to_interfaces_http
     assert contract["modules"]["units"] == {"path": UNITS, "public": UNITS_PUBLIC}
 
 
+def test_architecture_json_limits_the_public_surface_of_subdivisions_to_interfaces_http() -> None:
+    contract: dict[str, Any] = json.loads((ROOT / "architecture.json").read_text(encoding="utf-8"))
+    assert contract["modules"]["subdivisions"] == {
+        "path": SUBDIVISIONS,
+        "public": SUBDIVISIONS_PUBLIC,
+    }
+    assert (ROOT / SUBDIVISIONS_PUBLIC[0]).with_suffix(".py").is_file()
+
+
 def test_architecture_json_limits_the_public_surface_of_timezones_to_interfaces_http() -> None:
     contract: dict[str, Any] = json.loads((ROOT / "architecture.json").read_text(encoding="utf-8"))
     assert contract["modules"]["timezones"] == {
@@ -89,7 +100,7 @@ def sample_project(tmp_path: Path, consumer_source: str) -> Path:
     (tmp_path / "architecture.json").write_text(
         (ROOT / "architecture.json").read_text(encoding="utf-8"), encoding="utf-8"
     )
-    for module in (MODULE, REGIONS, COUNTRIES, CURRENCIES, UNITS, TIMEZONES):
+    for module in (MODULE, REGIONS, COUNTRIES, CURRENCIES, UNITS, SUBDIVISIONS, TIMEZONES):
         for name in ("domain", "application", "infrastructure", "interfaces"):
             layer = tmp_path / module / name
             layer.mkdir(parents=True)
@@ -113,7 +124,8 @@ def test_the_declaration_is_enforced_for_static_imports_inside_the_repository(
 
 
 @pytest.mark.parametrize(
-    "module", ["locales", "regions", "countries", "currencies", "units", "timezones"]
+    "module",
+    ["locales", "regions", "countries", "currencies", "units", "subdivisions", "timezones"],
 )
 def test_importing_the_public_surface_is_allowed(tmp_path: Path, module: str) -> None:
     project = sample_project(tmp_path, f"from ..{module}.interfaces import http\n")

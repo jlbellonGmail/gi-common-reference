@@ -117,6 +117,7 @@ def test_the_first_rejection_stops_the_release_with_exit_1(tmp_path: Path) -> No
     assert report.exit_code == 1 and report.integrity is Integrity.NOT_RUN
     assert statuses(report)[2:] == [
         ("countries", 1, Status.REJECTED, False),
+        ("subdivisions", 1, Status.NOT_RUN, False),
         ("currencies", 1, Status.NOT_RUN, False),
         ("units", 1, Status.NOT_RUN, False),
         ("timezones", 1, Status.NOT_RUN, False),
@@ -124,7 +125,7 @@ def test_the_first_rejection_stops_the_release_with_exit_1(tmp_path: Path) -> No
     assert "[countries v1]   - RF-48: Region inactive" in err
     assert "RECHAZADO en countries v1: el release se detiene" in err
     assert "quedan incorporados" in err
-    assert "currencies  v1 NO EJECUTADO" in out
+    assert "currencies    v1 NO EJECUTADO" in out
     assert "RESULTADO: RECHAZADO (código 1)" in out
 
 
@@ -193,18 +194,19 @@ def test_diff_declares_catalogs_without_diff_and_marks_dependents_provisional(
 ) -> None:
     runner = FakeRunner()
     report, out, _ = run(tmp_path, runner, "diff")
-    assert runner.catalogs() == ["countries", "currencies", "units", "timezones"]
+    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units", "timezones"]
     assert all(args[0] in ("diff", "check-integrity") for _, args in runner.calls)
     assert statuses(report) == [
         ("locales", 1, Status.NO_DIFF, False),
         ("regions", 1, Status.NO_DIFF, False),
         ("countries", 1, Status.DIFF, True),
+        ("subdivisions", 1, Status.DIFF, True),
         ("currencies", 1, Status.DIFF, True),
         ("units", 1, Status.DIFF, True),
         ("timezones", 1, Status.DIFF, True),
     ]
     assert "[locales v1] SIN DIFF: el catálogo no ofrece `diff`" in out
-    assert "countries   v1 DIFF (provisional)" in out
+    assert "countries     v1 DIFF (provisional)" in out
     assert "(provisional: depende de un catálogo que este release todavía no incorporó" in out
     assert report.exit_code == 0
 
@@ -212,7 +214,7 @@ def test_diff_declares_catalogs_without_diff_and_marks_dependents_provisional(
 def test_diff_does_not_stop_and_provisional_rejections_keep_exit_0(tmp_path: Path) -> None:
     runner = FakeRunner({"countries": rejected("RF-n", "Locale no tiene ningún snapshot")})
     report, _, _ = run(tmp_path, runner, "diff")
-    assert runner.catalogs() == ["countries", "currencies", "units", "timezones"]
+    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units", "timezones"]
     assert report.steps[2].status is Status.REJECTED and report.steps[2].provisional
     assert report.exit_code == 0 and report.integrity is Integrity.OK
 
@@ -220,8 +222,8 @@ def test_diff_does_not_stop_and_provisional_rejections_keep_exit_0(tmp_path: Pat
 def test_noop_is_never_provisional(tmp_path: Path) -> None:
     noop = RunOutput(0, NOOP.format(v=1) + ": sin cambios\n", "")
     report, out, _ = run(tmp_path, FakeRunner({"units": noop}), "diff")
-    assert report.steps[4] == report.steps[4].__class__("units", 1, Status.NOOP, False)
-    assert "units       v1 NO-OP" in out
+    assert report.steps[5] == report.steps[5].__class__("units", 1, Status.NOOP, False)
+    assert "units         v1 NO-OP" in out
 
 
 def test_without_diff_in_locales_every_dependent_is_provisional(tmp_path: Path) -> None:
@@ -230,7 +232,7 @@ def test_without_diff_in_locales_every_dependent_is_provisional(tmp_path: Path) 
     runner = FakeRunner({"countries": noop, "currencies": rejected(), "units": rejected()})
     report, _, _ = run(tmp_path, runner, "diff")
     # Locales/Regions no ofrecen diff: todo lo que depende de ellos es provisional.
-    assert [s.provisional for s in report.steps[2:]] == [False, True, True, True]
+    assert [s.provisional for s in report.steps[2:]] == [False, True, True, True, True]
     assert report.exit_code == 0
 
 
