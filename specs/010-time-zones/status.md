@@ -91,19 +91,19 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0 (2 passed);
   evidencia en `acceptance/time-zones/evidence/`:
   - `01-environment.txt` sha256
-    `6ea9e2fa7f3d098ce835b3a7f124aaff269d808992d70bdf007bfee59529a66f`
-    (HEAD de código `2548ed0`, `origin/develop` `ebdfd19`; el commit siguiente solo agrega la
+    `f42bfcc4f5409dd78451a9e542ee5f7dc6f3e0f7de5281a77eaa448105c56e81`
+    (HEAD de código `24b155f`, `origin/develop` `ebdfd19`; el commit siguiente solo agrega la
     evidencia y el estado)
   - `02-inputs-sha256.json` sha256
     `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
   - `03-commands.json` sha256
-    `7e0c8f548547b99e53ddbd69592877747da0a8188cda0cac1de7c38caa0f8384`
+    `61e774a4f30259484ada3c8a2d15cfb540062bf9a066f134f395b2b3a8ef4c01`
   - `04-http-transcripts.json` sha256
     `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
   - `05-acceptance-results.txt` sha256
-    `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
+    `26f272abd8eb918ae29047bc72d60527bafe6f11fa64dc5f5bef924791c6eeec`
   - `06-manifest-sha256.txt` sha256
-    `a6c21dea585e86a24302363dff29993fc5cefffbe8ad90571a29b18ed2e634b2`
+    `594213f0a32172191eb038a08b30f6c2df43f724f62b3636fc84bc9392b78bbc`
   - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
     `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
@@ -420,6 +420,18 @@ los tiempos de la tabla (segundos sin datos de sistema, como en Windows; cientos
 contenedor Linux), y es un endpoint de lectura sin caché. Antes de E4 hay que resolverlo (p. ej. una
 caché con invalidación por `snapshot_version` y por cambio de la fuente tzdb, que requiere diseño) y
 medirlo en el despliegue de destino.
+
+### Verificado sobre `24b155f` (Windows, Python 3.14.11)
+
+- `pytest tests/unit/timezones tests/contract/timezones tests/integration/timezones`:
+  **115 passed**.
+- `ruff format --check .` (466 archivos), `ruff check .`, `mypy` (353 archivos) y `git diff
+  --check`: PASS.
+- `sdd validate 010-time-zones`: PASS.
+- `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia
+  regenerada (sumas en T8).
+- **No ejecutado:** la suite completa (la corre el coordinador), `hitl`, la revisión
+  independiente ni el workflow de GitHub Actions.
 
 ## Etapas y pendientes
 
