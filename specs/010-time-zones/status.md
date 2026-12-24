@@ -87,13 +87,15 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   Countries; ningún catálogo anterior ni trigger lo referencia.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
   `acceptance/time-zones/evidence/`:
-  - `01-environment.txt` sha256 `028403136557496fa7e5a4c51c098eafd7f598b006e722cebc836058fbaa5e69`
-    (HEAD de código `991d836`; el commit siguiente solo agrega esta evidencia y el estado)
+  - `01-environment.txt` sha256 `740c834a7217c706d83be1199aa66d8d9fc26aae5107c6f09e8a589608eaaf9e`
+    (HEAD de código `9a27366`; el commit siguiente solo agrega esta evidencia y el estado)
   - `02-inputs-sha256.json` sha256 `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
-  - `03-commands.json` sha256 `c839acaa2afad8204b0f83476058588762b12e817325788d9678e002bd58750c`
+  - `03-commands.json` sha256 `afb666ebaff742955f64389e247963629c9dfe1860f391ea48e281df54ef28b4`
   - `04-http-transcripts.json` sha256 `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
-  - `05-acceptance-results.txt` sha256 `4d83e73771d38a3caf9e79c7a4d24159da0ceef3fa17513b30a0ee2e135cc050`
-  - `06-manifest-sha256.txt`
+  - `05-acceptance-results.txt` sha256 `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
+  - `06-manifest-sha256.txt` sha256
+    `df969250ddd5b120af858ec95bbb633f79356f21cb2778ad5e9a6a76d77367d7`
+  - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
   búsqueda con país/locale → selección → resolución de alias `US/Eastern` → referencia desde una
   tabla consumidora de prueba con FK real → lector sin permiso de escritura → fallback/errores.
@@ -114,7 +116,34 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   y se restauró a su valor anterior (`feature-009-...`); no se modificó ese worktree.
 - `ruff format --check .` PASS (425 archivos); `ruff check .` PASS; `mypy` strict PASS (320 archivos).
 
+## Hallazgo de validación: suite completa (corregido)
+
+- **Hallazgo:** la suite completa no se había corrido en las rondas anteriores (T9 solo registra
+  subconjuntos). La validación posterior de `da1bcc8` con `pytest -q` dio **3 failed, 3691 passed**
+  (2h15), y `git diff --check origin/develop` fallaba por un espacio final en
+  `01-environment.txt:6`.
+- **Fallos:** `test_downgrade_to_0004_removes_only_the_units_objects` (el downgrade a 0004 también
+  quita 0006) y las guardas `test_14` de Currency y Units (lista de pruebas compartidas).
+- **Corrección (`9a27366`):** la prueba de downgrade se ejecuta sobre `0005`
+  (`tests/integration/conftest.py`) con la misma aserción; las dos guardas declaran en
+  `spec_010_test_updates` las pruebas que 010 actualiza, sin cambiar las aserciones de producto,
+  contratos ni migraciones; el runner escribe `(limpio)` cuando no hay cambios y quita rutas de
+  temporales, venv y usuario.
+- **Revisión de las pruebas modificadas respecto de `origin/develop`:** son ampliaciones por el
+  sexto catálogo, la cabeza `0006` o la revisión fijada; no se encontró ninguna que debilite una
+  garantía.
+- **Verificado sobre el código de `9a27366`:** `pytest` de `test_migration_0005.py`,
+  `test_currency_acceptance.py`, `test_units_acceptance.py`, `test_time_zones_acceptance.py` y la
+  prueba de 0003 fijada en `conftest.py`: **217 passed**; `ruff format --check .`, `ruff check .` y
+  `mypy` PASS; `git diff --check origin/develop` en 0 con la evidencia regenerada.
+- **No ejecutado por el Builder:** la suite completa tras la corrección (la corre el coordinador).
+
 ## Revisión independiente
+
+El registro vigente de la revisión independiente atestada es `specs/010-time-zones/reviews.jsonl`,
+consultable con `node .ai-native/ai-native.mjs sdd review status 010-time-zones --base
+origin/develop`. Los apartados siguientes sobre OpenCode son historial y no cubren la revisión
+actual.
 
 - El modelo del reviewer está configurado en `opencode.json` (`agent.reviewer.model =
   opencode-go/kimi-k2.7-code`), no disponible en la suscripción. Se relanzó el agente `reviewer`
