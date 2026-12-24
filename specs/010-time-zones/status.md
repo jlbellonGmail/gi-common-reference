@@ -87,14 +87,19 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
   Countries; ningún catálogo anterior ni trigger lo referencia.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia en
   `acceptance/time-zones/evidence/`:
-  - `01-environment.txt` sha256 `740c834a7217c706d83be1199aa66d8d9fc26aae5107c6f09e8a589608eaaf9e`
-    (HEAD de código `9a27366`; el commit siguiente solo agrega esta evidencia y el estado)
-  - `02-inputs-sha256.json` sha256 `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
-  - `03-commands.json` sha256 `afb666ebaff742955f64389e247963629c9dfe1860f391ea48e281df54ef28b4`
-  - `04-http-transcripts.json` sha256 `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
-  - `05-acceptance-results.txt` sha256 `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
+  - `01-environment.txt` sha256
+    `973498a6e94ec5525e5d3d47ba5ca7baf434ac95fa142a2c612bfb75cdb61f49`
+    (HEAD de código `ca4c773`; el commit siguiente solo agrega la evidencia y el estado)
+  - `02-inputs-sha256.json` sha256
+    `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
+  - `03-commands.json` sha256
+    `1f5fd55a4c9db9c68206daba14649c8f64c7157a96c77dfdc93c40c664cf8234`
+  - `04-http-transcripts.json` sha256
+    `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
+  - `05-acceptance-results.txt` sha256
+    `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
   - `06-manifest-sha256.txt` sha256
-    `df969250ddd5b120af858ec95bbb633f79356f21cb2778ad5e9a6a76d77367d7`
+    `6b98d7916c80c398fb717bb5ddf0b114921cacc5f9ed01e5af37946ac4644242`
   - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
     `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
@@ -179,6 +184,57 @@ actual.
   veredicto independiente y el packet quedan como evidencia, y el gate humano de merge sigue
   `required`. El commit final tras la revisión solo actualiza este `status.md` (código idéntico a
   `6c112b0`).
+
+## Revisión independiente posterior: CHANGES_REQUESTED y correcciones (`ca4c773`)
+
+Una revisión independiente sobre `f381ce7` pidió cambios (registrada en
+`specs/010-time-zones/reviews.jsonl`, que el Builder no editó ni commiteó). Correcciones en
+`ca4c773`; **pendiente de una nueva revisión independiente**, el Builder no las aprueba.
+
+1. **HIGH - `tzdata` sin declarar:** se declara en `dependencies` de `pyproject.toml`
+   (`constraints.txt` ya lo fijaba en `tzdata==2026.5`), con prueba de contrato. Reproducido antes
+   del arreglo en `python:3.14-slim`: 1 failed (`ModuleNotFoundError: tzdata`), 50 passed.
+2. **MEDIUM-HIGH - edición tzdb equivocada:** `runtime.tzdb_version` sigue el orden de `zoneinfo`
+   zona por zona (`TZPATH` y, si falta, el paquete) sobre las zonas `active`. Lee `tzdata.zi` o
+   `+VERSION` del sistema; es `null` si la fuente no declara edición o hay varias. El puerto
+   `ZoneRuntime.tzdb_version` recibe ahora esas zonas; cambia la descripción del campo en el OpenAPI
+   (no su forma). Pruebas con árboles de sistema sintéticos en
+   `tests/unit/timezones/test_temporal_engine.py`. En el contenedor: `2026f` con datos de sistema
+   (paquete `2026e`) y `2026e` sin ellos.
+3. **MEDIUM - `diff` (RF-11):** muestra cambios de `source` en asociaciones, nombra los campos
+   cambiados de una localización y la línea `tzdb` solo aparece (y cuenta) si cambian versión, perfil
+   o archivos respecto del último snapshot aplicado. Pruebas v1 -> v2 en
+   `tests/unit/timezones/test_diff.py` y por CLI sobre Postgres en `test_incorporation.py`. El `diff`
+   sigue sin mostrar cambios que sean solo de `provenance` o de versiones de dependencias.
+4. **LOW - alias de respaldo del renombre:** el dominio exige la escritura exacta, como el trigger de
+   0006 (RF-5 prohíbe cambiar la escritura de un alias publicado y RF-14 conserva la oficial), con
+   prueba en ambas capas. La migración no cambió.
+5. **LOW - código sin uso:** quitados `current_by_key` y `available_zones`.
+
+**Sin tocar, esperan decisión humana:** el perfil `tzdb-iana-v1` ante nombres de `zone.tab` que
+también son enlaces `backward`, y si Reference debe rechazar perfiles desconocidos o países
+inactivos.
+
+**Límite conocido:** la edición se lee del disco; si el sistema actualiza tzdb con el proceso en
+marcha, las zonas ya cacheadas por `zoneinfo` siguen siendo las anteriores hasta reiniciar.
+
+### Verificado sobre `ca4c773`
+
+- Windows, Python 3.14.11: `pytest tests/unit/timezones tests/contract/timezones
+  tests/integration/timezones tests/acceptance/test_time_zones_acceptance.py` (56 + 11 + 15 + 2)
+  junto con `test_packaged_schema.py`, `test_architecture_contract.py`, `test_module_contract.py` y
+  `test_composition_root.py`: **171 passed**.
+- `pytest tests/contract` (completo), `test_runbook.py`, `test_runbook_units.py` y
+  `units/test_dependency_direction.py`: **564 passed**; `sdd validate 010-time-zones`: PASS.
+- Guardas `test_14` de `test_currency_acceptance.py` y `test_units_acceptance.py`: **2 passed**.
+- Linux, contenedor descartable `python:3.14-slim` instalado con `constraints.txt`:
+  `tests/unit/timezones` y `tests/contract/timezones`: **67 passed**.
+- `ruff format --check .`, `ruff check .`, `mypy` (321 archivos) y `git diff --check
+  origin/develop`: PASS.
+- `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0, sin cambios
+  pendientes en archivos versionados (solo `.serena/` y `reviews.jsonl` sin seguimiento).
+- **No ejecutado:** la suite completa ni el workflow de GitHub Actions (el contenedor no es el
+  runner `ubuntu-24.04`).
 
 ## Etapas y pendientes
 
