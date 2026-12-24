@@ -66,6 +66,7 @@ node .ai-native/ai-native.mjs sdd validate 003-countries
 node .ai-native/ai-native.mjs sdd validate 004-currency
 node .ai-native/ai-native.mjs sdd validate 005-units-of-measure
 node .ai-native/ai-native.mjs sdd validate 009-administrative-subdivisions
+node .ai-native/ai-native.mjs sdd validate 010-time-zones
 node .ai-native/ai-native.mjs hitl --base develop
 ```
 

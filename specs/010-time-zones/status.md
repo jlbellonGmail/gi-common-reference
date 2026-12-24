@@ -431,10 +431,10 @@ medirlo en el despliegue de destino.
 - `sdd validate 010-time-zones`: PASS.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0; evidencia
   regenerada (sumas en T8).
-- **No ejecutado:** la suite completa no se repite para este cambio; la última corrida completa
-  (3818 passed, informada por el coordinador) fue sobre `57ce562`, antes de `24b155f`, y el cambio
-  posterior se cubre con las suites afectadas (`tasks.md` T9) que el coordinador registra con
-  `sdd review validate`. `hitl` no se ejecutó y GitHub Actions sigue sin ejecutarse.
+- **Suite completa:** la revisión independiente exigió `pytest -q` completo sobre la revisión
+  final, que el coordinador registra con `sdd review validate` (resultado en el ledger y en
+  `sdd review status`).
+- **No ejecutado:** `hitl`; GitHub Actions sigue sin ejecutarse.
 
 ## Etapas y pendientes
 
