@@ -17,7 +17,8 @@ Campos raíz obligatorios:
 - `locale_snapshot_version`, `country_snapshot_version`: versiones incorporadas y no posteriores a la
   vigente al construir/incorporar.
 - `tzdb`: `{version, profile, files:[{name, sha256}]}`. `version` es la versión oficial IANA (p. ej.
-  `2025b`); `profile` debe ser `tzdb-iana-v1`; cada archivo usado declara su `sha256`.
+  `2025b`); `profile` debe ser `tzdb-iana-v1` (Reference rechaza cualquier otro); cada archivo usado
+  declara su `sha256`.
 - `provenance`: `{sources:[{role,name,edition,retrieved_at,location,checksum,license}],
   unresolved_conflicts:[]}` con roles obligatorios `zones`, `aliases`, y `country_associations` /
   `localizations` si el snapshot incluye esas filas; ningún conflicto sin resolver.
@@ -35,11 +36,16 @@ Campos raíz obligatorios:
    URL/fecha de obtención, licencia (`public domain`/equivalente de IANA) y `sha256` de cada archivo
    incluido en `tzdb.files`.
 2. **Zonas:** unión de entradas `Zone` de `africa`, `antarctica`, `asia`, `australasia`, `europe`,
-   `northamerica`, `southamerica`, `etcetera`, más las referidas por `zone.tab` y `zone1970.tab`.
-   `zone1970.tab` **no** contiene todas las zonas (p. ej. `Etc/*`, zonas sin país) ni los alias.
-   `kind=fixed_offset` para `Etc/*` y alias cuyo canónico sea `fixed_offset`; resto `geographic`.
-3. **Alias:** `Link` de `backward` (y enlaces de región si aplica), resolviendo cadenas hasta el
-   objetivo final con detección de ciclos; registrar el archivo de procedencia a nivel de snapshot.
+   `northamerica`, `southamerica`, `etcetera` y de los nombres de `zone.tab` y `zone1970.tab`. Un
+   nombre que figura en esas tablas es zona canónica propia, con su `timezone_id` y su asociación de
+   país, aunque tzdb lo defina además como `Link` (p. ej. `Europe/Oslo`, `Europe/Stockholm`,
+   `Europe/Copenhagen`, `Europe/Amsterdam`). `zone1970.tab` **no** contiene todas las zonas (p. ej.
+   `Etc/*`, zonas sin país) ni los alias. `kind=fixed_offset` para `Etc/*` y alias cuyo canónico sea
+   `fixed_offset`; resto `geographic`.
+3. **Alias:** solo los `Link` (de `backward` y de las regiones) cuyo nombre **no** está en `zone.tab`
+   ni en `zone1970.tab`. Las cadenas se resuelven hasta el primer nombre canónico según el punto 2,
+   con detección de ciclos; registrar el archivo de procedencia a nivel de snapshot. Cuenta el destino
+   de la línea `Link`, no lo que digan sus comentarios.
 4. **Países:** `zone1970.tab` como fuente preferente; `zone.tab` complementa las zonas/países no
    presentes. Registrar en `source` el archivo (y observación de reconciliación si dos fuentes
    coinciden). No inferir asociaciones por coordenadas ni límites geográficos.
@@ -55,7 +61,21 @@ Campos raíz obligatorios:
      el snapshot debe ser completo del estado deseado.
 6. **Validaciones previas de PREP:** schema, digest, unicidad case-insensitive de zonas/alias,
    alias != canónicos, todas las referencias a `country_id`/`locale_id` existentes y activos para
-   altas, `search_terms` sin vacíos ni repetidos, provenance completa y `unresolved_conflicts=[]`.
+   altas (Reference rechaza una asociación país-zona o localización nueva con país o locale
+   `inactive`), `search_terms` sin vacíos ni repetidos, provenance completa y `unresolved_conflicts=[]`.
+
+### Observaciones sobre la regla de nombres
+
+Los puntos 2 y 3 son decisión humana (spec D-1). Aplicados a los datos compilados del paquete
+`tzdata` 2026.5 (IANA 2026e; `tzdata.zi`, `zone.tab`, `zone1970.tab`): 344 entradas `Zone` (sin
+`Factory`) más 106 nombres de las tablas que además son `Link` dan 450 canónicos y 147 alias, sin
+solapamiento, sin ciclos y sin cadenas de `Link`. Con esos datos:
+
+- `Iceland` queda como alias de `Africa/Abidjan` y `Atlantic/Jan_Mayen` de `Europe/Berlin`, porque
+  esos son los destinos de sus líneas `Link`, aunque `Atlantic/Reykjavik` y `Europe/Oslo` sean
+  canónicos. El destino de un alias publicado es inmutable: conviene confirmarlo antes de publicar.
+- La unión de ambas tablas asocia a `NO`, `SE`, `DK` o `IS` dos zonas (la propia, de `zone.tab`, y la
+  compartida, de `zone1970.tab`).
 
 ## Compatibilidad y motor temporal
 

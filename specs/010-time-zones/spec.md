@@ -53,13 +53,15 @@ transiciones ni motor temporal, no se crea UI nueva.
 - RF-6. La resolución de un alias SHALL ser directa y determinista al `timezone_id` canónico; NO SHALL
   haber cadenas, ciclos ni alias igual al nombre canónico.
 - RF-7. `CountryTimeZone` SHALL tener combinación única, FK a Countries y procedencia no vacía; un
-  país inexistente SHALL rechazar el snapshot.
+  país inexistente SHALL rechazar el snapshot. Una asociación nueva respecto de la vigente con un
+  país `inactive` SHALL rechazarlo; una vigente se admite aunque su país haya pasado a `inactive`.
 - RF-8. `TimeZoneLocale` SHALL ser opcional, único por par, con `locale_id` existente en Locale (y
   `active` para altas nuevas), `label` y términos recortados, y fuente explícita. No se exige CLDR ni
   locales obligatorios.
 - RF-9. Cada snapshot SHALL declarar `tzdb.version`, `tzdb.profile`, archivos con `sha256`, procedencia
   por rol (`zones`, `aliases`, y `country_associations`/`localizations` cuando correspondan), conflictos
   resueltos, versiones de dependencias válidas y digest recalculado; se clasifica A/B/C/D.
+  `tzdb.profile` SHALL ser `tzdb-iana-v1`: la incorporación y `diff` SHALL rechazar cualquier otro.
 - RF-10. La incorporación SHALL ser atómica e idempotente; zonas y alias publicados nunca se borran.
 - RF-11. `diff` SHALL mostrar cambios sin escribir.
 - RF-12. La publicación SHALL distinguir versión del catálogo (`snapshot_version`) de versión tzdb
@@ -101,7 +103,8 @@ transiciones ni motor temporal, no se crea UI nueva.
   inmutabilidad, sin offsets/DST, privilegios y `downgrade 0005`/`upgrade head`.
 - CA-3. Unicidad de zonas y alias (incluida case-insensitive) y alias que no pueden ser canónicos.
 - CA-4. Incorporación válida, no-op idempotente, rechazos atómicos (país/locale inexistente, omisión,
-  cambio de destino de alias, digest adulterado).
+  cambio de destino de alias, digest adulterado, perfil no soportado, asociación nueva con país
+  `inactive`).
 - CA-5. Actualización v2 conserva `timezone_id`; renombre con alias de respaldo; retiro `inactive`.
 - CA-6. Búsqueda tolerante, sin duplicados por alias, filtro por país, paginación determinista y
   fallback IANA documentado.
@@ -116,12 +119,17 @@ transiciones ni motor temporal, no se crea UI nueva.
 
 ## Decisiones de diseño
 
-- D-1. Fuentes/perfil tzdb (`tzdb-iana-v1`): zonas = unión de entradas `Zone` de las regiones tzdb
-  (incluida `etcetera` para `Etc/GMT±N` y `Etc/UTC`) más las incluidas en `zone.tab` y `zone1970.tab`;
-  alias = enlaces de `backward` colapsados transitivamente a su zona final (detectando ciclos);
-  asociaciones país-zona = `zone1970.tab` (preferente si hay duplicados idénticos) y `zone.tab` como
-  complemento, registrando el archivo en `source`; `kind=fixed_offset` para `Etc/*` y alias a ellos,
-  `geographic` para el resto. `zone1970.tab` por sí solo **no** es la lista completa de zonas/alias.
+- D-1. Fuentes/perfil tzdb (`tzdb-iana-v1`): zonas canónicas = unión de entradas `Zone` de las
+  regiones tzdb (incluida `etcetera` para `Etc/GMT±N` y `Etc/UTC`) y de los nombres de `zone.tab` y
+  `zone1970.tab`. Un nombre que figura en esas tablas es zona canónica propia, con su `timezone_id` y
+  su asociación de país, aunque tzdb lo defina además como enlace (p. ej. `Europe/Oslo`,
+  `Europe/Stockholm`, `Europe/Copenhagen`, `Europe/Amsterdam`). Solo son alias los enlaces `Link`
+  (de `backward` y de las regiones) cuyo nombre no está en esas tablas; las cadenas se resuelven
+  hasta el primer nombre canónico según esta regla, detectando ciclos. Asociaciones país-zona =
+  `zone1970.tab` (preferente si hay duplicados idénticos) y `zone.tab` como complemento, registrando
+  el archivo en `source`; `kind=fixed_offset` para `Etc/*` y alias a ellos, `geographic` para el
+  resto. `zone1970.tab` por sí solo **no** es la lista completa de zonas/alias.
+  *Decisión humana (responsable, comunicada por el coordinador), tras la revisión independiente.*
 - D-2. Sin CLDR ni `TimeZoneLocale` obligatorio en v1; las localizaciones son aditivas y con fuente
   propia. Se descarta exigir traducciones o inferirlas.
 - D-3. `kind` inmutable; `iana_name` renombrable solo con alias del nombre anterior apuntando al mismo
@@ -137,12 +145,20 @@ transiciones ni motor temporal, no se crea UI nueva.
   administrativas 009); no existe mecanismo de reserva transaccional, por lo que el número se valida
   contra `specs/` y `docs/dependency-graph.json` en la rama aislada.
 
+- D-8. Reference hace cumplir en la incorporación y en `diff` el perfil `tzdb-iana-v1` (RF-9; también
+  fijado en el schema) y rechaza asociaciones país-zona nuevas con país `inactive` (RF-7), de forma
+  atómica. La derivación de zonas y alias de D-1 es responsabilidad de PREP: Reference no recibe las
+  tablas tzdb y no puede verificarla.
+  *Decisión humana (responsable, comunicada por el coordinador), tras la revisión independiente.*
+
 ## Casos límite y no-objetivos
 
 - Zona sin país (`Etc/UTC`, `Etc/GMT+3`, `Antarctica/Troll` en fixtures): válida.
 - País con varias zonas (`US`, `CA` en fixtures): lista determinista; nunca se infiere una.
 - Alias que coincide con canónico o alias duplicado: rechazo.
 - Localización con locale `inactive` para par nuevo: rechazo; un par publicado se conserva.
+- Asociación país-zona nueva con país `inactive`: rechazo; una vigente se conserva.
+- `tzdb.profile` distinto de `tzdb-iana-v1`: rechazo.
 - Zona del catálogo ausente en el runtime: no rompe la API; se informa en metadatos.
 - No es objetivo: catálogo mundial cargado, offsets/DST persistidos, transiciones, búsqueda por
   ciudades, UI nueva, implementación de Agendas/Pagos/Vigencia ni integración real con PREP.

@@ -414,7 +414,9 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
 El snapshot lo produce PREP según `contracts/time-zones-snapshot.v1.schema.json` y el perfil
 `tzdb-iana-v1` de [`specs/010-time-zones/entrega-prep.md`](../specs/010-time-zones/entrega-prep.md).
 En la etapa Reference el ejemplo `contracts/time-zones-snapshot.v1.example.json` es sintético y no
-productivo; requiere Locale y Countries ya incorporados.
+productivo; requiere Locale y Countries ya incorporados. `incorporate` y `diff` rechazan un
+`tzdb.profile` distinto de `tzdb-iana-v1` y una asociación país-zona nueva con un país `inactive` (las
+vigentes se conservan aunque el país haya pasado a `inactive`).
 
 ```text
 REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \

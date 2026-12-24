@@ -15,6 +15,7 @@ from typing import Any
 from gi_common_reference.timezones.domain.model import (
     KINDS,
     STATUSES,
+    TZDB_PROFILE,
     AliasRecord,
     CatalogState,
     CountryCatalog,
@@ -176,6 +177,13 @@ def _check_metadata(
     if not tzdb.version or not tzdb.profile or not tzdb.files:
         violations.append(
             Violation("RF-9", "tzdb debe declarar version, profile y al menos un archivo")
+        )
+    if tzdb.profile and tzdb.profile != TZDB_PROFILE:
+        violations.append(
+            Violation(
+                "RF-9",
+                f"tzdb.profile {tzdb.profile!r} no está soportado: se exige {TZDB_PROFILE!r}",
+            )
         )
     names = Counter(file.name for file in tzdb.files)
     for file in tzdb.files:
@@ -397,17 +405,29 @@ def _check_associations(
 ) -> list[Violation]:
     violations: list[Violation] = []
     timezones = {record.timezone_id for record in incoming.timezones}
-    country_ids = {country.country_id for country in countries.countries}
+    country_status = {country.country_id: country.status for country in countries.countries}
+    current_pairs = {(item.country_id, item.timezone_id) for item in current.associations}
     seen = Counter((item.country_id, item.timezone_id) for item in incoming.associations)
 
     for item in incoming.associations:
         if not UUID_FORMAT.fullmatch(item.country_id):
             violations.append(Violation("RF-7", f"country_id no es un UUID: {item.country_id!r}"))
-        elif item.country_id not in country_ids:
+        elif item.country_id not in country_status:
             violations.append(
                 Violation(
                     "RF-7",
                     f"el país {item.country_id} no existe en el catálogo Countries",
+                )
+            )
+        elif (
+            country_status[item.country_id] != "active"
+            and (item.country_id, item.timezone_id) not in current_pairs
+        ):
+            violations.append(
+                Violation(
+                    "RF-7",
+                    f"el país {item.country_id} está inactive y no puede recibir una "
+                    f"asociación país-zona nueva (zona {item.timezone_id})",
                 )
             )
         if item.timezone_id not in timezones:

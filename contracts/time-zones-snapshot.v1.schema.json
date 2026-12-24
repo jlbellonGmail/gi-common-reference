@@ -45,7 +45,7 @@
       "required": ["version", "profile", "files"],
       "properties": {
         "version": { "description": "Versión tzdb de IANA (p. ej. 2025b).", "type": "string", "minLength": 1 },
-        "profile": { "description": "Perfil de construcción tzdb (p. ej. tzdb-iana-v1).", "type": "string", "minLength": 1 },
+        "profile": { "description": "Perfil de construcción tzdb; Reference solo admite tzdb-iana-v1.", "type": "string", "const": "tzdb-iana-v1" },
         "files": {
           "type": "array",
           "minItems": 1,
@@ -100,7 +100,7 @@
       }
     },
     "aliases": {
-      "description": "Alias IANA (p. ej. enlaces de backward). Apuntan directamente a un timezone_id; no se admiten cadenas ni ciclos.",
+      "description": "Alias IANA: enlaces tzdb cuyo nombre no figura en zone.tab ni zone1970.tab. Apuntan directamente a un timezone_id; no se admiten cadenas ni ciclos.",
       "type": "array",
       "items": {
         "type": "object",

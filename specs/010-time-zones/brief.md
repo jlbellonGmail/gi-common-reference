@@ -48,14 +48,16 @@ Fuentes primarias: `https://www.iana.org/time-zones`, `https://data.iana.org/tim
 `tzdb-iana-v1`:
 
 - **Zonas:** unión de entradas `Zone` de los archivos de región tzdb (`africa`, `antarctica`,
-  `asia`, `australasia`, `europe`, `northamerica`, `southamerica`, `etcetera`) más zonas de
-  `zone.tab` y `zone1970.tab` no listadas; `Etc/*` se clasifica `fixed_offset`, el resto
-  `geographic`. `zone.tab`/`zone1970.tab` no listan `Etc/*` ni todas las zonas sin país.
-- **Alias:** `Link` de `backward` (y enlaces equivalentes de otros archivos si se incluyen),
-  colapsados transitivamente al destino canónico final con detección de ciclos; nunca se publica un
-  alias que apunte a otro alias.
+  `asia`, `australasia`, `europe`, `northamerica`, `southamerica`, `etcetera`) y de los nombres de
+  `zone.tab` y `zone1970.tab`, que son canónicos propios aunque tzdb los defina además como `Link`
+  (p. ej. `Europe/Oslo`); `Etc/*` se clasifica `fixed_offset`, el resto `geographic`.
+  `zone.tab`/`zone1970.tab` no listan `Etc/*` ni todas las zonas sin país.
+- **Alias:** solo los `Link` cuyo nombre no está en esas tablas, con las cadenas resueltas hasta el
+  primer nombre canónico y detección de ciclos; nunca se publica un alias que apunte a otro alias.
 - **Países:** `zone1970.tab` como fuente preferente y `zone.tab` como complemento; cada asociación
   registra su archivo en `source`.
+- La regla de nombres es decisión humana (spec D-1); Reference además exige `tzdb.profile =
+  tzdb-iana-v1` (D-8).
 - **Localizaciones:** fuera del perfil base; solo si PREP aporta fuente declarada (no CLDR por
   defecto).
 - **Integridad:** incluir `version` tzdb oficial (p. ej. `2025b`), `sha256` de cada archivo usado y

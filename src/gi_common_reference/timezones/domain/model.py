@@ -9,6 +9,8 @@ from typing import Any
 
 STATUSES = ("active", "inactive")
 KINDS = ("geographic", "fixed_offset")
+# Único perfil de construcción tzdb que Reference admite (spec 010, D-1 y RF-9).
+TZDB_PROFILE = "tzdb-iana-v1"
 
 
 @dataclass(frozen=True)

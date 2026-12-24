@@ -111,3 +111,11 @@ def test_a_wrong_declared_digest_is_detected() -> None:
     assert content_digest_matches(document)
     assert not content_digest_matches(tampered)
     assert content_digest_matches(seal(tampered))
+
+
+def test_the_schema_only_accepts_the_supported_tzdb_profile(tmp_path: Path) -> None:
+    document = build_snapshot()
+    document["tzdb"]["profile"] = "tzdb-iana-v2"
+    with pytest.raises(SnapshotFormatError) as error:
+        read_snapshot_document(write(tmp_path, seal(document)))
+    assert error.value.errors == ["/tzdb/profile: 'tzdb-iana-v1' was expected"]

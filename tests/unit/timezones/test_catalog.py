@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import pytest
+
 from gi_common_reference.timezones.application.incorporate import RULE_BY_CONSTRAINT
 from gi_common_reference.timezones.domain.catalog import incoming_from, plan_catalog_changes
 from gi_common_reference.timezones.domain.model import (
@@ -26,6 +28,7 @@ from tests.fixtures.timezones import (
     seal,
     timezone_id,
     timezones_default,
+    tzdb_default,
 )
 
 
@@ -39,6 +42,16 @@ def locales(*, es_status: str = "active", fr: bool = True) -> LocaleCatalog:
 def countries(*keys: str) -> CountryCatalog:
     selected = keys or ("AR", "US", "CA")
     return CountryCatalog(1, tuple(CountryInfo(country_id(k), "active") for k in selected))
+
+
+def countries_with_inactive(*inactive: str) -> CountryCatalog:
+    return CountryCatalog(
+        1,
+        tuple(
+            CountryInfo(country_id(k), "inactive" if k in inactive else "active")
+            for k in ("AR", "US", "CA")
+        ),
+    )
 
 
 def state_of(document: dict[str, Any]) -> CatalogState:
@@ -261,3 +274,39 @@ def test_missing_dependency_snapshots_or_future_versions_are_rejected() -> None:
     assert "RF-12" in rules(result)
     result = plan(document, locale_catalog=LocaleCatalog(None, ()))
     assert "RF-12" in rules(result)
+
+
+@pytest.mark.parametrize("profile", ["tzdb-iana-v2", "TZDB-IANA-V1", "tzdb-iana-v1 "])
+def test_an_unsupported_tzdb_profile_is_rejected(profile: str) -> None:
+    result = plan(build_snapshot(tzdb={**tzdb_default(), "profile": profile}))
+    assert rules(result) == {"RF-9"}
+    assert "tzdb-iana-v1" in result.violations[0].message
+
+
+def test_a_new_association_with_an_inactive_country_is_rejected() -> None:
+    result = plan(build_snapshot(), country_catalog=countries_with_inactive("CA"))
+    assert rules(result) == {"RF-7"}
+    [violation] = result.violations
+    assert country_id("CA") in violation.message and "inactive" in violation.message
+
+
+def test_published_associations_survive_their_country_becoming_inactive() -> None:
+    current = state_of(build_snapshot())
+    inactive = countries_with_inactive("CA")
+    kept = plan(build_snapshot(), current=current, country_catalog=inactive)
+    assert kept.ok, kept.violations
+    associations = associations_default()
+    associations[3]["source"] = "zone.tab (sintético)"
+    reconciled = plan(
+        build_snapshot(country_timezones=associations), current=current, country_catalog=inactive
+    )
+    assert reconciled.ok, reconciled.violations
+    # otra zona para el mismo país inactive sí es una asociación nueva
+    extra = [
+        *associations_default(),
+        {"country_id": country_id("CA"), "timezone_id": timezone_id("ny"), "source": "zone.tab"},
+    ]
+    rejected_plan = plan(
+        build_snapshot(country_timezones=extra), current=current, country_catalog=inactive
+    )
+    assert rules(rejected_plan) == {"RF-7"} and len(rejected_plan.violations) == 1

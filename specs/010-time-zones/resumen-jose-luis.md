@@ -13,6 +13,9 @@
   no se creó UI ni se implementaron Agendas/Pagos/Vigencia reales (quedan como contratos futuros).
 - **Etapas:** E1 PASS, E2 PASS (local), E3 PREP PENDIENTE (contrato `entrega-prep.md` listo), E4
   importación integrada PENDIENTE.
+- **Decidido tras la revisión:** los nombres de `zone.tab`/`zone1970.tab` son zonas canónicas aunque
+  tzdb los enlace; Reference rechaza perfiles distintos de `tzdb-iana-v1` y asociaciones país-zona
+  nuevas con países `inactive`.
 - **Decisiones humanas pendientes:** revisión/aprobación del diff y merge; aprobar la política de
   alias inmutable y renombre con alias de respaldo; aprobar el perfil `tzdb-iana-v1` para E3; decidir
   si se incorpora alguna localización en español en el paquete mundial (opcional, no bloqueante).

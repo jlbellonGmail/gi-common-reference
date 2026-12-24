@@ -309,3 +309,85 @@ def test_diff_of_v2_over_an_applied_catalog_shows_only_real_changes(
         "  tzdb         cambio versión 2025b -> 2025c",
     ]
     assert logical_state(url) == before
+
+
+def run_diff(url: str, document: dict[str, Any]) -> int:
+    return main(
+        ["diff", "en-memoria.json"],
+        environ={"REFERENCE_DATABASE_URL": url},
+        repository_factory=postgres_time_zones_repository,
+        snapshot_reader=lambda _: document,
+    )
+
+
+def test_an_unsupported_profile_is_rejected_by_incorporation_and_diff(
+    url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = logical_state(url)
+    document = build_snapshot(1, tzdb={**build_snapshot(1)["tzdb"], "profile": "tzdb-iana-v2"})
+    result = incorporate(url, document)
+    assert result.outcome is Outcome.REJECTED
+    assert [v.rule for v in result.violations] == ["RF-9"]
+    assert logical_state(url) == before
+    capsys.readouterr()
+    assert run_diff(url, document) == 1
+    assert "RF-9: tzdb.profile 'tzdb-iana-v2' no está soportado" in capsys.readouterr().err
+
+
+def retire_country(url: str, key: str) -> None:
+    """Incorpora Countries v2 con el país `key` en `inactive`."""
+    from tests.acceptance.cross_module_support import countries_snapshot
+
+    document = countries_snapshot(
+        2,
+        countries=[
+            countries_fx.country(k, status="inactive" if k == key else "active")
+            for k in countries_fx.DEFAULT_KEYS
+        ],
+    )
+    policy = CountryPolicy(1, (RequiredLocale(EN, "en"), RequiredLocale(ES, "es")))
+    result = incorporate_countries(
+        document, postgres_country_repository(url), policy, country_flag_store()
+    )
+    assert result.outcome is CountryOutcome.INCORPORATED, result.violations
+
+
+def test_new_association_with_an_inactive_country_is_rejected_atomically(
+    url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    retire_country(url, "CA")
+    before = logical_state(url)
+    result = incorporate(url, build_snapshot(1))
+    assert result.outcome is Outcome.REJECTED
+    assert [v.rule for v in result.violations] == ["RF-7"]
+    assert "está inactive" in result.violations[0].message
+    assert logical_state(url) == before
+    capsys.readouterr()
+    assert run_diff(url, build_snapshot(1)) == 1
+    assert "está inactive" in capsys.readouterr().err
+
+
+def test_published_association_is_kept_after_its_country_becomes_inactive(url: str) -> None:
+    assert incorporate(url, build_snapshot(1)).outcome is Outcome.INCORPORATED
+    published = logical_state(url)["country_timezone"]
+    retire_country(url, "CA")
+    v2 = build_snapshot(2, country_snapshot_version=2)
+    assert run_diff(url, v2) == 0
+    result = incorporate(url, v2)
+    assert result.outcome is Outcome.INCORPORATED, result.violations
+    assert sorted(logical_state(url)["country_timezone"], key=str) == sorted(published, key=str)
+    before = logical_state(url)
+    extra = [
+        *build_snapshot(1)["country_timezones"],
+        {
+            "country_id": countries_fx.country_id("CA"),
+            "timezone_id": timezone_id("ny"),
+            "source": "zone.tab (sintético)",
+        },
+    ]
+    rejected = incorporate(
+        url, build_snapshot(3, country_snapshot_version=2, country_timezones=extra)
+    )
+    assert rejected.outcome is Outcome.REJECTED
+    assert [v.rule for v in rejected.violations] == ["RF-7"]
+    assert logical_state(url) == before
