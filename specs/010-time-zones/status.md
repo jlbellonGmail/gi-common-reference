@@ -91,19 +91,19 @@ Estado vivo y verificable (AGENTS.md). La etapa implementada es E1-E2; E3/E4 que
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0 (2 passed);
   evidencia en `acceptance/time-zones/evidence/`:
   - `01-environment.txt` sha256
-    `1e7d61bbc96ee247bdfedb136e84685daf5d2f34ac5f1eabe731fce4a7d81518`
-    (HEAD de código `18b9629`, `origin/develop` `ebdfd19`; el commit siguiente solo agrega la
+    `6ea9e2fa7f3d098ce835b3a7f124aaff269d808992d70bdf007bfee59529a66f`
+    (HEAD de código `2548ed0`, `origin/develop` `ebdfd19`; el commit siguiente solo agrega la
     evidencia y el estado)
   - `02-inputs-sha256.json` sha256
     `f0761c002b7d942e4509a8a856abbe9a28c42c65f66c147543111351c6969423`
   - `03-commands.json` sha256
-    `c7eb73ec707266266356d28686c857de201f56de64d6a6b23277b6f0295219f1`
+    `7e0c8f548547b99e53ddbd69592877747da0a8188cda0cac1de7c38caa0f8384`
   - `04-http-transcripts.json` sha256
     `e1daec58cfc16c69cb2a9846c2b781405002de30d983fc3eca09da056707f557`
   - `05-acceptance-results.txt` sha256
     `4646eb3cd478b52b8a2c3eebebace39d29e6ca7a0cac45a7dbb5f19b50f00a62`
   - `06-manifest-sha256.txt` sha256
-    `c45395bd8c4e88cf6fe90387a6b0510c1371cf2362e6cfb9c38bf1a1d8de5361`
+    `a6c21dea585e86a24302363dff29993fc5cefffbe8ad90571a29b18ed2e634b2`
   - Las sumas son sobre los bytes con LF, tal como los escribe el runner y los guarda git;
     `.gitattributes` marca la evidencia como `-text` para que el checkout no los convierta.
 - Recorrido verificado en la aceptación: carga local de fixture por CLI → consulta por ID →
@@ -325,6 +325,62 @@ independiente**; el Builder no la aprueba.
 - **No ejecutado:** la suite completa (la corre el coordinador; quedan fuera las demás pruebas de
   incorporación, lectores y conexión en `tests/integration`), `hitl`, la revisión independiente y el
   workflow de GitHub Actions.
+
+## Revisión independiente: release opcional y correcciones menores (`2548ed0`)
+
+Una revisión independiente pidió cambios. El punto HIGH lo decidió el responsable humano
+(comunicado por el coordinador). Correcciones en `2548ed0`; **pendientes de una nueva revisión
+independiente**, el Builder no las aprueba.
+
+1. **HIGH - todo release sin `timezones` se rechazaba:** `timezones` es opcional hasta E3 (spec
+   RF-24, D-9, CA-13). Único lugar: `OPTIONAL_CATALOGS` en `release/manifest.py`; no depende de
+   `--graph`. Sin declararlo se avisa y figura `OMITIDO`; declarado se valida como los demás. Los
+   otros seis siguen obligatorios y un catálogo desconocido se rechaza. Compatibilidad en la spec,
+   `plan.md` (D12), `entrega-prep.md`, `docs/operacion.md` §13 y `docs/supabase-gi-dev.md`. Las
+   pruebas extendidas con `timezones` se conservan y se agregan las del release sin él
+   (`tests/unit/release/test_optional_catalogs.py` e integración, que además parte de una base sin
+   la migración 0007 y la migra antes del release que sí lo declara).
+2. **LOW - 404/405:** rutas desconocidas y métodos no permitidos bajo `/v1/time-zones` usan el sobre
+   `{snapshot_version, error}` (`not_found`, `method_not_allowed`), conservando `Allow`. El OpenAPI
+   no cambia y los demás catálogos responden igual.
+3. **LOW - guardas de dependencias inversas:** incluyen `subdivisions`; se agrega la que faltaba
+   (ningún otro catálogo alcanza internos de Time Zones).
+4. **LOW - `diff`:** muestra cambios de procedencia y de las versiones de Locale y Countries que
+   publica `/version` (las vigentes al incorporar).
+5. **LOW - `.serena/`** agregado a `.gitignore`; su contenido no se tocó.
+
+Además se corrigió en `docs/operacion.md` el ejemplo de v1.0.0, que desde 009 decía incluir
+Subdivisions.
+
+### Verificado (Windows, Python 3.14.11)
+
+- `pytest tests/contract` (completo): **588 passed**.
+- `tests/unit/release` y `unit/timezones/test_diff.py`: **111 passed**.
+- `tests/integration/test_release_incorporation.py` (versión final), `test_runbook.py`,
+  `test_runbook_units.py`, `units/test_dependency_direction.py` y `test_migration_role.py`:
+  **24 passed**.
+- `tests/integration/timezones` junto con la versión anterior de
+  `test_release_incorporation.py`: **27 passed**.
+- Aceptaciones de Time Zones y transversal: **32 passed**. Guardas `test_14` de Currency y Units,
+  repetidas sobre `2548ed0`: **2 passed**.
+- Linux, contenedor descartable `python:3.14-slim` con `constraints.txt`, sobre `2548ed0`:
+  `tests/unit/timezones` y `tests/contract/timezones`: **90 passed**.
+- `ruff format --check .` (466 archivos), `ruff check .`, `mypy` (353 archivos), `git diff --check
+  origin/develop` y `sdd validate 010-time-zones`: PASS.
+- `python tools/acceptance/time_zones_acceptance.py --base origin/develop` sobre `2548ed0`: exit 0
+  (único archivo sin seguimiento: `reviews.jsonl`).
+- **No ejecutado:** la suite completa, `hitl`, la revisión independiente, un release real de PREP
+  ni el workflow de GitHub Actions.
+
+### Observaciones sin cambios del Builder
+
+- **Release v1.0.0:** no declara `subdivisions` (obligatorio desde 009), así que
+  `release incorporate` y `diff` lo rechazan con o sin 010. Fuera de la excepción decidida.
+- `/version` y las columnas de `timezone_snapshot` llevan las versiones de Locale y Countries
+  vigentes al incorporar; las declaradas en el documento quedan en `artifact`.
+- El dominio rotula las versiones de dependencias inválidas como `RF-12` (la spec las pide en RF-9)
+  y una constraint no mapeada como `RNF-4`, que la spec 010 no define.
+- La spec 007 no se editó: su RF-2 y RF-12 quedan modificados por RF-24 de 010.
 
 ## Etapas y pendientes
 
