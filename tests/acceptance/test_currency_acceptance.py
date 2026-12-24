@@ -425,7 +425,27 @@ def test_14_the_closed_dependencies_were_not_modified_by_004(stack: Stack) -> No
         "tests/contract/test_layer_imports.py",
         "tests/contract/test_module_contract.py",
     }
-    assert set(touched.stdout.split()) <= shared_boundaries, touched.stdout
+    # 010 (Time Zones) agrega un sexto catálogo y la migración 0006. Estas pruebas compartidas
+    # enumeran los catálogos, la cabeza de Alembic o el total de pasos del release y se actualizan
+    # solo por eso. `integration/conftest.py` y `test_migration_0005.py` fijan en 0005 la prueba de
+    # downgrade de Units, y las dos aceptaciones de 004/005 declaran esta lista. Las garantías
+    # sobre producto, contratos y migraciones de 001-004 no cambian.
+    spec_010_test_updates = {
+        "tests/acceptance/cross_module_support.py",
+        "tests/acceptance/test_cross_module_acceptance.py",
+        "tests/acceptance/test_currency_acceptance.py",
+        "tests/acceptance/test_units_acceptance.py",
+        "tests/integration/conftest.py",
+        "tests/integration/test_migration_role.py",
+        "tests/integration/test_release_incorporation.py",
+        "tests/integration/units/test_dependency_direction.py",
+        "tests/integration/units/test_migration_0005.py",
+        "tests/unit/release/helpers.py",
+        "tests/unit/release/test_cli.py",
+        "tests/unit/release/test_graph.py",
+        "tests/unit/release/test_orchestrator.py",
+    }
+    assert set(touched.stdout.split()) <= shared_boundaries | spec_010_test_updates, touched.stdout
     assert "tests/integration/test_migration_0003.py" not in touched.stdout
 
 

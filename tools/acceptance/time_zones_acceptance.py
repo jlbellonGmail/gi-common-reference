@@ -12,6 +12,7 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +39,22 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def scrub_paths(text: str) -> str:
+    """Quita de la evidencia las rutas del repo, el venv, los temporales y el usuario."""
+    for path, label in (
+        (str(ROOT), "<repo>"),
+        (sys.executable, "<venv>/python.exe"),
+        (sys.prefix, "<venv>"),
+        (tempfile.gettempdir(), "<tmp>"),
+        (str(Path.home()), "<home>"),
+    ):
+        # Admite `\`, `\\` (ruta escapada en JSON) y `/` como separador.
+        parts = re.split(r"[\\/]+", path.rstrip("\\/"))
+        pattern = r"(?:\\{1,2}|/)".join(re.escape(part) for part in parts) + r"(?![\w.-])"
+        text = re.sub(pattern, label, text, flags=re.IGNORECASE)
+    return re.sub(r"pytest-of-[^\\/\s\"]+", "pytest-of-<user>", text)
+
+
 def normalize(text: str) -> str:
     text = re.sub(r" in \d+(\.\d+)?s( \(\d+:\d+:\d+\))?", "", text)
     text = re.sub(r"(?:\S*[\\/])?\.venv[\\/]Scripts[\\/]python\.exe", "<venv>/python.exe", text)
@@ -46,7 +63,7 @@ def normalize(text: str) -> str:
         lambda match: "<venv>/" + match.group(1).replace("\\", "/"),
         text,
     )
-    return text.replace(str(ROOT), "<repo>").strip()
+    return scrub_paths(text).strip()
 
 
 def main() -> int:
@@ -105,7 +122,7 @@ def main() -> int:
                 f"git HEAD: {run('git', 'rev-parse', 'HEAD')}",
                 f"worktree: {ROOT}",
                 f"git base ({args.base}): {run('git', 'rev-parse', args.base)}",
-                f"git status (sin evidencia generada): {status}",
+                f"git status (sin evidencia generada): {status or '(limpio)'}",
                 "ai-native: " + run("node", ".ai-native/ai-native.mjs", "version").splitlines()[0],
                 "base de datos: postgres:16-alpine (testcontainers, descartable)",
                 "paquetes:",
@@ -123,12 +140,14 @@ def main() -> int:
         ("http-transcripts.json", "04-http-transcripts.json"),
     ):
         (EVIDENCE / source).replace(EVIDENCE / target)
+        scrubbed = scrub_paths((EVIDENCE / target).read_text("utf-8"))
+        json.loads(scrubbed)
+        (EVIDENCE / target).write_text(scrubbed, encoding="utf-8", newline="\n")
     files = sorted(p for p in EVIDENCE.iterdir() if p.is_file() and p.name in GENERATED[:5])
     manifest = "\n".join(f"{sha256(p)}  {p.name}" for p in files)
     (EVIDENCE / "06-manifest-sha256.txt").write_text(
         manifest + "\n", encoding="utf-8", newline="\n"
     )
-    json.loads((EVIDENCE / "03-commands.json").read_text("utf-8"))
     print(manifest)
     print(f"pytest exit code: {result.returncode}")
     return result.returncode
