@@ -23,6 +23,14 @@ UNITS = {
     "quantity_kind_locale",
     "unit_locale",
 }
+SUBDIVISIONS = {
+    "subdivision_snapshot",
+    "subdivision",
+    "subdivision_locale",
+    "subdivision_alias",
+    "subdivision_coverage",
+    "subdivision_recoding",
+}
 
 
 def test_every_table_belongs_to_exactly_one_catalog_at_head(conn: psycopg.Connection) -> None:
@@ -34,9 +42,9 @@ def test_every_table_belongs_to_exactly_one_catalog_at_head(conn: psycopg.Connec
             "AND relkind IN ('r', 'p') AND relname <> 'alembic_version'"
         ).fetchall()
     }
-    groups = (LOCALES, REGIONS, COUNTRIES, CURRENCIES, UNITS)
+    groups = (LOCALES, REGIONS, COUNTRIES, CURRENCIES, UNITS, SUBDIVISIONS)
     assert all(not (a & b) for i, a in enumerate(groups) for b in groups[i + 1 :])
-    assert found == LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS
+    assert found == LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS | SUBDIVISIONS
 
 
 def test_units_depend_on_locale_and_units_only(conn: psycopg.Connection) -> None:

@@ -18,6 +18,10 @@ from tests.conftest import alembic_config
 SCHEMA_REVISION = {
     "tests/integration/test_migration_0003.py"
     "::test_locale_and_regions_do_not_depend_on_countries": "0003",
+    # Spec 009: la prueba valida el downgrade 0005→0004; se ejecuta sobre 0005 para que la
+    # migración 0006 (Administrative Subdivisions) no aparezca entre los objetos comparados.
+    "tests/integration/units/test_migration_0005.py"
+    "::test_downgrade_to_0004_removes_only_the_units_objects": "0005",
 }
 
 

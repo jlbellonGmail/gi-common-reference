@@ -18,7 +18,7 @@ from gi_common_reference.release.graph import CatalogNode
 from gi_common_reference.release.manifest import Release, SnapshotEntry
 
 # Subcomandos que ofrece cada CLI (verificado contra sus parsers por `tests/unit/release`).
-DIFF_CATALOGS = frozenset({"countries", "currencies", "units"})
+DIFF_CATALOGS = frozenset({"countries", "currencies", "units", "subdivisions"})
 INTEGRITY_CATALOG, INTEGRITY_COMMAND = "currencies", "check-integrity"
 
 EXIT_OK, EXIT_REJECTED, EXIT_ERROR = 0, 1, 2

@@ -104,7 +104,14 @@ def layers_under(tmp_path: Path) -> dict[str, Any]:
         name: {
             "paths": [
                 f"src/{PACKAGE}/{catalog}/{name}"
-                for catalog in ("locales", "regions", "countries", "currencies", "units")
+                for catalog in (
+                    "locales",
+                    "regions",
+                    "countries",
+                    "currencies",
+                    "units",
+                    "subdivisions",
+                )
             ],
             "mayDependOn": spec["mayDependOn"],
         }

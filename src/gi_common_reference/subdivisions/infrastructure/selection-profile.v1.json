@@ -1,0 +1,59 @@
+{
+  "profile_version": 1,
+  "description": "Perfil de selección v1 de Administrative Subdivisions (REFE-08). Incluye provincias, estados, cantones, regiones administrativas nacionales, territorios, distritos federales y equivalentes principales; excluye departamentos, municipios, localidades y niveles inferiores. No declara cobertura mundial completa.",
+  "included_categories": [
+    "province",
+    "state",
+    "canton",
+    "administrative_region",
+    "federal_district",
+    "territory",
+    "autonomous_city",
+    "autonomous_region",
+    "region",
+    "special_municipality",
+    "prefecture"
+  ],
+  "excluded_categories": [
+    "department",
+    "municipality",
+    "locality",
+    "commune",
+    "district",
+    "parish",
+    "borough",
+    "county"
+  ],
+  "country_profiles": [
+    {
+      "alpha2": "AR",
+      "included": ["province", "autonomous_city"],
+      "excluded": ["department", "municipality", "locality"]
+    },
+    {
+      "alpha2": "US",
+      "included": ["state", "federal_district", "territory"],
+      "excluded": ["county", "municipality", "locality"]
+    },
+    {
+      "alpha2": "CA",
+      "included": ["province", "territory"],
+      "excluded": ["county", "municipality", "locality"]
+    },
+    {
+      "alpha2": "TW",
+      "included": ["special_municipality", "province"],
+      "excluded": ["district", "municipality", "locality"]
+    },
+    {
+      "alpha2": "NA",
+      "included": ["region"],
+      "excluded": ["constituency", "municipality", "locality"]
+    },
+    {
+      "alpha2": "PR",
+      "included": ["territory"],
+      "excluded": ["municipality", "locality"]
+    }
+  ]
+}

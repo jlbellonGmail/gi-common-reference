@@ -3,8 +3,9 @@
 Arranque: `uvicorn --factory gi_common_reference.app:app_from_environment`, con
 `REFERENCE_READER_DATABASE_URL` apuntando a la base con el rol `reference_reader`.
 
-La aplicación compone cinco APIs con contratos propios (D5 de 002, D14 de 003, D19 de 004, D16 de
-005):
+La aplicación compone seis APIs con contratos propios (D5 de 002, D14 de 003, D19 de 004, D16 de
+005, D15 de 009):
+`/v1/subdivisions*` y `/v1/openapi/subdivisions.json` van a la de Administrative Subdivisions;
 `/v1/units*`, `/v1/quantity-kinds*`, `/v1/conversions*` y `/v1/openapi/units.json` van a la de
 Units;
 `/v1/currencies*` y `/v1/openapi/currencies.json` van a la de Currency; `/v1/countries*` y
@@ -14,9 +15,10 @@ contrato sigue en `/v1/openapi.json`).
 
 Contratos OpenAPI: `python -m gi_common_reference.app > contracts/locales-api.v1.openapi.json`,
 `python -m gi_common_reference.app regions > contracts/regions-api.v1.openapi.json`,
-`python -m gi_common_reference.app countries > contracts/countries-api.v1.openapi.json` y
-`python -m gi_common_reference.app currencies > contracts/currencies-api.v1.openapi.json` y
-`python -m gi_common_reference.app units > contracts/units-api.v1.openapi.json`.
+`python -m gi_common_reference.app countries > contracts/countries-api.v1.openapi.json`,
+`python -m gi_common_reference.app currencies > contracts/currencies-api.v1.openapi.json`,
+`python -m gi_common_reference.app units > contracts/units-api.v1.openapi.json` y
+`python -m gi_common_reference.app subdivisions > contracts/subdivisions-api.v1.openapi.json`.
 """
 
 import json
@@ -35,6 +37,7 @@ from gi_common_reference.bootstrap import (
     postgres_currency_reader,
     postgres_reader,
     postgres_region_reader,
+    postgres_subdivision_reader,
     postgres_units_reader,
     system_clock,
 )
@@ -71,6 +74,16 @@ from gi_common_reference.regions.interfaces.http import (
 from gi_common_reference.regions.interfaces.http import (
     create_api as create_regions_api,
 )
+from gi_common_reference.subdivisions.interfaces.http import (
+    OPENAPI_URL as SUBDIVISIONS_OPENAPI_URL,
+)
+from gi_common_reference.subdivisions.interfaces.http import (
+    SubdivisionReader,
+    SubdivisionSession,
+)
+from gi_common_reference.subdivisions.interfaces.http import (
+    create_api as create_subdivisions_api,
+)
 from gi_common_reference.units.interfaces.http import (
     OPENAPI_URL as UNITS_OPENAPI_URL,
 )
@@ -87,6 +100,7 @@ REGIONS_PREFIXES = ("/v1/regions", "/v1/subregions")
 COUNTRIES_PREFIXES = ("/v1/countries",)
 CURRENCIES_PREFIXES = ("/v1/currencies",)
 UNITS_PREFIXES = ("/v1/units", "/v1/quantity-kinds", "/v1/conversions")
+SUBDIVISIONS_PREFIXES = ("/v1/subdivisions",)
 
 
 def create_app(reader: LocaleReader) -> FastAPI:
@@ -108,13 +122,21 @@ class CatalogApp:
         countries: FastAPI,
         currencies: FastAPI | None = None,
         units: FastAPI | None = None,
+        subdivisions: FastAPI | None = None,
     ) -> None:
         self.locales, self.regions, self.countries = locales, regions, countries
         self.currencies = currencies
         self.units = units
+        self.subdivisions = subdivisions
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if (
+            self.subdivisions is not None
+            and scope["type"] in ("http", "websocket")
+            and belongs_to_subdivisions(scope["path"])
+        ):
+            await self.subdivisions(scope, receive, send)
+        elif (
             self.units is not None
             and scope["type"] in ("http", "websocket")
             and belongs_to_units(scope["path"])
@@ -156,6 +178,10 @@ def belongs_to_units(path: str) -> bool:
     return _under(path, UNITS_OPENAPI_URL, UNITS_PREFIXES)
 
 
+def belongs_to_subdivisions(path: str) -> bool:
+    return _under(path, SUBDIVISIONS_OPENAPI_URL, SUBDIVISIONS_PREFIXES)
+
+
 def create_catalog_app(
     locale_reader: LocaleReader,
     region_reader: RegionReader,
@@ -164,6 +190,7 @@ def create_catalog_app(
     currency_reader: CurrencyReader | None = None,
     clock: Clock | None = None,
     units_reader: UnitsReader | None = None,
+    subdivisions_reader: SubdivisionReader | None = None,
 ) -> CatalogApp:
     currencies = (
         None
@@ -176,6 +203,7 @@ def create_catalog_app(
         create_countries_api(country_reader, flag_store),
         currencies,
         None if units_reader is None else create_units_api(units_reader),
+        None if subdivisions_reader is None else create_subdivisions_api(subdivisions_reader),
     )
 
 
@@ -193,6 +221,7 @@ def app_from_environment(environ: Mapping[str, str] | None = None) -> CatalogApp
         postgres_currency_reader(conninfo),
         system_clock(),
         postgres_units_reader(conninfo),
+        postgres_subdivision_reader(conninfo),
     )
 
 
@@ -219,6 +248,11 @@ def currencies_openapi_document() -> dict[str, Any]:
 def units_openapi_document() -> dict[str, Any]:
     reader: UnitsReader = _UnusedUnitsReader()
     return create_units_api(reader).openapi()
+
+
+def subdivisions_openapi_document() -> dict[str, Any]:
+    reader: SubdivisionReader = _UnusedSubdivisionReader()
+    return create_subdivisions_api(reader).openapi()
 
 
 class _UnusedLocaleReader:
@@ -248,12 +282,18 @@ class _UnusedUnitsReader:
         raise RuntimeError("este lector no se usa para generar el contrato")
 
 
+class _UnusedSubdivisionReader:
+    def session(self) -> AbstractContextManager[SubdivisionSession]:
+        raise RuntimeError("este lector no se usa para generar el contrato")
+
+
 if __name__ == "__main__":
     documents = {
         "regions": regions_openapi_document,
         "countries": countries_openapi_document,
         "currencies": currencies_openapi_document,
         "units": units_openapi_document,
+        "subdivisions": subdivisions_openapi_document,
     }
     selected = documents.get(sys.argv[1] if sys.argv[1:] else "", openapi_document)
     print(json.dumps(selected(), indent=2, ensure_ascii=False))

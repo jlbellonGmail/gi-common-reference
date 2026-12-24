@@ -425,7 +425,25 @@ def test_14_the_closed_dependencies_were_not_modified_by_004(stack: Stack) -> No
         "tests/contract/test_layer_imports.py",
         "tests/contract/test_module_contract.py",
     }
-    assert set(touched.stdout.split()) <= shared_boundaries, touched.stdout
+    # Spec 009 (Administrative Subdivisions) amplía el grafo a un sexto catálogo y la cadena a
+    # 0006; estos archivos de prueba existentes solo se actualizan para reflejar ese catálogo y
+    # la nueva cabeza, sin cambiar las garantías de 001-004 sobre producto/contratos/migraciones.
+    spec_009_test_updates = {
+        "tests/acceptance/cross_module_support.py",
+        "tests/acceptance/test_cross_module_acceptance.py",
+        "tests/acceptance/test_currency_acceptance.py",
+        "tests/acceptance/test_units_acceptance.py",
+        "tests/integration/conftest.py",
+        "tests/integration/test_migration_role.py",
+        "tests/integration/test_release_incorporation.py",
+        "tests/integration/units/test_dependency_direction.py",
+        "tests/integration/units/test_migration_0005.py",
+        "tests/unit/release/helpers.py",
+        "tests/unit/release/test_cli.py",
+        "tests/unit/release/test_graph.py",
+        "tests/unit/release/test_orchestrator.py",
+    }
+    assert set(touched.stdout.split()) <= shared_boundaries | spec_009_test_updates, touched.stdout
     assert "tests/integration/test_migration_0003.py" not in touched.stdout
 
 
