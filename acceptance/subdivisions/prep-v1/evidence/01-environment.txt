@@ -1,0 +1,18 @@
+# Aceptación de incorporación real de Administrative Subdivisions PREP v1
+python: 3.14.11 (Windows)
+git HEAD REFERENCE: ebdfd1916156765f3d0448532e985063817e0862
+git rama REFERENCE: feature/refe-11-subdivisions-prep-v1
+PREP path (solo lectura): C:\Users\jlbel\AppData\Local\Temp\prep-cc73158
+PREP commit declarado: cc731586c74add7f74746126b1def9c3fb22dc6d
+PREP git HEAD del path: no disponible
+base de datos: postgres:16-alpine (testcontainers, descartable, solo 127.0.0.1)
+roles: reference_reader (SELECT), reference_loader (escritura mínima)
+paquetes:
+  alembic==1.20.0
+  fastapi==0.150.0
+  psycopg==3.3.6
+  pydantic==2.14.1
+  pytest==9.1.1
+  testcontainers==4.15.0
+  uvicorn==0.54.0
+resultado global: PASS

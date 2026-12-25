@@ -1,0 +1,81 @@
+{
+  "prep_git_commit": "cc731586c74add7f74746126b1def9c3fb22dc6d",
+  "index": {
+    "locales": {
+      "version": 2,
+      "file": "catalogs/locales/locale-snapshot.v2.json",
+      "sha256": "sha256:040d142842a8e51c861da87c512f8b147f61f5b9320967cea0fc3c948da23dfc",
+      "content_digest": "sha256:39fe0b00249a94214a95a182e9c4df24583f267a562b8676b00f9f189a94e3f7",
+      "index_matches": true
+    },
+    "regions": {
+      "version": 1,
+      "file": "catalogs/regions/region-snapshot.v1.json",
+      "sha256": "sha256:2245433b697502c9806acc730915ec5c2deab1bdd0f346250b4c192e05f59aa4",
+      "content_digest": "sha256:752b8bb7c7ebb80b788ba2fb1ff888ec482a5411fef732f26a3c7b1d600c8a4a",
+      "index_matches": true
+    },
+    "countries": {
+      "version": 1,
+      "file": "catalogs/countries/country-snapshot.v1.json",
+      "sha256": "sha256:23b17e916b989daef50594b5a48dc60dd1b385c80072df42a2b9fb03320f1f12",
+      "content_digest": "sha256:552e04c2ddf27196beb7df6c05c520ec38d8071c6eb5f72b6c1d45cc2dba3401",
+      "index_matches": true
+    },
+    "subdivisions": {
+      "version": 1,
+      "file": "catalogs/subdivisions/subdivision-snapshot.v1.json",
+      "sha256": "sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec",
+      "content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+      "index_matches": true
+    }
+  },
+  "subdivisions": {
+    "snapshot_version": 1,
+    "country_snapshot_version": 1,
+    "selection_profile_version": 1,
+    "file_sha256": "sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec",
+    "declared_content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    "computed_content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    "schema_valid": true,
+    "counts": {
+      "subdivisions": 2767,
+      "names": 5534,
+      "aliases": 0,
+      "coverage": 249,
+      "recodings": 0,
+      "code_reassignments": 0
+    },
+    "coverage_statuses": {
+      "complete": 156,
+      "not_applicable": 93
+    },
+    "covered_countries_with_subdivisions": 156,
+    "categories": {
+      "administrative_region": 339,
+      "autonomous_city": 7,
+      "autonomous_region": 50,
+      "canton": 38,
+      "federal_district": 10,
+      "prefecture": 110,
+      "province": 1235,
+      "region": 505,
+      "special_municipality": 104,
+      "state": 313,
+      "territory": 56
+    },
+    "name_locales": {
+      "en": 2767,
+      "es": 2767
+    },
+    "profile_overrides": [
+      "AR",
+      "CA",
+      "NA",
+      "PR",
+      "TW",
+      "US"
+    ],
+    "unresolved_conflicts": 0
+  }
+}

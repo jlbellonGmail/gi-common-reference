@@ -1,0 +1,643 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "check": "listado mundial paginado",
+      "method": "GET",
+      "path": "/v1/subdivisions?limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "AR: 24 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "PR: vacío y not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "AQ: vacío y not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=10bcbc00-ac6e-48d1-91da-f0cdcc223f75",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "US: 57 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=e4483c14-b889-4027-9247-591437e29e16&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "TW: 6 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=4d77ccb7-d263-4133-a94f-9deaa6d5962d&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "NA: 14 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=1eff3faf-97db-451e-8f3f-2e25bf89cf18&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "búsqueda 'cordoba' sin acento homónimos AR-X y ES-CO",
+      "method": "GET",
+      "path": "/v1/subdivisions?q=cordoba&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "búsqueda por código 'ar-b'",
+      "method": "GET",
+      "path": "/v1/subdivisions?q=ar-b",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "detalle AR-B con locale es",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "detalle AR-B con locale fr: fallback a en",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=b8756f67-cbc0-4499-b3b6-453605c505b2",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "resolve ar-b insensible a mayúsculas",
+      "method": "GET",
+      "path": "/v1/subdivisions/resolve?code=ar-b",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura vigente AR",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura histórica AR snapshot_version=1",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura histórica PR not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab&snapshot_version=1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura versión inexistente -> 404",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=2",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "check": "cobertura versión inválida -> 422",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=0",
+      "status": 422,
+      "pass": true
+    },
+    {
+      "check": "detalle inexistente -> 404",
+      "method": "GET",
+      "path": "/v1/subdivisions/00000000-0000-0000-0000-000000000000",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "check": "escritura POST -> 405",
+      "method": "POST",
+      "path": "/v1/subdivisions",
+      "status": 405,
+      "pass": true
+    }
+  ],
+  "transcripts": [
+    {
+      "check": "listado mundial paginado",
+      "method": "GET",
+      "path": "/v1/subdivisions?limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response_summary": {
+        "bytes": 38793,
+        "data_length": 100,
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 2767,
+          "has_more": true
+        }
+      }
+    },
+    {
+      "check": "AR: 24 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response_summary": {
+        "bytes": 9650,
+        "data_length": 24,
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 24,
+          "has_more": false
+        }
+      }
+    },
+    {
+      "check": "PR: vacío y not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": [],
+        "pagination": {
+          "limit": 20,
+          "offset": 0,
+          "total": 0,
+          "has_more": false
+        },
+        "coverage": {
+          "country_id": "1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+          "status": "not_applicable",
+          "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PR."
+        }
+      }
+    },
+    {
+      "check": "AQ: vacío y not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=10bcbc00-ac6e-48d1-91da-f0cdcc223f75",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": [],
+        "pagination": {
+          "limit": 20,
+          "offset": 0,
+          "total": 0,
+          "has_more": false
+        },
+        "coverage": {
+          "country_id": "10bcbc00-ac6e-48d1-91da-f0cdcc223f75",
+          "status": "not_applicable",
+          "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AQ."
+        }
+      }
+    },
+    {
+      "check": "US: 57 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=e4483c14-b889-4027-9247-591437e29e16&limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response_summary": {
+        "bytes": 22369,
+        "data_length": 57,
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 57,
+          "has_more": false
+        }
+      }
+    },
+    {
+      "check": "TW: 6 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=4d77ccb7-d263-4133-a94f-9deaa6d5962d&limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": [
+          {
+            "subdivision_id": "0ddd17dd-40e0-58f4-84e0-9f85b29d2f29",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-KHH",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Kaohsiung",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "08cd663a-dd50-54e5-985d-5e8ed398e9e1",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-NWT",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "New Taipei",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "cd031b1c-dddc-5b1f-8106-48b4a1963aa0",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-TAO",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Taoyuan",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "fff5be90-74d6-5a29-a887-263491ab9af5",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-TNN",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Tainan",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "39c430fe-28ef-5cb7-86e6-cb50fc14f92a",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-TPE",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Taipei",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "3a43a2be-3a98-5362-970d-4fb3e2e8b456",
+            "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+            "country_alpha2": "TW",
+            "iso_code": "TW-TXG",
+            "category": "special_municipality",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Taichung",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          }
+        ],
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 6,
+          "has_more": false
+        },
+        "coverage": {
+          "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+          "status": "complete",
+          "justification": "Perfil v1: 6 subdivisiones elegibles (special_municipality: 6); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 13, municipality: 3."
+        }
+      }
+    },
+    {
+      "check": "NA: 14 subdivisiones y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=1eff3faf-97db-451e-8f3f-2e25bf89cf18&limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response_summary": {
+        "bytes": 5711,
+        "data_length": 14,
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 14,
+          "has_more": false
+        }
+      }
+    },
+    {
+      "check": "búsqueda 'cordoba' sin acento homónimos AR-X y ES-CO",
+      "method": "GET",
+      "path": "/v1/subdivisions?q=cordoba&limit=100",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": [
+          {
+            "subdivision_id": "2885c0da-3f70-552c-9d5f-87d579c723e7",
+            "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+            "country_alpha2": "AR",
+            "iso_code": "AR-X",
+            "category": "province",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Córdoba",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          },
+          {
+            "subdivision_id": "d4375572-2923-5b84-8b40-d2f526d8efa4",
+            "country_id": "55be7ab6-de85-4f29-a8b0-4c0fc2a8a728",
+            "country_alpha2": "ES",
+            "iso_code": "ES-CO",
+            "category": "province",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Córdoba",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          }
+        ],
+        "pagination": {
+          "limit": 100,
+          "offset": 0,
+          "total": 2,
+          "has_more": false
+        },
+        "coverage": null
+      }
+    },
+    {
+      "check": "búsqueda por código 'ar-b'",
+      "method": "GET",
+      "path": "/v1/subdivisions?q=ar-b",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": [
+          {
+            "subdivision_id": "9546db67-bffd-539a-8762-a4f40acb49e4",
+            "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+            "country_alpha2": "AR",
+            "iso_code": "AR-B",
+            "category": "province",
+            "status": "active",
+            "valid_from": "2026-01-01",
+            "valid_to": null,
+            "successor_subdivision_ids": [],
+            "name": "Buenos Aires Province",
+            "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+            "name_locale_code": "en",
+            "name_is_fallback": false
+          }
+        ],
+        "pagination": {
+          "limit": 20,
+          "offset": 0,
+          "total": 1,
+          "has_more": false
+        },
+        "coverage": null
+      }
+    },
+    {
+      "check": "detalle AR-B con locale es",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "subdivision_id": "9546db67-bffd-539a-8762-a4f40acb49e4",
+          "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+          "country_alpha2": "AR",
+          "iso_code": "AR-B",
+          "category": "province",
+          "status": "active",
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "successor_subdivision_ids": [],
+          "name": "provincia de Buenos Aires",
+          "name_locale_id": "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+          "name_locale_code": "es",
+          "name_is_fallback": false
+        }
+      }
+    },
+    {
+      "check": "detalle AR-B con locale fr: fallback a en",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=b8756f67-cbc0-4499-b3b6-453605c505b2",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "subdivision_id": "9546db67-bffd-539a-8762-a4f40acb49e4",
+          "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+          "country_alpha2": "AR",
+          "iso_code": "AR-B",
+          "category": "province",
+          "status": "active",
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "successor_subdivision_ids": [],
+          "name": "Buenos Aires Province",
+          "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+          "name_locale_code": "en",
+          "name_is_fallback": true
+        }
+      }
+    },
+    {
+      "check": "resolve ar-b insensible a mayúsculas",
+      "method": "GET",
+      "path": "/v1/subdivisions/resolve?code=ar-b",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "subdivision_id": "9546db67-bffd-539a-8762-a4f40acb49e4",
+          "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+          "country_alpha2": "AR",
+          "iso_code": "AR-B",
+          "category": "province",
+          "status": "active",
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "successor_subdivision_ids": [],
+          "name": "Buenos Aires Province",
+          "name_locale_id": "1d806402-a823-4580-9f4d-958c6e5a5354",
+          "name_locale_code": "en",
+          "name_is_fallback": false
+        }
+      }
+    },
+    {
+      "check": "cobertura vigente AR",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+          "status": "complete",
+          "justification": "Perfil v1: 24 subdivisiones elegibles (autonomous_city: 1, province: 23); cobertura íntegra de las categorías admitidas presentes en la fuente."
+        }
+      }
+    },
+    {
+      "check": "cobertura histórica AR snapshot_version=1",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=1",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+          "status": "complete",
+          "justification": "Perfil v1: 24 subdivisiones elegibles (autonomous_city: 1, province: 23); cobertura íntegra de las categorías admitidas presentes en la fuente."
+        }
+      }
+    },
+    {
+      "check": "cobertura histórica PR not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab&snapshot_version=1",
+      "status": 200,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "data": {
+          "country_id": "1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+          "status": "not_applicable",
+          "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PR."
+        }
+      }
+    },
+    {
+      "check": "cobertura versión inexistente -> 404",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=2",
+      "status": 404,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "error": {
+          "code": "snapshot_version_not_found",
+          "message": "la versión del snapshot no está incorporada"
+        }
+      }
+    },
+    {
+      "check": "cobertura versión inválida -> 422",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=0",
+      "status": 422,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "error": {
+          "code": "invalid_snapshot_version",
+          "message": "snapshot_version debe ser un entero positivo"
+        }
+      }
+    },
+    {
+      "check": "detalle inexistente -> 404",
+      "method": "GET",
+      "path": "/v1/subdivisions/00000000-0000-0000-0000-000000000000",
+      "status": 404,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": 1,
+        "error": {
+          "code": "subdivision_not_found",
+          "message": "no encontrado"
+        }
+      }
+    },
+    {
+      "check": "escritura POST -> 405",
+      "method": "POST",
+      "path": "/v1/subdivisions",
+      "status": 405,
+      "content_type": "application/json",
+      "pass": true,
+      "response": {
+        "snapshot_version": null,
+        "error": {
+          "code": "method_not_allowed",
+          "message": "método no permitido"
+        }
+      }
+    }
+  ]
+}

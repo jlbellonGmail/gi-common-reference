@@ -3,7 +3,8 @@
 Esta aceptación verifica la etapa REFERENCE de Administrative Subdivisions con **fixtures
 sintéticos claramente no productivos** (`tests/fixtures/subdivisions.py`). **No cubre la
 obtención del catálogo mundial, la importación real de ISO 3166-2 ni aceptación de
-producción**; eso pertenece a la etapa PREP posterior.
+producción**. La incorporación del snapshot mundial PREP v1 aprobado se verifica aparte en
+[`prep-v1/README.md`](prep-v1/README.md) (REFE-11, 2026-12-25).
 
 ## Cómo ejecutarla
 
@@ -62,6 +63,6 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
 ## Pendientes declarados
 
 - Aceptación visual/teclado en un consumidor frontend reutilizable: **pendiente**.
-- Dataset mundial real, importación PREP, cobertura completa y aceptación de producción:
-  **fuera de alcance de esta feature**.
-- Supabase remoto/`gi-dev` y producción: **no tocados**.
+- Dataset mundial real: su incorporación verificada con la CLI real y PostgreSQL
+  descartable está en [`prep-v1/README.md`](prep-v1/README.md); aceptación de producción,
+  Supabase remoto/`gi-dev` y release: **no tocados**.
