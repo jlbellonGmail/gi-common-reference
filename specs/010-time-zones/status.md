@@ -233,8 +233,8 @@ marcha, las zonas ya cacheadas por `zoneinfo` siguen siendo las anteriores hasta
   origin/develop`: PASS.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop`: exit 0, sin cambios
   pendientes en archivos versionados (solo `.serena/` y `reviews.jsonl` sin seguimiento).
-- **No ejecutado:** la suite completa ni el workflow de GitHub Actions (el contenedor no es el
-  runner `ubuntu-24.04`).
+- **No ejecutado** (en ese momento, antes del PR #22): la suite completa ni el workflow de GitHub
+  Actions (el contenedor no es el runner `ubuntu-24.04`).
 
 ## Decisiones humanas aplicadas
 
@@ -276,7 +276,8 @@ quedan con dos zonas por la unión de `zone.tab` y `zone1970.tab`.
 - Guardas `test_14`: **FALLAN contra `origin/develop` `ebdfd19`** (ver abajo). Contra la base de la
   rama `27189dc`, la de Units pasa; la de Currency tiene la base fija, así que se reprodujeron a
   mano sus dos comandos, con resultado dentro de lo permitido.
-- **No ejecutado:** la suite completa ni el workflow de GitHub Actions.
+- **No ejecutado** (en ese momento, antes del PR #22): la suite completa ni el workflow de GitHub
+  Actions.
 
 ## Integración de `origin/develop` `ebdfd19` (009) y migración 0007
 
@@ -322,7 +323,7 @@ independiente**; el Builder no la aprueba.
   origin/develop` y `sdd validate 010-time-zones`: PASS.
 - Aceptación `--base origin/develop` desde árbol limpio (solo `.serena/` y `reviews.jsonl` sin
   seguimiento): exit 0.
-- **No ejecutado:** la suite completa (la corre el coordinador; quedan fuera las demás pruebas de
+- **No ejecutado** (en ese momento, antes del PR #22): la suite completa (la corre el coordinador; quedan fuera las demás pruebas de
   incorporación, lectores y conexión en `tests/integration`), `hitl`, la revisión independiente y el
   workflow de GitHub Actions.
 
@@ -369,7 +370,8 @@ Subdivisions.
   origin/develop` y `sdd validate 010-time-zones`: PASS.
 - `python tools/acceptance/time_zones_acceptance.py --base origin/develop` sobre `2548ed0`: exit 0
   (único archivo sin seguimiento: `reviews.jsonl`).
-- **No ejecutado:** la suite completa, `hitl`, la revisión independiente, un release real de PREP
+- **No ejecutado** (en ese momento, antes del PR #22): la suite completa, `hitl`, la revisión
+  independiente, un release real de PREP
   ni el workflow de GitHub Actions.
 
 ### Observaciones sin cambios del Builder
@@ -434,7 +436,21 @@ medirlo en el despliegue de destino.
 - **Suite completa:** la revisión independiente exigió `pytest -q` completo sobre la revisión
   final, que el coordinador registra con `sdd review validate` (resultado en el ledger y en
   `sdd review status`).
-- **No ejecutado:** `hitl`; GitHub Actions sigue sin ejecutarse.
+- **No ejecutado** (en ese momento, antes del PR #22): `hitl` ni GitHub Actions.
+
+## CI del PR #22 y pruebas del release con instalación no editable
+
+- CI sobre `d4724ac`: web PASS; pytest Linux con el perfil propuesto PASS; perfil v4.0.1 FAIL con 8
+  fallas en `tests/integration/test_release_incorporation.py` (3816 passed).
+- El coordinador comprobó que 5 de las 8 ya fallan en `develop` `ebdfd19` (run `51534981177`; run de
+  esta rama: `51795937210`); las otras 3 son pruebas nuevas de 010.
+- Causa: el perfil v4.0.1 instala el paquete de forma no editable y el grafo de dependencias no se
+  empaqueta en el wheel (spec 007, línea 56, y D10 de su plan: se lee de la copia del repositorio y
+  `--graph` permite otra ruta); las pruebas no pasaban `--graph`.
+- Corrección `f356322` (pruebas y una aclaración en `docs/operacion.md`; sin cambios de código
+  productivo). En Windows con instalación no editable, ese archivo: 8 failed antes, 8 passed después.
+- El resultado del CI sobre el HEAD nuevo y el veredicto de la revisión se consultan en el PR #22, el
+  ledger y `sdd review status`.
 
 ## Etapas y pendientes
 
