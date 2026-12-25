@@ -25,6 +25,7 @@ from tests.conftest import alembic_config
 from tests.fixtures import countries as countries_fx
 
 ROOT = Path(__file__).resolve().parents[2]
+GRAPH = ROOT / "docs" / "dependency-graph.json"
 ORDER = (
     "locales",
     "regions",
@@ -71,6 +72,9 @@ def write_release(directory: Path, documents: dict[str, dict[str, Any]]) -> Path
 
 def release(url: str, *args: str) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k != "REFERENCE_DATABASE_URL"}
+    # El grafo no se empaqueta en el wheel: con el paquete instalado hay que indicar `--graph`.
+    if "--graph" not in args:
+        args = (*args, "--graph", str(GRAPH))
     done = subprocess.run(
         [sys.executable, "-m", "gi_common_reference.release.cli", *args],
         env={**env, "REFERENCE_DATABASE_URL": url, "PYTHONUTF8": "1"},
