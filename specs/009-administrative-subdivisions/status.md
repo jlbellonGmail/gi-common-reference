@@ -1,8 +1,9 @@
 # Status 009 — Administrative Subdivisions (REFE-08)
 
 Estado vivo y verificable. El estado real sale de este archivo, `tasks.md`, git y los
-comandos citados. **No hay aceptación mundial ni de producción** en esta etapa: es la etapa
-REFERENCE con fixtures sintéticos.
+comandos citados. **No hay aceptación de producción** en esta etapa: la entrega original de
+REFERENCE validó con fixtures sintéticos y la incorporación local del snapshot mundial PREP v1
+se documenta en la sección REFE-11 (sin Supabase remoto ni release).
 
 - **Rama / worktree:** `feature/009-administrative-subdivisions` en
   `D:\proyectos\worktrees\gi-common-references\feature-009-administrative-subdivisions`
@@ -78,6 +79,45 @@ REFERENCE con fixtures sintéticos.
   16 local): última medición **p95 ≈ 96,53 ms / mediana 47,93 ms / max 135,41 ms**; ejecución
   previa **p95 ≈ 60,87 ms**. Detalle y límites en `acceptance/subdivisions/README.md`.
 
+## Incorporación real PREP v1 (REFE-11, 2026-12-25)
+
+- **Rama / worktree:** `feature/refe-11-subdivisions-prep-v1` en
+  `D:\proyectos\worktrees\gi-common-reference\feature-refe-11-subdivisions-prep-v1`,
+  creada desde `develop` `ebdfd1916156765f3d0448532e985063817e0862`; PR #23.
+- **Integración de develop:** merge de `origin/develop`
+  `c8d4c11270f63e9c72461034f603a4eaefea9ca8` (PR #22 Time Zones, migración 0007) en
+  `76c0b4f93e20cac2b38bdbd34807a8713e87f74a`; sin conflictos. Runner real y pruebas
+  dirigidas re-ejecutados PASS sobre el árbol integrado.
+- **Fuente:** PREP `develop`, merge del PR #11
+  `cc731586c74add7f74746126b1def9c3fb22dc6d`; snapshot
+  `catalogs/subdivisions/subdivision-snapshot.v1.json` con SHA-256 de archivo
+  `sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec` y
+  `content_digest`
+  `sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386`.
+- **Integridad verificada:** 2767 subdivisiones, 5534 nombres (`en`/`es`, 2767 cada uno),
+  0 alias, 0 recodificaciones/reasignaciones, 249 coberturas (156 `complete`, 93
+  `not_applicable`, 0 `pending`), Countries v1 (249 países), Locale v2, perfil v1 y schema
+  publicado/empaquetado equivalentes. Sin discrepancias con los datos informados.
+- **Ejecución real:** `tools/acceptance/subdivisions_prep_v1_acceptance.py` con PostgreSQL
+  16 descartable local (testcontainers), migración `alembic upgrade head` (head 0007 tras
+  integrar develop), dependencias Locales v2 / Regions v1 / Countries v1 y CLI real de
+  Subdivisions. Resultado PASS (re-ejecutado sobre `76c0b4f`):
+  `diff` 8550 cambios (2767 subdivisiones + 5534 nombres + 249 coberturas),
+  `incorporate` `INCORPORADO`, estado persistido exacto, segunda incorporación `NO-OP` con
+  huellas de las 6 tablas idénticas, snapshot inválido (`snapshot_version=2`, `department`
+  en `AE-AJ`) rechazado sin cambios (`CA-4`, exit 1, estado idéntico; validación previa a
+  escrituras, el rollback de fallo tardío lo cubren las pruebas de integración) y 19/19
+  consultas API reales PASS. Evidencia en `acceptance/subdivisions/prep-v1/evidence/`.
+- **Pruebas dirigidas:** 50 passed (0 failed) en
+  `tests/unit/subdivisions`, `tests/contract/test_subdivision_snapshot_contract.py`,
+  `tests/contract/test_subdivisions_api.py`, `tests/integration/subdivisions`,
+  `tests/acceptance/test_subdivisions_acceptance.py` y `tests/integration/test_runbook.py`;
+  re-ejecutadas sobre el árbol integrado (602,96 s, 1 warning conocido). `ruff check`,
+  `ruff format --check`, `mypy` (353 archivos) y `sdd validate` 009/010 PASS.
+- **Límites:** no se importó a Supabase remoto ni se hizo release, tag o merge del PR a
+  `develop` (sí se integró `origin/develop` en la rama); la aceptación de producción y la
+  aprobación humana del PR quedan pendientes.
+
 ## Decisiones y arquitectura registradas
 
 - Modelo: `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`,
@@ -103,7 +143,7 @@ REFERENCE con fixtures sintéticos.
   `invalid_snapshot_version` (422) y `snapshot_version_not_found` (404).
 - Dependencias directas: `locales`, `countries`; `regions` solo transitiva por `countries`;
   sin ciclos ni imports cruzados. Grafo en `docs/dependency-graph.json` con
-  `incorporationOrder` de seis módulos.
+  `incorporationOrder` de siete módulos (seis en 009; Time Zones se sumó en 010).
 - Lock exclusivo `gi-common-reference.subdivisions.incorporation` + compartidos sobre locales
   y countries; constraints diferidas y triggers protegen identidad (incluido `country_id`
   inmutable), códigos, vigencia, sucesores (existencia y no-ciclo en DB), recodificación,
@@ -143,9 +183,11 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
 - **Aceptación visual/teclado en consumidor real:** PENDIENTE (no hay frontend reutilizable
   en este repo; se verificó un consumidor de prueba HTTP; no se construyó app ni se amplió
   Design System).
-- **Etapa PREP / catálogo mundial real:** fuera de alcance; la fixture es sintética y no
-  prueba cobertura mundial. La medición p95 es local sobre 1.015 subdivisiones sintéticas con
-  concurrencia 4, no un benchmark de producción ni de Supabase remoto.
+- **Etapa PREP / catálogo mundial real:** la incorporación del snapshot PREP v1 aprobado se
+  verificó en REFE-11 (ver sección anterior) con la CLI real y PostgreSQL descartable; la
+  fixture de 009 sigue siendo sintética y la medición p95 es local sobre 1.015 subdivisiones
+  sintéticas con concurrencia 4, no un benchmark del catálogo mundial ni de producción ni de
+  Supabase remoto.
 - **CI Linux:** el repositorio no tiene workflow CI definido; no se agregaron Windows/macOS.
   La verificación fue local con Docker en Windows (venv auxiliar del worktree).
 - **Supabase remoto / producción / privacidad / facturación:** no tocados.
@@ -162,7 +204,7 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
 
 ## Siguiente paso
 
-Entregar la rama y el PR en borrador a José Luis para aprobación humana y merge. Después
-del merge, iniciar en una sesión nueva la etapa PREP (obtención del catálogo mundial ISO
-3166-2, perfil por país y snapshot real aprobado), sin reutilizar estas fixtures como datos
-productivos.
+El PR #21 de la spec 009 fue mergeado en `develop` (`ebdfd19`) y la etapa PREP produjo el
+snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya incorporación real quedó verificada en
+REFE-11 (ver sección anterior). Queda la revisión humana del PR #23 de REFE-11; no se hizo
+release, tag, merge del PR a `develop` ni importación a Supabase remoto.

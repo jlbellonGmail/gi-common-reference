@@ -1,0 +1,131 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "alembic upgrade head",
+      "exit": 0,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "incorporate locales v2",
+      "exit": 0,
+      "pass": true,
+      "detail": "INCORPORADO snapshot_version=2 (8159 nuevos, 0 actualizados)"
+    },
+    {
+      "name": "incorporate regions v1",
+      "exit": 0,
+      "pass": true,
+      "detail": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; 5 regiones nuevas, 17 subregiones nuevas, 0 actualizaciones, 0 reclasificaciones, 0 recodificaciones)"
+    },
+    {
+      "name": "incorporate countries v1",
+      "exit": 0,
+      "pass": true,
+      "detail": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; region_snapshot_version=1; 249 países nuevos, 0 actualizaciones, 0 recodificaciones)"
+    },
+    {
+      "name": "diff subdivisions v1",
+      "exit": 0,
+      "pass": true,
+      "detail": {
+        "header": "DIFF snapshot_version=1: 8550 cambio(s)",
+        "counts": {
+          "new_subdivisions": 2767,
+          "new_names": 5534,
+          "new_coverage": 249
+        },
+        "full_output_sha256": "5d1ea42cc9e67a43bbae6f722f9fbf4e48b6c7194b051abda1b618d855c0bfac"
+      }
+    },
+    {
+      "name": "incorporate subdivisions v1",
+      "exit": 0,
+      "pass": true,
+      "detail": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; country_snapshot_version=1; 2767 subdivisiones nuevas, 0 actualizaciones, 0 recodificaciones, 249 coberturas)"
+    },
+    {
+      "name": "estado persistido tras incorporar",
+      "pass": true,
+      "detail": {
+        "tables": {
+          "subdivision_snapshot": 1,
+          "subdivision": 2767,
+          "subdivision_locale": 5534,
+          "subdivision_alias": 0,
+          "subdivision_coverage": 249,
+          "subdivision_recoding": 0
+        },
+        "coverage_statuses": {
+          "complete": 156,
+          "not_applicable": 93
+        },
+        "subdivision_countries": 156,
+        "active_subdivisions": 2767,
+        "snapshots": [
+          {
+            "snapshot_version": 1,
+            "content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+            "country_snapshot_version": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "segunda incorporación subdivisions v1 (NO-OP)",
+      "exit": 0,
+      "pass": true,
+      "detail": "NO-OP snapshot_version=1 ya incorporado"
+    },
+    {
+      "name": "estado persistido idéntico tras NO-OP",
+      "pass": true,
+      "detail": {
+        "tables": {
+          "subdivision_snapshot": "1:bba7b4a67f4a32f90ebfea12bbd6b2a7",
+          "subdivision": "2767:0820b22727ca9a464c3ad3c1e78e4415",
+          "subdivision_locale": "5534:6c98cb0c4a2bfb6d031812910462f439",
+          "subdivision_alias": "0:",
+          "subdivision_coverage": "249:0bd28edad58b36b7a60b6db27e85d197",
+          "subdivision_recoding": "0:"
+        }
+      }
+    },
+    {
+      "name": "diff subdivisions v1 ya incorporado (NO-OP)",
+      "exit": 0,
+      "pass": true,
+      "detail": "NO-OP snapshot_version=1 ya incorporado: sin cambios"
+    },
+    {
+      "name": "snapshot inválido rechazado atómicamente",
+      "exit": 1,
+      "pass": true,
+      "detail": "RECHAZADO snapshot_version=2\n  - CA-4: subdivisión b821c862-bb24-5316-9cbc-3c0df628c71e (AE-AJ): categoría 'department' excluida por el perfil de AE"
+    },
+    {
+      "name": "estado persistido idéntico tras rechazo",
+      "pass": true,
+      "detail": {
+        "tables": {
+          "subdivision_snapshot": "1:bba7b4a67f4a32f90ebfea12bbd6b2a7",
+          "subdivision": "2767:0820b22727ca9a464c3ad3c1e78e4415",
+          "subdivision_locale": "5534:6c98cb0c4a2bfb6d031812910462f439",
+          "subdivision_alias": "0:",
+          "subdivision_coverage": "249:0bd28edad58b36b7a60b6db27e85d197",
+          "subdivision_recoding": "0:"
+        }
+      }
+    },
+    {
+      "name": "consultas API reales",
+      "pass": true,
+      "detail": {
+        "total": 19,
+        "passed": 19,
+        "failed": []
+      }
+    }
+  ]
+}

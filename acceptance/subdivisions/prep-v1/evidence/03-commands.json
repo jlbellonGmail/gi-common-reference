@@ -1,0 +1,127 @@
+[
+  {
+    "name": "alembic upgrade head",
+    "command": [
+      "python",
+      "-m",
+      "alembic",
+      "upgrade",
+      "head"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": ""
+  },
+  {
+    "name": "incorporate locales v2",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.locales.interfaces.cli",
+      "incorporate",
+      "catalogs/locales/locale-snapshot.v2.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "INCORPORADO snapshot_version=2 (8159 nuevos, 0 actualizados)"
+  },
+  {
+    "name": "incorporate regions v1",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.regions.interfaces.cli",
+      "incorporate",
+      "catalogs/regions/region-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; 5 regiones nuevas, 17 subregiones nuevas, 0 actualizaciones, 0 reclasificaciones, 0 recodificaciones)"
+  },
+  {
+    "name": "incorporate countries v1",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.countries.interfaces.cli",
+      "incorporate",
+      "catalogs/countries/country-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; region_snapshot_version=1; 249 países nuevos, 0 actualizaciones, 0 recodificaciones)"
+  },
+  {
+    "name": "diff subdivisions v1",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.subdivisions.interfaces.cli",
+      "diff",
+      "catalogs/subdivisions/subdivision-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output_summary": {
+      "header": "DIFF snapshot_version=1: 8550 cambio(s)",
+      "counts": {
+        "new_subdivisions": 2767,
+        "new_names": 5534,
+        "new_coverage": 249
+      },
+      "full_output_sha256": "5d1ea42cc9e67a43bbae6f722f9fbf4e48b6c7194b051abda1b618d855c0bfac"
+    }
+  },
+  {
+    "name": "incorporate subdivisions v1",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.subdivisions.interfaces.cli",
+      "incorporate",
+      "catalogs/subdivisions/subdivision-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "INCORPORADO snapshot_version=1 (locale_snapshot_version=2; country_snapshot_version=1; 2767 subdivisiones nuevas, 0 actualizaciones, 0 recodificaciones, 249 coberturas)"
+  },
+  {
+    "name": "segunda incorporación subdivisions v1 (NO-OP)",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.subdivisions.interfaces.cli",
+      "incorporate",
+      "catalogs/subdivisions/subdivision-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "NO-OP snapshot_version=1 ya incorporado"
+  },
+  {
+    "name": "diff subdivisions v1 ya incorporado (NO-OP)",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.subdivisions.interfaces.cli",
+      "diff",
+      "catalogs/subdivisions/subdivision-snapshot.v1.json"
+    ],
+    "exit": 0,
+    "pass": true,
+    "output": "NO-OP snapshot_version=1 ya incorporado: sin cambios"
+  },
+  {
+    "name": "snapshot inválido rechazado atómicamente",
+    "command": [
+      "python",
+      "-m",
+      "gi_common_reference.subdivisions.interfaces.cli",
+      "incorporate",
+      "<snapshot inválido: snapshot_version=2, categoría department>"
+    ],
+    "exit": 1,
+    "pass": true,
+    "output": "RECHAZADO snapshot_version=2\n  - CA-4: subdivisión b821c862-bb24-5316-9cbc-3c0df628c71e (AE-AJ): categoría 'department' excluida por el perfil de AE"
+  }
+]
