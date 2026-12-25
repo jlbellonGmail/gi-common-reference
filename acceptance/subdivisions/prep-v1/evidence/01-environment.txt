@@ -1,6 +1,6 @@
 # Aceptación de incorporación real de Administrative Subdivisions PREP v1
 python: 3.14.11 (Windows)
-git HEAD REFERENCE al ejecutar (luego se commitea este runner/evidencia): b9343dfe90ad77fe0e1a08f1e2c542c63aab122f
+git HEAD REFERENCE al ejecutar (luego se commitea este runner/evidencia): 76c0b4f93e20cac2b38bdbd34807a8713e87f74a
 git rama REFERENCE: feature/refe-11-subdivisions-prep-v1
 PREP path (solo lectura): ~\AppData\Local\Temp\prep-cc73158
 PREP commit de origen declarado (--prep-commit, metadato no verificado por git): cc731586c74add7f74746126b1def9c3fb22dc6d

@@ -83,7 +83,11 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
 
 - **Rama / worktree:** `feature/refe-11-subdivisions-prep-v1` en
   `D:\proyectos\worktrees\gi-common-reference\feature-refe-11-subdivisions-prep-v1`,
-  creada desde `develop` `ebdfd1916156765f3d0448532e985063817e0862`.
+  creada desde `develop` `ebdfd1916156765f3d0448532e985063817e0862`; PR #23.
+- **Integración de develop:** merge de `origin/develop`
+  `c8d4c11270f63e9c72461034f603a4eaefea9ca8` (PR #22 Time Zones, migración 0007) en
+  `76c0b4f93e20cac2b38bdbd34807a8713e87f74a`; sin conflictos. Runner real y pruebas
+  dirigidas re-ejecutados PASS sobre el árbol integrado.
 - **Fuente:** PREP `develop`, merge del PR #11
   `cc731586c74add7f74746126b1def9c3fb22dc6d`; snapshot
   `catalogs/subdivisions/subdivision-snapshot.v1.json` con SHA-256 de archivo
@@ -95,8 +99,9 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `not_applicable`, 0 `pending`), Countries v1 (249 países), Locale v2, perfil v1 y schema
   publicado/empaquetado equivalentes. Sin discrepancias con los datos informados.
 - **Ejecución real:** `tools/acceptance/subdivisions_prep_v1_acceptance.py` con PostgreSQL
-  16 descartable local (testcontainers), migración `alembic upgrade head`, dependencias
-  Locales v2 / Regions v1 / Countries v1 y CLI real de Subdivisions. Resultado PASS:
+  16 descartable local (testcontainers), migración `alembic upgrade head` (head 0007 tras
+  integrar develop), dependencias Locales v2 / Regions v1 / Countries v1 y CLI real de
+  Subdivisions. Resultado PASS (re-ejecutado sobre `76c0b4f`):
   `diff` 8550 cambios (2767 subdivisiones + 5534 nombres + 249 coberturas),
   `incorporate` `INCORPORADO`, estado persistido exacto, segunda incorporación `NO-OP` con
   huellas de las 6 tablas idénticas, snapshot inválido (`snapshot_version=2`, `department`
@@ -106,7 +111,9 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
 - **Pruebas dirigidas:** 50 passed (0 failed) en
   `tests/unit/subdivisions`, `tests/contract/test_subdivision_snapshot_contract.py`,
   `tests/contract/test_subdivisions_api.py`, `tests/integration/subdivisions`,
-  `tests/acceptance/test_subdivisions_acceptance.py` y `tests/integration/test_runbook.py`.
+  `tests/acceptance/test_subdivisions_acceptance.py` y `tests/integration/test_runbook.py`;
+  re-ejecutadas sobre el árbol integrado (602,96 s, 1 warning conocido). `ruff check`,
+  `ruff format --check`, `mypy` (353 archivos) y `sdd validate` 009/010 PASS.
 - **Límites:** no se importó a Supabase remoto ni se hizo release, tag o merge; la
   aceptación de producción y la aprobación humana del PR quedan pendientes.
 

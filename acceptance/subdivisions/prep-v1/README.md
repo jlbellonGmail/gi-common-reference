@@ -63,6 +63,10 @@ ningún contenedor ajeno.
   cobertura `complete` AR/US/TW/NA y vacío `not_applicable` PR/AQ, búsqueda sin acento
   `cordoba` con homónimos AR-X/ES-CO, código `ar-b`, detalle con `es` y fallback `fr → en`,
   `resolve`, cobertura vigente e histórica, errores 404/422, POST 405.
+- **Re-ejecución tras integrar `origin/develop`:** merge de `c8d4c11` (PR #22 Time Zones,
+  migración 0007) en `76c0b4f`; el runner real volvió a dar PASS con los mismos conteos y
+  19/19 consultas API, y las 50 pruebas dirigidas dieron 50 passed. La evidencia `01` registra
+  el HEAD `76c0b4f` del árbol integrado al ejecutar.
 
 ## Evidencia
 

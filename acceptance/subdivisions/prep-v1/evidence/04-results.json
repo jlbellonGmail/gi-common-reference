@@ -83,7 +83,7 @@
       "pass": true,
       "detail": {
         "tables": {
-          "subdivision_snapshot": "1:2d9091e159d901c9213e1c2ddc7b51c5",
+          "subdivision_snapshot": "1:bba7b4a67f4a32f90ebfea12bbd6b2a7",
           "subdivision": "2767:0820b22727ca9a464c3ad3c1e78e4415",
           "subdivision_locale": "5534:6c98cb0c4a2bfb6d031812910462f439",
           "subdivision_alias": "0:",
@@ -109,7 +109,7 @@
       "pass": true,
       "detail": {
         "tables": {
-          "subdivision_snapshot": "1:2d9091e159d901c9213e1c2ddc7b51c5",
+          "subdivision_snapshot": "1:bba7b4a67f4a32f90ebfea12bbd6b2a7",
           "subdivision": "2767:0820b22727ca9a464c3ad3c1e78e4415",
           "subdivision_locale": "5534:6c98cb0c4a2bfb6d031812910462f439",
           "subdivision_alias": "0:",
