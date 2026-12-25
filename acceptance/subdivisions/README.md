@@ -12,7 +12,8 @@ producción**. La incorporación del snapshot mundial PREP v1 aprobado se verifi
 pytest -q tests/unit/subdivisions tests/contract/test_subdivision_snapshot_contract.py tests/contract/test_subdivisions_api.py tests/integration/subdivisions tests/acceptance/test_subdivisions_acceptance.py
 ```
 
-La aceptación transversal actualizada (006 + 009, seis catálogos) se ejecuta con:
+La aceptación transversal actualizada (catálogos del grafo: siete tras la spec 010) se ejecuta
+con:
 
 ```text
 pytest -q tests/acceptance/test_cross_module_acceptance.py -p no:cacheprovider
@@ -31,7 +32,7 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
 | CA-4 cobertura y perfil | `complete` (AR/US/CA/TW/NA), `pending` (PR), `not_applicable` (AQ/BV) con justificación; perfil empaquetado y rechazo de categoría excluida; país con todas sus subdivisiones retiradas sigue `complete` y la consulta histórica `?snapshot_version=` es coherente (`test_all_retired_country_keeps_complete_coverage_and_historical_query`) |
 | CA-5 contratos | OpenAPI publicado = generado = servido; solo GET; 422 vs 404; catálogo vacío; `reference_reader` |
 | CA-6 snapshot reproducible/atómico | CLI `incorporate`/`diff` como subproceso, v1 no-op al repetir, v2 con identidades conservadas, v3 inválido rechazado con huella SQL idéntica, recodificación v3 en integración con código histórico no resoluble |
-| CA-7 grafo y regresiones | `docs/dependency-graph.json` con `subdivisions → locales, countries` (regions transitiva); aceptación transversal de seis catálogos; pruebas de frontera/arquitectura y suites relacionadas |
+| CA-7 grafo y regresiones | `docs/dependency-graph.json` con `subdivisions → locales, countries` (regions transitiva); aceptación transversal de los catálogos del grafo (siete tras la spec 010); pruebas de frontera/arquitectura y suites relacionadas |
 | CA-8 p95 búsqueda | medición sintética documentada abajo (objetivo p95 ≤ 200 ms cumplido en la ejecución local registrada) |
 | CA-9 consumidor/UI | consumidor de prueba HTTP (búsqueda → selección con `country_id` → invalidación al cambiar de país → resolución/fallback). **Aceptación visual en una app consumidora: PENDIENTE** (no existe consumidor frontend reutilizable en este repositorio; no se creó app ni se amplió el Design System) |
 | CA-10 revisión independiente | ver `specs/009-administrative-subdivisions/status.md` |

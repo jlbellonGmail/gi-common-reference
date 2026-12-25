@@ -85,7 +85,7 @@ ningún contenedor ajeno.
 ## Límites declarados
 
 - No se ejecutó importación a Supabase remoto (`gi-dev` ni producción), ni release, tags o
-  merge.
+  merge del PR a `develop` (sí se integró `origin/develop` en la rama).
 - No se mide aquí el objetivo p95 con el volumen mundial real; la medición sintética de la
   spec 009 permanece como referencia y no se presenta como benchmark de producción.
 - Este runner no sustituye las pruebas dirigidas de la suite de REFERENCE; se ejecutan por

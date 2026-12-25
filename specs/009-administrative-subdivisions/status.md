@@ -114,8 +114,9 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `tests/acceptance/test_subdivisions_acceptance.py` y `tests/integration/test_runbook.py`;
   re-ejecutadas sobre el árbol integrado (602,96 s, 1 warning conocido). `ruff check`,
   `ruff format --check`, `mypy` (353 archivos) y `sdd validate` 009/010 PASS.
-- **Límites:** no se importó a Supabase remoto ni se hizo release, tag o merge; la
-  aceptación de producción y la aprobación humana del PR quedan pendientes.
+- **Límites:** no se importó a Supabase remoto ni se hizo release, tag o merge del PR a
+  `develop` (sí se integró `origin/develop` en la rama); la aceptación de producción y la
+  aprobación humana del PR quedan pendientes.
 
 ## Decisiones y arquitectura registradas
 
@@ -142,7 +143,7 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `invalid_snapshot_version` (422) y `snapshot_version_not_found` (404).
 - Dependencias directas: `locales`, `countries`; `regions` solo transitiva por `countries`;
   sin ciclos ni imports cruzados. Grafo en `docs/dependency-graph.json` con
-  `incorporationOrder` de seis módulos.
+  `incorporationOrder` de siete módulos (seis en 009; Time Zones se sumó en 010).
 - Lock exclusivo `gi-common-reference.subdivisions.incorporation` + compartidos sobre locales
   y countries; constraints diferidas y triggers protegen identidad (incluido `country_id`
   inmutable), códigos, vigencia, sucesores (existencia y no-ciclo en DB), recodificación,
@@ -205,5 +206,5 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
 
 El PR #21 de la spec 009 fue mergeado en `develop` (`ebdfd19`) y la etapa PREP produjo el
 snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya incorporación real quedó verificada en
-REFE-11 (ver sección anterior). Queda la revisión humana del PR de REFE-11; no se hizo
-release, tag, merge adicional ni importación a Supabase remoto.
+REFE-11 (ver sección anterior). Queda la revisión humana del PR #23 de REFE-11; no se hizo
+release, tag, merge del PR a `develop` ni importación a Supabase remoto.
