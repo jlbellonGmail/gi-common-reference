@@ -5,7 +5,8 @@
 
 Verifica el sha256 de cada snapshot contra `index.json` antes de tocar la base y ejecuta, en el
 orden de `docs/dependency-graph.json`, la CLI de cada catálogo (`incorporate` o `diff`) como
-subproceso: las reglas y validaciones son las de esa CLI. Se detiene en el primer `RECHAZADO`, es
+subproceso: las reglas y validaciones son las de esa CLI. Un catálogo opcional que el release no
+declara se omite con aviso (hoy `timezones`). Se detiene en el primer `RECHAZADO`, es
 idempotente (lo ya incorporado da `NO-OP`) y termina con `check-integrity` de Currencies y un
 resumen por catálogo. Cada catálogo es atómico por separado: no hay una transacción conjunta.
 
@@ -129,7 +130,7 @@ def main(
     total = sum(len(entries) for entries in release.entries.values())
     console.say(
         f"release {release.directory}: {total} snapshot(s) verificados (sha256 = index.json); "
-        f"orden: {' → '.join(node.name for node in nodes)}"
+        f"orden: {' → '.join(n.name for n in nodes if n.name in release.entries)}"
     )
     report = run_release(nodes, release, runner or subprocess_runner(env), console, mode)
     return report.exit_code

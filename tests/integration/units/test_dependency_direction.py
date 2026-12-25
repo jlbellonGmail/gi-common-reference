@@ -31,6 +31,13 @@ SUBDIVISIONS = {
     "subdivision_coverage",
     "subdivision_recoding",
 }
+TIMEZONES = {
+    "timezone_snapshot",
+    "timezone",
+    "timezone_alias",
+    "country_timezone",
+    "timezone_locale",
+}
 
 
 def test_every_table_belongs_to_exactly_one_catalog_at_head(conn: psycopg.Connection) -> None:
@@ -42,9 +49,9 @@ def test_every_table_belongs_to_exactly_one_catalog_at_head(conn: psycopg.Connec
             "AND relkind IN ('r', 'p') AND relname <> 'alembic_version'"
         ).fetchall()
     }
-    groups = (LOCALES, REGIONS, COUNTRIES, CURRENCIES, UNITS, SUBDIVISIONS)
+    groups = (LOCALES, REGIONS, COUNTRIES, CURRENCIES, UNITS, SUBDIVISIONS, TIMEZONES)
     assert all(not (a & b) for i, a in enumerate(groups) for b in groups[i + 1 :])
-    assert found == LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS | SUBDIVISIONS
+    assert found == (LOCALES | REGIONS | COUNTRIES | CURRENCIES | UNITS | SUBDIVISIONS | TIMEZONES)
 
 
 def test_units_depend_on_locale_and_units_only(conn: psycopg.Connection) -> None:
@@ -53,12 +60,12 @@ def test_units_depend_on_locale_and_units_only(conn: psycopg.Connection) -> None
 
 
 def test_no_earlier_catalog_references_units(conn: psycopg.Connection) -> None:
-    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES
+    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES | TIMEZONES
     assert not {s for s, t in edges(conn) if t in UNITS and s in older}
 
 
 def test_no_trigger_or_view_of_earlier_catalogs_mentions_units(conn: psycopg.Connection) -> None:
-    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES
+    older = LOCALES | REGIONS | COUNTRIES | CURRENCIES | TIMEZONES
     triggers = conn.execute(
         "SELECT c.relname, pg_get_functiondef(t.tgfoid) FROM pg_trigger t "
         "JOIN pg_class c ON c.oid = t.tgrelid "

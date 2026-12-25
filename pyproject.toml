@@ -11,6 +11,7 @@ dependencies = [
     "jsonschema",
     "sqlalchemy",
     "pydantic",
+    "tzdata",
 ]
 
 [project.optional-dependencies]
@@ -57,6 +58,9 @@ where = ["src"]
     "subdivision-snapshot.v1.schema.json",
     "required-locales.v1.json",
     "selection-profile.v1.json",
+]
+"gi_common_reference.timezones.infrastructure" = [
+    "time-zones-snapshot.v1.schema.json",
 ]
 
 [tool.pytest.ini_options]

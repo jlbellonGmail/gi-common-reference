@@ -1,0 +1,6 @@
+{
+  "country-snapshot.v1.json": "sha256:66f665019013a91ceef5466b8d7c8b65d4a8d58a944743fabf465ebdb56d11a3",
+  "locale-snapshot.v1.json": "sha256:67b2008d461bfcdf9af0d19941cf53e48b5f71a28a3e26b6f0e6bf6a90dfa075",
+  "region-snapshot.v1.json": "sha256:42b22bd3af48671932f5c8a6e1a03ccf3eb65ab1183c5e5506dfded5e4596295",
+  "time-zones-snapshot.v1.json": "sha256:e9964964d2fa2a7d08f64d2acc2ab1e6c46b492fc2808997c69cfeb3515d85bd"
+}

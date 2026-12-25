@@ -7,6 +7,7 @@ Caja negra de los catálogos juntos: Postgres 16 descartable (testcontainers), `
 > extiende el grafo y la prueba a 6 catálogos/head `0006`; la re-ejecución de la aceptación
 > transversal actualizada (29 passed, 6 catálogos) está registrada en
 > `specs/009-administrative-subdivisions/status.md` y en `acceptance/subdivisions/README.md`.
+> La spec 010 la amplía a 7 catálogos/head `0007` (orden terminado en `units → timezones`).
 
 Reproducir (Docker en ejecución):
 

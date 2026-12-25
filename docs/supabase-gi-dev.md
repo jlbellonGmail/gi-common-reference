@@ -124,6 +124,11 @@ de Warp. Repetir la entrada en cada ejecución. No imprimir el entorno.
 & '.venv\Scripts\python.exe' -c "import os, getpass, subprocess, sys; os.environ['PGPASSWORD'] = getpass.getpass('Clave de reference_loader: '); resultado = subprocess.run([sys.executable, '-m', 'gi_common_reference.release.cli', 'incorporate', r'D:\proyectos\gi-common-reference-prep\catalogs']); sys.exit(resultado.returncode)"
 ```
 
+**Catálogos del release** ([`operacion.md`](operacion.md), §13): `subdivisions` es obligatorio desde
+009, así que un release sin él (como v1.0.0, el cargado hoy) sale con código 2 y no escribe nada.
+`timezones` es opcional hasta que PREP lo publique: si falta, se avisa y aparece `OMITIDO`. Antes de
+cargar un release que incluya `subdivisions` o `timezones`, migrar la base (paso 2; `0006` y `0007`).
+
 Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
 
 | `RESULTADO` | Qué significa |

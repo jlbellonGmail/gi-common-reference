@@ -20,3 +20,6 @@ supabase/.branches/
 *.pfx
 .pgpass
 pgpass.conf
+
+# Estado local de herramientas del editor/agente.
+.serena/

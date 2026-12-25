@@ -3,6 +3,8 @@
 El índice declara, por catálogo, una lista de versiones con `version`, `file` (ruta relativa a la
 raíz de PREP, que empieza por `catalogs/`) y `sha256` (`sha256:` + hex). Aquí solo se verifica que
 los bytes de cada archivo sean los publicados; el contenido lo valida la CLI de cada catálogo.
+
+Un release declara todos los catálogos del grafo salvo los de `OPTIONAL_CATALOGS`, que puede omitir.
 """
 
 import hashlib
@@ -16,6 +18,10 @@ from typing import Any
 INDEX = "index.json"
 ROOT_FOLDER = "catalogs"
 SHA256 = re.compile(r"^sha256:[0-9a-f]{64}$")
+# Catálogos del grafo que un release todavía puede no declarar. Es el único lugar donde se decide la
+# opcionalidad: no sale del grafo ni cambia con `--graph`. `timezones` es opcional hasta que PREP lo
+# publique (etapa E3, spec 010 RF-24); en ese momento se quita de aquí.
+OPTIONAL_CATALOGS = frozenset({"timezones"})
 
 
 class ReleaseError(Exception):
@@ -39,6 +45,7 @@ class SnapshotEntry:
 class Release:
     directory: Path
     entries: Mapping[str, tuple[SnapshotEntry, ...]]  # versiones ascendentes por catálogo
+    omitted: tuple[str, ...] = ()  # opcionales que el índice no declara, en el orden del grafo
 
 
 def sha256_of(path: Path) -> str:
@@ -102,8 +109,9 @@ def _entries(
 def read_release(directory: Path, catalogs: Collection[str]) -> Release:
     """Lee y valida el índice y verifica el sha256 de cada snapshot, sin tocar la base.
 
-    `catalogs` son los módulos del grafo: el índice debe declarar exactamente esos. Si hay
-    cualquier problema lanza `ReleaseError` con todos ellos.
+    `catalogs` son los módulos del grafo: el índice debe declarar esos y ningún otro; solo puede
+    faltar uno de `OPTIONAL_CATALOGS`, que queda en `Release.omitted`. Uno opcional declarado se
+    valida como cualquiera. Si hay cualquier problema lanza `ReleaseError` con todos ellos.
     """
     index_path = directory / INDEX
     try:
@@ -120,7 +128,7 @@ def read_release(directory: Path, catalogs: Collection[str]) -> Release:
         raise ReleaseError([f"{index_path}: falta el objeto `catalogs`"])
 
     problems: list[str] = []
-    for missing in sorted(set(catalogs) - set(declared)):
+    for missing in sorted(set(catalogs) - set(declared) - OPTIONAL_CATALOGS):
         problems.append(f"el índice no declara el catálogo {missing} (un release es completo)")
     for unknown in sorted(set(declared) - set(catalogs)):
         problems.append(f"el índice declara {unknown}, que no está en el grafo de dependencias")
@@ -148,4 +156,4 @@ def read_release(directory: Path, catalogs: Collection[str]) -> Release:
                 )
     if problems:
         raise ReleaseError(problems)
-    return Release(directory, entries)
+    return Release(directory, entries, tuple(c for c in catalogs if c not in declared))

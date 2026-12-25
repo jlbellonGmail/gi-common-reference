@@ -593,25 +593,25 @@ def test_14_the_closed_modules_were_not_modified_by_005_ca17(units_stack: UnitsS
         "tests/contract/test_layer_imports.py",
         "tests/contract/test_module_contract.py",
     }
-    # Spec 009 (Administrative Subdivisions) amplía el grafo a un sexto catálogo y la cadena a
-    # 0006; estos archivos de prueba existentes solo se actualizan para reflejar ese catálogo y
-    # la nueva cabeza, sin cambiar las garantías de 001-004 sobre producto/contratos/migraciones.
-    spec_009_test_updates = {
+    # 010 (Time Zones) agrega el séptimo catálogo y la migración 0007. Frente a `origin/develop`
+    # (que ya incluye 009) estas pruebas compartidas enumeran los catálogos, la cabeza de Alembic o
+    # el total de pasos del release y se actualizan solo por eso; las dos aceptaciones de 004/005
+    # declaran esta lista. Las garantías sobre producto, contratos y migraciones de las specs
+    # anteriores no cambian.
+    spec_010_test_updates = {
         "tests/acceptance/cross_module_support.py",
         "tests/acceptance/test_cross_module_acceptance.py",
         "tests/acceptance/test_currency_acceptance.py",
         "tests/acceptance/test_units_acceptance.py",
-        "tests/integration/conftest.py",
         "tests/integration/test_migration_role.py",
         "tests/integration/test_release_incorporation.py",
         "tests/integration/units/test_dependency_direction.py",
-        "tests/integration/units/test_migration_0005.py",
         "tests/unit/release/helpers.py",
         "tests/unit/release/test_cli.py",
         "tests/unit/release/test_graph.py",
         "tests/unit/release/test_orchestrator.py",
     }
-    assert set(touched.stdout.split()) <= shared | spec_009_test_updates, touched.stdout
+    assert set(touched.stdout.split()) <= shared | spec_010_test_updates, touched.stdout
     stack.evidence.commands.append(
         {
             "command": f"git diff --name-only --diff-filter=MDR {BASE_REF} -- tests",

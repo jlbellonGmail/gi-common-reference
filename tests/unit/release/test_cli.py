@@ -67,6 +67,25 @@ def test_a_missing_graph_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert "grafo de dependencias" in capsys.readouterr().err
 
 
+def test_without_graph_option_and_no_repository_graph_it_exits_2_and_asks_for_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Instalación no editable: el grafo no se empaqueta y hay que indicar `--graph`."""
+    absent = tmp_path / "docs" / "dependency-graph.json"
+    monkeypatch.setattr(cli, "default_graph_path", lambda: absent)
+    runner = Recorder()
+    code = cli.main(
+        ["diff", str(write_release(tmp_path))],
+        environ={"REFERENCE_DATABASE_URL": URL},
+        runner=runner,
+    )
+    assert code == 2 and runner.calls == []
+    assert (
+        f"error: grafo de dependencias: no existe el grafo de dependencias {absent}: "
+        "ejecutar desde una copia del repositorio o indicar --graph"
+    ) in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("command", ["incorporate", "diff"])
 def test_a_valid_release_runs_each_cli_and_never_prints_the_url(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
@@ -80,8 +99,11 @@ def test_a_valid_release_runs_each_cli_and_never_prints_the_url(
     captured = capsys.readouterr()
     assert code == 0
     assert {args[0] for _, args in runner.calls} == {command, "check-integrity"}
-    assert "6 snapshot(s) verificados" in captured.out
-    assert "locales → regions → countries → subdivisions → currencies → units" in captured.out
+    assert "7 snapshot(s) verificados" in captured.out
+    assert (
+        "locales → regions → countries → subdivisions → currencies → units → timezones"
+        in captured.out
+    )
     assert "muy-secreta" not in captured.out + captured.err and URL not in captured.out
 
 

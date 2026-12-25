@@ -14,6 +14,7 @@ COUNTRIES = "src/gi_common_reference/countries"
 CURRENCIES = "src/gi_common_reference/currencies"
 UNITS = "src/gi_common_reference/units"
 SUBDIVISIONS = "src/gi_common_reference/subdivisions"
+TIMEZONES = "src/gi_common_reference/timezones"
 LAYERS = ("domain", "application", "infrastructure", "interfaces")
 
 
@@ -42,6 +43,7 @@ def test_architecture_json_declares_the_regions_module_in_every_layer() -> None:
             f"{CURRENCIES}/{name}",
             f"{UNITS}/{name}",
             f"{SUBDIVISIONS}/{name}",
+            f"{TIMEZONES}/{name}",
         ]
         assert (ROOT / REGIONS / name / "__init__.py").is_file()
 
@@ -76,6 +78,14 @@ def test_architecture_json_declares_the_subdivisions_module_in_every_layer() -> 
     for name in LAYERS:
         assert f"{SUBDIVISIONS}/{name}" in contract["layers"][name]["paths"]
         assert (ROOT / SUBDIVISIONS / name / "__init__.py").is_file()
+
+
+def test_architecture_json_declares_the_timezones_module_in_every_layer() -> None:
+    contract = _contract()
+    assert contract["modules"]["timezones"]["path"] == TIMEZONES
+    for name in LAYERS:
+        assert f"{TIMEZONES}/{name}" in contract["layers"][name]["paths"]
+        assert (ROOT / TIMEZONES / name / "__init__.py").is_file()
 
 
 def test_domain_forbids_infrastructure_and_frameworks() -> None:
