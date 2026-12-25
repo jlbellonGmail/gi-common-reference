@@ -1,8 +1,9 @@
 # Status 009 — Administrative Subdivisions (REFE-08)
 
 Estado vivo y verificable. El estado real sale de este archivo, `tasks.md`, git y los
-comandos citados. **No hay aceptación mundial ni de producción** en esta etapa: es la etapa
-REFERENCE con fixtures sintéticos.
+comandos citados. **No hay aceptación de producción** en esta etapa: la entrega original de
+REFERENCE validó con fixtures sintéticos y la incorporación local del snapshot mundial PREP v1
+se documenta en la sección REFE-11 (sin Supabase remoto ni release).
 
 - **Rama / worktree:** `feature/009-administrative-subdivisions` en
   `D:\proyectos\worktrees\gi-common-references\feature-009-administrative-subdivisions`
@@ -99,8 +100,9 @@ REFERENCE con fixtures sintéticos.
   `diff` 8550 cambios (2767 subdivisiones + 5534 nombres + 249 coberturas),
   `incorporate` `INCORPORADO`, estado persistido exacto, segunda incorporación `NO-OP` con
   huellas de las 6 tablas idénticas, snapshot inválido (`snapshot_version=2`, `department`
-  en `AE-AJ`) rechazado atómicamente (`CA-4`, exit 1, estado idéntico) y 19/19 consultas API
-  reales PASS. Evidencia en `acceptance/subdivisions/prep-v1/evidence/`.
+  en `AE-AJ`) rechazado sin cambios (`CA-4`, exit 1, estado idéntico; validación previa a
+  escrituras, el rollback de fallo tardío lo cubren las pruebas de integración) y 19/19
+  consultas API reales PASS. Evidencia en `acceptance/subdivisions/prep-v1/evidence/`.
 - **Pruebas dirigidas:** 50 passed (0 failed) en
   `tests/unit/subdivisions`, `tests/contract/test_subdivision_snapshot_contract.py`,
   `tests/contract/test_subdivisions_api.py`, `tests/integration/subdivisions`,

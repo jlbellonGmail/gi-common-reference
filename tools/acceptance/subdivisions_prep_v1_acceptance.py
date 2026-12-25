@@ -63,12 +63,30 @@ from gi_common_reference.subdivisions.infrastructure.policy_reader import (  # n
 )
 
 IMAGE = "postgres:16-alpine"
-EXPECTED_SUBDIVISIONS_SHA256 = (
-    "sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec"
-)
-EXPECTED_SUBDIVISIONS_DIGEST = (
-    "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386"
-)
+EXPECTED_CATALOGS: dict[str, dict[str, Any]] = {
+    "locales": {
+        "version": 2,
+        "sha256": "sha256:040d142842a8e51c861da87c512f8b147f61f5b9320967cea0fc3c948da23dfc",
+        "content_digest": "sha256:39fe0b00249a94214a95a182e9c4df24583f267a562b8676b00f9f189a94e3f7",
+    },
+    "regions": {
+        "version": 1,
+        "sha256": "sha256:2245433b697502c9806acc730915ec5c2deab1bdd0f346250b4c192e05f59aa4",
+        "content_digest": "sha256:752b8bb7c7ebb80b788ba2fb1ff888ec482a5411fef732f26a3c7b1d600c8a4a",
+    },
+    "countries": {
+        "version": 1,
+        "sha256": "sha256:23b17e916b989daef50594b5a48dc60dd1b385c80072df42a2b9fb03320f1f12",
+        "content_digest": "sha256:552e04c2ddf27196beb7df6c05c520ec38d8071c6eb5f72b6c1d45cc2dba3401",
+    },
+    "subdivisions": {
+        "version": 1,
+        "sha256": "sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec",
+        "content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    },
+}
+EXPECTED_SUBDIVISIONS_SHA256 = str(EXPECTED_CATALOGS["subdivisions"]["sha256"])
+EXPECTED_SUBDIVISIONS_DIGEST = str(EXPECTED_CATALOGS["subdivisions"]["content_digest"])
 DEPENDENCIES = (
     ("locales", "gi_common_reference.locales.interfaces.cli"),
     ("regions", "gi_common_reference.regions.interfaces.cli"),
@@ -223,6 +241,14 @@ def verify_snapshot(
         actual_digest = content_digest(document)
         assert actual_sha == entry["sha256"], f"sha256 de {catalog} no coincide con index"
         assert actual_digest == entry["content_digest"], f"content_digest de {catalog} no coincide"
+        expected = EXPECTED_CATALOGS[catalog]
+        assert int(entry["version"]) == expected["version"], (
+            f"versión de {catalog} inesperada: {entry['version']} != {expected['version']}"
+        )
+        assert actual_sha == expected["sha256"], f"sha256 de {catalog} no es el aprobado"
+        assert actual_digest == expected["content_digest"], (
+            f"content_digest de {catalog} no es el aprobado"
+        )
         entries[catalog] = entry
         paths[catalog] = path
         index_checks[catalog] = {
@@ -1024,14 +1050,18 @@ def main() -> int:
         for line in pip_list.stdout.splitlines()
         if line.split("==")[0].lower().replace("_", "-") in wanted
     ]
+    prep_display = str(prep).replace(str(Path.home()), "~")
+    prep_git_head = git_output(prep, "rev-parse", "HEAD")
     environment_lines = [
         "# Aceptación de incorporación real de Administrative Subdivisions PREP v1",
         f"python: {platform.python_version()} ({platform.system()})",
-        f"git HEAD REFERENCE: {git_head}",
+        f"git HEAD REFERENCE al ejecutar (luego se commitea este runner/evidencia): {git_head}",
         f"git rama REFERENCE: {git_branch}",
-        f"PREP path (solo lectura): {prep}",
-        f"PREP commit declarado: {args.prep_commit or 'NO DECLARADO'}",
-        f"PREP git HEAD del path: {git_output(prep, 'rev-parse', 'HEAD') or 'no disponible'}",
+        f"PREP path (solo lectura): {prep_display}",
+        f"PREP commit de origen declarado (--prep-commit, metadato no verificado por git): "
+        f"{args.prep_commit or 'NO DECLARADO'}",
+        f"PREP git HEAD del path: {prep_git_head or 'no aplica (export sin .git)'}",
+        f"runner SHA-256: {sha256_file(Path(__file__).resolve())}",
         "base de datos: postgres:16-alpine (testcontainers, descartable, solo 127.0.0.1)",
         "roles: reference_reader (SELECT), reference_loader (escritura mínima)",
         "paquetes:",

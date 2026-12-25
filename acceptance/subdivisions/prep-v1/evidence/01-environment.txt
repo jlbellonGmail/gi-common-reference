@@ -1,10 +1,11 @@
 # Aceptación de incorporación real de Administrative Subdivisions PREP v1
 python: 3.14.11 (Windows)
-git HEAD REFERENCE: ebdfd1916156765f3d0448532e985063817e0862
+git HEAD REFERENCE al ejecutar (luego se commitea este runner/evidencia): b9343dfe90ad77fe0e1a08f1e2c542c63aab122f
 git rama REFERENCE: feature/refe-11-subdivisions-prep-v1
-PREP path (solo lectura): C:\Users\jlbel\AppData\Local\Temp\prep-cc73158
-PREP commit declarado: cc731586c74add7f74746126b1def9c3fb22dc6d
-PREP git HEAD del path: no disponible
+PREP path (solo lectura): ~\AppData\Local\Temp\prep-cc73158
+PREP commit de origen declarado (--prep-commit, metadato no verificado por git): cc731586c74add7f74746126b1def9c3fb22dc6d
+PREP git HEAD del path: no aplica (export sin .git)
+runner SHA-256: 8e78dff2e4ab22ef0d2119910da9a21e9ac036928300dd54e7fb91695d669d19
 base de datos: postgres:16-alpine (testcontainers, descartable, solo 127.0.0.1)
 roles: reference_reader (SELECT), reference_loader (escritura mínima)
 paquetes:

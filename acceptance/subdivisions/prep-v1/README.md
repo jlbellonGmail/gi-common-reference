@@ -26,11 +26,16 @@ fijar exactamente el commit fuente:
 
 ```powershell
 $prep = "$env:TEMP\prep-cc73158"
+New-Item -ItemType Directory -Force -Path $prep | Out-Null
 git -C D:\proyectos\gi-common-reference-prep archive cc731586c74add7f74746126b1def9c3fb22dc6d catalogs |
     tar -x -C $prep
 python tools/acceptance/subdivisions_prep_v1_acceptance.py --prep $prep `
     --prep-commit cc731586c74add7f74746126b1def9c3fb22dc6d
 ```
+
+El runner fija versión, SHA-256 y `content_digest` aprobados de Locales v2, Regions v1,
+Countries v1 y Subdivisions v1; si cualquiera cambia en el export, falla antes de tocar la
+base.
 
 Requiere Docker ya en ejecución (el proyecto usa `postgres:16-alpine` con testcontainers en
 127.0.0.1) y las dependencias `.[dev]`. El contenedor es efímero; no se inicia ni modifica
@@ -51,7 +56,9 @@ ningún contenedor ajeno.
   idéntico antes/después (huellas de las 6 tablas) y `diff` posterior `NO-OP`.
 - Snapshot inválido (`snapshot_version=2`, categoría `department` en `AE-AJ`, digest
   recalculado): `RECHAZADO` exit 1, `CA-4` "categoría 'department' excluida por el perfil de
-  AE"; estado de las 6 tablas idéntico antes/después (rechazo atómico).
+  AE"; estado de las 6 tablas idéntico antes/después. El rechazo ocurre en la validación previa
+  a escribir; el rollback de un fallo producido a mitad de escrituras está cubierto por las
+  pruebas de integración de la spec 009, no por este runner.
 - API real con `reference_reader`: 19/19 consultas PASS — listado mundial (total 2767),
   cobertura `complete` AR/US/TW/NA y vacío `not_applicable` PR/AQ, búsqueda sin acento
   `cordoba` con homónimos AR-X/ES-CO, código `ar-b`, detalle con `es` y fallback `fr → en`,
@@ -61,7 +68,8 @@ ningún contenedor ajeno.
 
 `evidence/`:
 
-- `01-environment.txt`: Python, HEAD de REFERENCE, commit de PREP, paquetes y resultado.
+- `01-environment.txt`: Python, HEAD de REFERENCE al ejecutar, commit de PREP declarado,
+  SHA-256 del runner, paquetes y resultado.
 - `02-integrity.json`: hashes/digests del índice y del snapshot, schema, conteos, cobertura,
   categorías, locales y overrides del perfil.
 - `03-commands.json`: comandos reales, exit codes y salidas (el `diff` completo se resume por
