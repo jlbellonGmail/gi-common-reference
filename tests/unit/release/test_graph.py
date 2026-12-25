@@ -39,6 +39,7 @@ def test_another_valid_order_in_the_graph_changes_the_order() -> None:
         "countries",
         "subdivisions",
         "currencies",
+        "timezones",
     ]
     assert [n.name for n in parse_graph(document)] == document["incorporationOrder"]
 
@@ -52,6 +53,7 @@ def test_a_dependency_after_its_dependent_is_refused() -> None:
         "subdivisions",
         "currencies",
         "units",
+        "timezones",
     ]
     with pytest.raises(GraphError, match="countries depende de regions"):
         parse_graph(document)

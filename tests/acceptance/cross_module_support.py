@@ -4,7 +4,7 @@ Módulo nuevo: no modifica `conftest.py` ni las aceptaciones de 004/005. Reutili
 de red, el registro de evidencia y el `Stack`. A diferencia de 004 (que siembra Countries con SQL),
 aquí **cada catálogo se incorpora con su propia CLI**, en el orden del grafo de dependencias, sobre
 una base Postgres descartable migrada con `alembic` como subproceso; la API real (uvicorn, rol
-`reference_reader`) sirve los seis catálogos a la vez.
+`reference_reader`) sirve los siete catálogos a la vez.
 
 Los datos son sintéticos, deterministas y NO productivos: salen de los builders de
 `tests/fixtures/*` (los mismos que usan las suites de cada módulo), así que cada ejecución produce
@@ -34,6 +34,7 @@ from tests.conftest import with_database
 from tests.fixtures import countries as countries_fx
 from tests.fixtures import currencies as currencies_fx
 from tests.fixtures import subdivisions as subdivisions_fx
+from tests.fixtures import timezones as timezones_fx
 from tests.fixtures import units as units_fx
 from tests.fixtures.regions import locale_snapshot
 
@@ -44,9 +45,18 @@ CLI = {
     "currencies": "gi_common_reference.currencies.interfaces.cli",
     "units": "gi_common_reference.units.interfaces.cli",
     "subdivisions": "gi_common_reference.subdivisions.interfaces.cli",
+    "timezones": "gi_common_reference.timezones.interfaces.cli",
 }
 # Orden topológico del grafo de dependencias (docs/dependency-graph.json).
-ORDER = ("locales", "regions", "countries", "subdivisions", "currencies", "units")
+ORDER = (
+    "locales",
+    "regions",
+    "countries",
+    "subdivisions",
+    "currencies",
+    "units",
+    "timezones",
+)
 GRAPH = ROOT / "docs" / "dependency-graph.json"
 
 # Países del snapshot de Countries (fixture de 003) que Currency referencia por `country_id`.
@@ -144,7 +154,7 @@ def currencies_closing_pr(version: int = 2) -> dict[str, Any]:
 
 
 def snapshots() -> dict[str, dict[str, Any]]:
-    """Dataset v1 de los seis catálogos, coherente entre sí."""
+    """Dataset v1 de los siete catálogos, coherente entre sí."""
     return {
         "locales": locale_snapshot(1),
         "regions": countries_fx.regions_snapshot(1),
@@ -152,12 +162,13 @@ def snapshots() -> dict[str, dict[str, Any]]:
         "subdivisions": subdivisions_fx.snapshot_v1(),
         "currencies": currency_snapshot(1),
         "units": units_fx.build_snapshot(1),
+        "timezones": timezones_fx.build_snapshot(1),
     }
 
 
 @dataclass
 class ReferenceStack(Stack):
-    """Los seis catálogos: CLI por subproceso, migraciones por subproceso, API real por HTTP."""
+    """Los siete catálogos: CLI por subproceso, migraciones por subproceso, API real por HTTP."""
 
     database: str = ""
     server: str = ""
@@ -305,7 +316,7 @@ def _make_stack(
 def reference_stack(
     postgres_with_roles: str, tmp_path_factory: pytest.TempPathFactory, cross_evidence: Evidence
 ) -> Iterator[ReferenceStack]:
-    """Base migrada por subproceso, seis catálogos v1 incorporados por CLI y API arrancada."""
+    """Base migrada por subproceso, siete catálogos v1 incorporados por CLI y API arrancada."""
     work = tmp_path_factory.mktemp("cross")
     stack, drop = _make_stack(postgres_with_roles, work, cross_evidence)
     try:

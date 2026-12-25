@@ -82,18 +82,20 @@ def test_every_catalog_is_incorporated_in_the_graph_order_then_integrity(tmp_pat
         ("check-integrity",),
     )
     assert report.exit_code == 0 and report.integrity is Integrity.OK
-    assert [s.status for s in report.steps] == [Status.INCORPORATED] * 6
+    assert [s.status for s in report.steps] == [Status.INCORPORATED] * len(ORDER)
     assert "[countries v1] INCORPORADO snapshot_version=1" in out
     summary = out.split("RESUMEN (incorporate)")[1].splitlines()
     assert summary[1].split() == ["locales", "v1", "INCORPORADO"]
-    assert summary[7].split() == ["integridad", "INTEGRO"]
+    assert summary[len(ORDER) + 1].split() == ["integridad", "INTEGRO"]
     assert out.rstrip().endswith("RESULTADO: OK (código 0)")
 
 
 def test_noop_catalogs_continue_so_a_rerun_resumes(tmp_path: Path) -> None:
     noop = {c: RunOutput(0, NOOP.format(v=1) + "\n", "") for c in ("locales", "regions")}
     report, _, _ = run(tmp_path, FakeRunner(noop))
-    assert [s.status for s in report.steps] == [Status.NOOP] * 2 + [Status.INCORPORATED] * 4
+    assert [s.status for s in report.steps] == [Status.NOOP] * 2 + [Status.INCORPORATED] * (
+        len(ORDER) - 2
+    )
     assert report.exit_code == 0
 
 
@@ -118,6 +120,7 @@ def test_the_first_rejection_stops_the_release_with_exit_1(tmp_path: Path) -> No
         ("subdivisions", 1, Status.NOT_RUN, False),
         ("currencies", 1, Status.NOT_RUN, False),
         ("units", 1, Status.NOT_RUN, False),
+        ("timezones", 1, Status.NOT_RUN, False),
     ]
     assert "[countries v1]   - RF-48: Region inactive" in err
     assert "RECHAZADO en countries v1: el release se detiene" in err
@@ -191,7 +194,7 @@ def test_diff_declares_catalogs_without_diff_and_marks_dependents_provisional(
 ) -> None:
     runner = FakeRunner()
     report, out, _ = run(tmp_path, runner, "diff")
-    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units"]
+    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units", "timezones"]
     assert all(args[0] in ("diff", "check-integrity") for _, args in runner.calls)
     assert statuses(report) == [
         ("locales", 1, Status.NO_DIFF, False),
@@ -200,6 +203,7 @@ def test_diff_declares_catalogs_without_diff_and_marks_dependents_provisional(
         ("subdivisions", 1, Status.DIFF, True),
         ("currencies", 1, Status.DIFF, True),
         ("units", 1, Status.DIFF, True),
+        ("timezones", 1, Status.DIFF, True),
     ]
     assert "[locales v1] SIN DIFF: el catálogo no ofrece `diff`" in out
     assert "countries     v1 DIFF (provisional)" in out
@@ -210,7 +214,7 @@ def test_diff_declares_catalogs_without_diff_and_marks_dependents_provisional(
 def test_diff_does_not_stop_and_provisional_rejections_keep_exit_0(tmp_path: Path) -> None:
     runner = FakeRunner({"countries": rejected("RF-n", "Locale no tiene ningún snapshot")})
     report, _, _ = run(tmp_path, runner, "diff")
-    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units"]
+    assert runner.catalogs() == ["countries", "subdivisions", "currencies", "units", "timezones"]
     assert report.steps[2].status is Status.REJECTED and report.steps[2].provisional
     assert report.exit_code == 0 and report.integrity is Integrity.OK
 
@@ -228,7 +232,7 @@ def test_without_diff_in_locales_every_dependent_is_provisional(tmp_path: Path) 
     runner = FakeRunner({"countries": noop, "currencies": rejected(), "units": rejected()})
     report, _, _ = run(tmp_path, runner, "diff")
     # Locales/Regions no ofrecen diff: todo lo que depende de ellos es provisional.
-    assert [s.provisional for s in report.steps[2:]] == [False, True, True, True]
+    assert [s.provisional for s in report.steps[2:]] == [False, True, True, True, True]
     assert report.exit_code == 0
 
 
@@ -237,9 +241,10 @@ def test_a_later_version_of_the_same_catalog_is_provisional(tmp_path: Path) -> N
     noop_units = {"units v1": RunOutput(0, NOOP.format(v=1) + "\n", "")}
     runner = FakeRunner({"countries": rejected(), **noop_units})
     report, _, _ = run(tmp_path, runner, "diff", versions)
-    assert statuses(report)[-2:] == [
+    assert statuses(report)[-3:] == [
         ("units", 1, Status.NOOP, False),
         ("units", 2, Status.DIFF, True),  # Locales sin diff
+        ("timezones", 1, Status.DIFF, True),
     ]
 
 
@@ -257,7 +262,8 @@ def test_diff_with_settled_dependencies_is_definitive(tmp_path: Path) -> None:
     report = run_release(
         nodes, release, FakeRunner({"units": rejected()}), Console(out, err), "diff"
     )
-    assert report.steps[-1].status is Status.REJECTED and not report.steps[-1].provisional
+    units_step = next(s for s in report.steps if s.catalog == "units")
+    assert units_step.status is Status.REJECTED and not units_step.provisional
     assert report.exit_code == 1 and "RESULTADO: RECHAZADO (código 1)" in out.getvalue()
 
 

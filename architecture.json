@@ -8,7 +8,8 @@
         "src/gi_common_reference/countries/domain",
         "src/gi_common_reference/currencies/domain",
         "src/gi_common_reference/units/domain",
-        "src/gi_common_reference/subdivisions/domain"
+        "src/gi_common_reference/subdivisions/domain",
+        "src/gi_common_reference/timezones/domain"
       ],
       "mayDependOn": [],
       "forbiddenImports": [
@@ -30,7 +31,8 @@
         "src/gi_common_reference/countries/application",
         "src/gi_common_reference/currencies/application",
         "src/gi_common_reference/units/application",
-        "src/gi_common_reference/subdivisions/application"
+        "src/gi_common_reference/subdivisions/application",
+        "src/gi_common_reference/timezones/application"
       ],
       "mayDependOn": [
         "domain"
@@ -54,7 +56,8 @@
         "src/gi_common_reference/countries/infrastructure",
         "src/gi_common_reference/currencies/infrastructure",
         "src/gi_common_reference/units/infrastructure",
-        "src/gi_common_reference/subdivisions/infrastructure"
+        "src/gi_common_reference/subdivisions/infrastructure",
+        "src/gi_common_reference/timezones/infrastructure"
       ],
       "mayDependOn": [
         "application",
@@ -68,7 +71,8 @@
         "src/gi_common_reference/countries/interfaces",
         "src/gi_common_reference/currencies/interfaces",
         "src/gi_common_reference/units/interfaces",
-        "src/gi_common_reference/subdivisions/interfaces"
+        "src/gi_common_reference/subdivisions/interfaces",
+        "src/gi_common_reference/timezones/interfaces"
       ],
       "mayDependOn": [
         "application",
@@ -111,6 +115,12 @@
       "path": "src/gi_common_reference/subdivisions",
       "public": [
         "src/gi_common_reference/subdivisions/interfaces/http"
+      ]
+    },
+    "timezones": {
+      "path": "src/gi_common_reference/timezones",
+      "public": [
+        "src/gi_common_reference/timezones/interfaces/http"
       ]
     }
   }

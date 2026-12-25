@@ -38,7 +38,7 @@ Si la conexión falla, el error muestra solo el tipo y, si el servidor lo inform
 
 La migración crea el schema `reference`, las tablas, los constraints y los triggers (incluida la protección contra `UPDATE`, `DELETE` y `TRUNCATE` del historial), y otorga los permisos a `reference_reader` y `reference_loader` **solo si esos roles existen en ese momento**.
 
-`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones) y la migración 0006 (Administrative Subdivisions: tablas `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`, `subdivision_coverage` y `subdivision_recoding`, índice de búsqueda denormalizado en `subdivision` mantenido por la incorporación, exclusiones diferidas de código activo y de solapamiento temporal, coherencia de prefijo con Countries, sucesores 0..N, recodificación obligatoria, inmutabilidad de historia y los mismos permisos condicionales; usa `btree_gist`, ya instalada por 0004).
+`alembic upgrade head` aplica también la migración 0002 (regiones y subregiones: tablas, constraints diferidas, triggers de inmutabilidad y los mismos permisos condicionales) y la migración 0003 (países: tablas `country_snapshot`, `country`, `country_locale`, `country_flag` y `country_recoding`, unicidad entre `active` diferida, FK compuesta hacia la Subregion de 002, trigger que exige la traza de recodificación y los mismos permisos condicionales) y la migración 0004 (monedas: tablas `currency_snapshot`, `currency`, `currency_locale` y `country_currency`, la extensión `btree_gist`, la exclusión temporal por par país–moneda, los triggers de reemplazo, de historia inmutable y de coherencia con Country/Currency `inactive`, la vista `country_currency_integrity_violation` y los mismos permisos condicionales) y la migración 0005 (unidades de medida: tablas `unit_snapshot`, `quantity_kind`, `unit`, `quantity_kind_unit`, `quantity_kind_locale` y `unit_locale`, las funciones de forma canónica de factores y desplazamientos, la FK compuesta diferida hacia la unidad de referencia de cada magnitud, el constraint trigger diferido `uom_check_kind`, el trigger de desplazamiento nulo en magnitudes `linear`, la inmutabilidad de identidades y códigos y los mismos permisos condicionales; no requiere extensiones); la migración 0006 (Administrative Subdivisions: tablas `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`, `subdivision_coverage` y `subdivision_recoding`, índice de búsqueda denormalizado en `subdivision` mantenido por la incorporación, exclusiones diferidas de código activo y de solapamiento temporal, coherencia de prefijo con Countries, sucesores 0..N, recodificación obligatoria, inmutabilidad de historia y los mismos permisos condicionales; usa `btree_gist`, ya instalada por 0004); y la migración 0007 (zonas horarias: tablas `timezone_snapshot`, `timezone`, `timezone_alias`, `country_timezone` y `timezone_locale`, índices únicos case-insensitive, triggers de inmutabilidad y disjunción de nombres canónicos/alias, FK a Locale y Countries y los mismos permisos condicionales).
 
 ### Si los roles se crearon después de migrar
 
@@ -126,6 +126,16 @@ GRANT UPDATE (iso_code, category, status, valid_from, valid_to,
     ON reference.subdivision TO reference_loader;
 GRANT UPDATE (name, name_normalized) ON reference.subdivision_locale TO reference_loader;
 GRANT UPDATE (alias) ON reference.subdivision_alias TO reference_loader;
+
+-- Zonas horarias (migración 0007).
+GRANT SELECT ON reference.timezone_snapshot, reference.timezone, reference.timezone_alias,
+    reference.country_timezone, reference.timezone_locale TO reference_reader;
+GRANT SELECT, INSERT ON reference.timezone_snapshot, reference.timezone TO reference_loader;
+GRANT SELECT, INSERT ON reference.timezone_alias TO reference_loader;
+GRANT SELECT, INSERT, DELETE ON reference.country_timezone, reference.timezone_locale
+    TO reference_loader;
+GRANT UPDATE (iana_name, status, last_changed_snapshot_version)
+    ON reference.timezone TO reference_loader;
 ```
 
 ### Verificar los permisos
@@ -148,7 +158,7 @@ El schema `reference` **no** debe figurar en los schemas expuestos por PostgREST
 
 ### Rollback
 
-Antes de que exista un consumidor: `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0005` elimina solo las tablas, funciones y triggers de Administrative Subdivisions (migración 0006); `alembic downgrade 0004` elimina además las de unidades (0005); `alembic downgrade 0003` elimina las de monedas (0004; la extensión `btree_gist` no se elimina porque otros objetos pueden usarla); `alembic downgrade 0002` elimina solo las tablas y funciones de países (0003); `alembic downgrade 0001` elimina además las de regiones y subregiones (0002); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade base` elimina todas las tablas y funciones (el schema `reference` y su tabla `alembic_version` quedan). Con consumidores no hay rollback de datos: los snapshots son inmutables y se corrige hacia adelante con una `snapshot_version` nueva.
+Antes de que exista un consumidor: `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0006` elimina solo las tablas, funciones y triggers de zonas horarias (migración 0007); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade 0005` elimina además las tablas, funciones y triggers de Administrative Subdivisions (0006); `alembic downgrade 0004` elimina además las de unidades (0005); `alembic downgrade 0003` elimina las de monedas (0004; la extensión `btree_gist` no se elimina porque otros objetos pueden usarla); `alembic downgrade 0002` elimina solo las tablas y funciones de países (0003); `alembic downgrade 0001` elimina además las de regiones y subregiones (0002); `REFERENCE_MIGRATION_DATABASE_URL=... alembic downgrade base` elimina todas las tablas y funciones (el schema `reference` y su tabla `alembic_version` quedan). Con consumidores no hay rollback de datos: los snapshots son inmutables y se corrige hacia adelante con una `snapshot_version` nueva.
 
 ## 3. Arrancar la API
 
@@ -166,13 +176,15 @@ Sin `REFERENCE_READER_DATABASE_URL` el proceso no arranca; con una cadena de con
 
 - Monedas: `GET /v1/currencies` (por defecto solo `active`; `include_inactive`, `exclude_funds`), `GET /v1/currencies/{currency_id}`, `GET /v1/currencies/by-code/{code}` (sin distinguir mayúsculas), `GET /v1/currencies/{currency_id}/validation` (`active`, `inactive` o `not_found`), `GET /v1/currencies/by-country/{country_id}` (monedas del país en `as_of`, por defecto el día UTC de la consulta; `GET /v1/currencies/by-country/{country_id}/history` sin filtrar por fecha), `GET /v1/currencies/{currency_id}/countries` y `GET /v1/currencies/{currency_id}/countries/history`, y `GET /v1/currencies/version`; `locale_id` opcional para `name` (sin fallback); contrato en `contracts/currencies-api.v1.openapi.json` (servido en `/v1/openapi/currencies.json`). Los consumidores persisten `currency_id`; el código alfabético es una clave de resolución y la búsqueda por código numérico no existe en v1. Los resultados se distinguen: 200 (`status` `active` o `inactive`), 404 no encontrado, 422 entrada inválida y 503 error técnico. `as_of` es la fecha de referencia `YYYY-MM-DD`; un consumidor sensible a la fecha debe indicarla.
 
+- Zonas horarias: `GET /v1/time-zones` (búsqueda `q`, filtro `country_id`, `locale_id`, paginación `limit`/`offset`, orden determinista), `GET /v1/time-zones/{timezone_id}`, `GET /v1/time-zones/resolve/{identifier}` (nombre IANA o alias; distingue `identifier` recibido y destino), `GET /v1/time-zones/by-country/{country_id}` y `GET /v1/time-zones/version` (metadatos de publicación y compatibilidad con `python-zoneinfo`); contrato en `contracts/time-zones-api.v1.openapi.json` (servido en `/v1/openapi/time-zones.json`). Solo lectura; sin offsets ni DST persistidos.
+
 - Unidades de medida: `GET /v1/quantity-kinds` (por defecto solo `active`; `include_inactive`, `code`), `GET /v1/quantity-kinds/{quantity_kind_id}`, `GET /v1/units` (por defecto solo `active`; filtros `quantity_kind_id`, `ucum_code` exacto y sensible a mayúsculas, `unece_code`, `include_inactive`), `GET /v1/units/{unit_id}`, `GET /v1/units/version` y `POST /v1/conversions` (cálculo sin efectos persistentes: `{quantity_kind_id, value, from_unit_id, to_unit_id, catalog_version?}`, `value` como texto decimal; responde `{result, exact, unit_id, quantity_kind_id, catalog_version}`); `locale_id` opcional para `name`/`plural` (sin fallback); contrato en `contracts/units-api.v1.openapi.json` (servido en `/v1/openapi/units.json`). Los rechazos de conversión son 422 con un código estable (`quantity_kind_required`, `incompatible_units`, `inactive_unit`, `catalog_version_not_available`, `result_not_representable`…); 503 es error técnico. Sin `catalog_version` la conversión usa la versión vigente; con ella, las definiciones conservadas de esa versión (reproducible).
 
-Un mismo proceso sirve las seis APIs con la misma URL de `reference_reader`.
+Un mismo proceso sirve las siete APIs con la misma URL de `reference_reader`.
 
 - Administrative Subdivisions: `GET /v1/subdivisions` (búsqueda/autocompletado por nombre/código/alias con `q`, filtro `country_id`, `locale_id` con fallback `solicitado → en → es`, `status`, `category`, paginación `limit`/`offset`), `GET /v1/subdivisions/{subdivision_id}`, `GET /v1/subdivisions/resolve?code=...` y `GET /v1/subdivisions/coverage?country_id=...`; contrato en `contracts/subdivisions-api.v1.openapi.json` (servido en `/v1/openapi/subdivisions.json`). Los consumidores persisten `subdivision_id`; el código ISO es clave de resolución. Los retirados se excluyen por defecto de listados/sugerencias y siguen resolubles por identidad o código.
 
-Respuestas de error: `503` si la base no responde y `500` ante un fallo inesperado. Al cliente solo llega un mensaje genérico; la causa queda en el log del proceso (loggers `gi_common_reference.locales.interfaces.http`, `gi_common_reference.regions.interfaces.http` y `gi_common_reference.countries.interfaces.http`, `gi_common_reference.currencies.interfaces.http`, `gi_common_reference.units.interfaces.http` y `gi_common_reference.subdivisions.interfaces.http`, nivel `ERROR`). `uvicorn` solo configura sus propios loggers: si el proceso no configura logging, Python igual escribe estos errores por `stderr`, pero sin fecha ni formato; para un log estructurado hay que pasar `--log-config` a `uvicorn` o configurar `logging` en el despliegue. El 503 registra solo el tipo de error y su SQLSTATE; el 500, el traceback completo.
+Respuestas de error: `503` si la base no responde y `500` ante un fallo inesperado. Al cliente solo llega un mensaje genérico; la causa queda en el log del proceso (loggers `gi_common_reference.locales.interfaces.http`, `gi_common_reference.regions.interfaces.http` y `gi_common_reference.countries.interfaces.http`, `gi_common_reference.currencies.interfaces.http`, `gi_common_reference.units.interfaces.http`, `gi_common_reference.subdivisions.interfaces.http` y `gi_common_reference.timezones.interfaces.http`, nivel `ERROR`). `uvicorn` solo configura sus propios loggers: si el proceso no configura logging, Python igual escribe estos errores por `stderr`, pero sin fecha ni formato; para un log estructurado hay que pasar `--log-config` a `uvicorn` o configurar `logging` en el despliegue. El 503 registra solo el tipo de error y su SQLSTATE; el 500, el traceback completo.
 
 ## 4. Incorporar un snapshot de locales
 
@@ -440,7 +452,7 @@ ORDER BY k.code, u.symbol COLLATE "C", u.unit_id;
 
 El snapshot lo produce PREP según `contracts/subdivision-snapshot.v1.schema.json` (ejemplo sintético y **no productivo** en `contracts/subdivision-snapshot.v1.example.json`). Requisitos: la migración 0006 aplicada, un snapshot de Locale incorporado con `en` y `es` activos (política propia `required-locales.v1.json`) y un snapshot de Countries incorporado cuya versión se declara en `country_snapshot_version`. Subdivisions depende directamente de Locale y Countries; Regions/Subregions es dependencia transitiva a través de Countries.
 
-Orden de despliegue: roles → `alembic upgrade head` (0006) → API → snapshot de Subdivisions.
+Orden de despliegue: roles → `alembic upgrade head` (0006 o posterior) → API → snapshot de Subdivisions.
 
 ```text
 REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
@@ -456,9 +468,36 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
 - `iso_code` debe tener formato ISO 3166-2 completo (`AR-B`) y su prefijo coincidir con el `alpha2` del país. Un cambio de código requiere recodificación declarada con provenance; reutilizar un código ajeno exige reasignación declarada. La unicidad de códigos activos y el solapamiento temporal de vigencias se protegen en la base.
 - La identidad `subdivision_id` es estable ante renombres; los consumidores almacenan `subdivision_id`. La API `GET /v1/subdivisions*` es de solo lectura y los retirados se excluyen por defecto de listados y sugerencias.
 
+## 12c. Incorporar un snapshot de zonas horarias (Time Zones)
+
+El snapshot lo produce PREP según `contracts/time-zones-snapshot.v1.schema.json` y el perfil
+`tzdb-iana-v1` de [`specs/010-time-zones/entrega-prep.md`](../specs/010-time-zones/entrega-prep.md).
+En la etapa Reference el ejemplo `contracts/time-zones-snapshot.v1.example.json` es sintético y no
+productivo; requiere Locale y Countries ya incorporados. `incorporate` y `diff` rechazan un
+`tzdb.profile` distinto de `tzdb-iana-v1` y una asociación país-zona nueva con un país `inactive` (las
+vigentes se conservan aunque el país haya pasado a `inactive`). `diff` muestra además lo que
+cambiaría en `/v1/time-zones/version`: tzdb, procedencia y versiones de Locale y Countries (las
+vigentes al incorporar).
+
+```text
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+  python -m gi_common_reference.timezones.interfaces.cli incorporate ruta/al/time-zones.json
+REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
+  python -m gi_common_reference.timezones.interfaces.cli diff ruta/al/time-zones.json
+```
+
+Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
+error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
+versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
+`runtime.unavailable_zones`. `runtime.tzdb_version` es la edición de la fuente que usa
+`zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
+`tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
+
 ## 13. Incorporar un release completo
 
-PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Subdivisions v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
+
+**Qué catálogos debe declarar.** Obligatorios: `locales`, `regions`, `countries`, `subdivisions`, `currencies` y `units`. `timezones` es **opcional** hasta que PREP lo publique (spec 010, RF-24): si el índice no lo declara, el comando avisa `aviso: el release no declara timezones (catálogo opcional): se omite…`, lo muestra `OMITIDO` en el resumen y no toca ese catálogo; si lo declara, se valida e incorpora como los demás (requiere la migración 0007). Un catálogo que no esté en el grafo se rechaza. El release v1.0.0 es anterior a Administrative Subdivisions y no declara `subdivisions`: este comando lo rechaza (salida 2); sus cinco catálogos se cargan con las CLIs individuales (secciones 4, 5, 7, 9 y 11).
 
 PowerShell:
 
@@ -480,22 +519,22 @@ unset REFERENCE_DATABASE_URL
 
 Qué hace `incorporate`:
 
-1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare exactamente los catálogos del grafo, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
-2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → subdivisions → currencies → units`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 12b, 9 y 11 (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
+1. Verifica el `sha256` de **cada** snapshot contra `index.json` (y que el índice declare los catálogos del grafo y ningún otro, salvo los opcionales que puede omitir, con rutas `catalogs/…` dentro de la carpeta). Si algo no coincide sale con 2, lista cada problema y **no toca la base**: volver a copiar el release.
+2. Toma el orden de [`dependency-graph.json`](dependency-graph.json) (hoy `locales → regions → countries → subdivisions → currencies → units → timezones`; dentro de un catálogo, versiones ascendentes) y ejecuta para cada snapshot **la misma CLI** de las secciones 4, 5, 7, 12b, 9, 11 y 12c (`python -m gi_common_reference.<catálogo>.interfaces.cli incorporate <archivo>`), mostrando su salida con el prefijo `[<catálogo> v<n>]`. Las reglas, validaciones y mensajes son los de esa CLI.
 3. Se detiene en el primer `RECHAZADO` (con el catálogo y sus violaciones) o error operativo; lo siguiente queda `NO EJECUTADO`.
 4. Si no se detuvo, ejecuta `currencies check-integrity`.
 5. Imprime un resumen de una línea por catálogo y la integridad, y `RESULTADO`.
 
 | Código de salida | Significado |
 |---|---|
-| 0 | cada snapshot `INCORPORADO` o `NO-OP`, e `INTEGRO` |
+| 0 | cada snapshot declarado `INCORPORADO` o `NO-OP`, e `INTEGRO` (un opcional omitido no cambia el código) |
 | 1 | `RECHAZADO` en un catálogo (se detiene) o `INTEGRIDAD VIOLADA` |
 | 2 | error operativo: variable ausente, índice o grafo inválidos, `sha256` distinto, falla de una CLI o de la base |
 
 **No hay una transacción conjunta.** Cada catálogo es atómico por separado (lo garantiza su CLI); si el release se detiene en Countries, Locales y Regions quedan incorporados. El comando es idempotente: corregida la causa, volver a ejecutarlo da `NO-OP` en lo ya incorporado y continúa con lo pendiente. Lo mismo tras un corte de conexión.
 
-**`diff` no escribe.** Ejecuta `diff` en Countries, Subdivisions, Currencies y Units y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
+**`diff` no escribe.** Ejecuta `diff` en Countries, Subdivisions, Currencies, Units y Time Zones (si el release lo declara) y declara `SIN DIFF` en Locales y Regions, que no tienen `diff` (se validan al incorporar). No se detiene en un rechazo. Como `diff` compara contra la base **actual**, el resultado de un catálogo que depende de otro que este release todavía no incorporó se marca `(provisional)`: en una base vacía, Countries aparece `RECHAZADO (provisional)` porque Locale aún no tiene snapshot, y eso no cambia el código de salida (solo un rechazo no provisional, un error o la integridad violada lo hacen). La verificación definitiva es `incorporate`.
 
 **Banderas.** Siguen siendo package-data de Countries (ver «Banderas» en la sección 7): este comando **no** las copia. Copiar los SVG de la carpeta `assets` del índice (`catalogs/countries/country-snapshot.v1.flags`) a `src/gi_common_reference/countries/assets/flags/` y reinstalar el paquete es tarea del mantenedor, antes de incorporar. Si faltan, Countries se rechaza con `RF-49 … el asset no existe en el repositorio` y el comando agrega una nota que lo explica.
 
-El comando no recalcula el `content_digest` (lo verifica la CLI de cada catálogo) ni imprime la URL de conexión: hereda la política de las CLIs y, por defensa, reemplaza la URL o su contraseña si aparecieran en la salida. Para cambiar un solo catálogo se siguen usando las CLIs individuales. El grafo se lee de `docs/dependency-graph.json` de esta copia del repositorio; `--graph <ruta>` permite otro.
+El comando no recalcula el `content_digest` (lo verifica la CLI de cada catálogo) ni imprime la URL de conexión: hereda la política de las CLIs y, por defensa, reemplaza la URL o su contraseña si aparecieran en la salida. Para cambiar un solo catálogo se siguen usando las CLIs individuales. El grafo se lee de `docs/dependency-graph.json` de esta copia del repositorio; `--graph <ruta>` permite otro. El grafo no se empaqueta en el wheel: con una instalación no editable (`pip install .`) el comando no lo encuentra, sale con 2 y hay que pasar `--graph <copia del repositorio>/docs/dependency-graph.json`.

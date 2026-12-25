@@ -51,7 +51,7 @@ def test_migration_role_owns_all_reference_objects(
             assert owners == [("reference_owner",)]
             assert admin.execute(
                 "SELECT version_num FROM reference.alembic_version"
-            ).fetchone() == ("0006",)
+            ).fetchone() == ("0007",)
     finally:
         with psycopg.connect(postgres_url, autocommit=True) as admin:
             admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
