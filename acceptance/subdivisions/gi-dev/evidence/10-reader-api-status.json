@@ -14,5 +14,7 @@
   "write_denied_sqlstate": "42501",
   "tables_unchanged": true,
   "secret_in_evidence": false,
-  "verified_at_utc": "2026-12-26T02:13:17.083112+00:00"
+  "verified_at_utc": "2026-12-26T04:12:31.848891+00:00",
+  "reader_api_capture_utc": "2026-12-26T04:12:31.848891+00:00",
+  "rotation_credential_mtime_utc": "2026-12-26T02:13:17.083112+00:00"
 }

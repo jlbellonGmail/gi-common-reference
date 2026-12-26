@@ -88,6 +88,7 @@ modificaron atributos, permisos ni otros roles, y la migración permaneció en `
 - `evidence/13-reader-rotation-audit.json`: auditoría previa, fases con marcas UTC reales y
   alcance de la rotación autorizada.
 - `evidence/14-uvicorn-reader.log`: log del servidor de prueba con `reference_reader`.
+- `evidence/15-alembic-current.txt`: salida de `alembic current` confirmando `0006`.
 - `evidence/15-provenance-and-environment.json`: proceso de migración, roles, dueños, dependencias
   y fuente exacta del snapshot.
 - `evidence/16-evidence-notes.md`: instrucciones de reproducción y semántica de campos.

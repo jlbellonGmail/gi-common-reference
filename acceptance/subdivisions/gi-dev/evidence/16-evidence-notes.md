@@ -50,6 +50,10 @@ resuelven desde el almacén privado fuera del repositorio (`~/.gi/gi-dev/`).
   - `subdivision_summary`: `[status, count, distinct_countries, min_valid_from, max_valid_from,
     with_valid_to, with_successors]`.
   - `noop.before` / `noop.after`: mapa `tabla -> [count, md5(string_agg(t::text))]`.
+- **`03-post-incorporate.json` (campos de permisos):**
+  - `reader_privileges`: `[SELECT, INSERT, UPDATE, DELETE sobre reference.subdivision, USAGE sobre schema reference]` para `reference_reader`.
+  - `role_attrs`: por fila `[rolname, rolsuper, rolcreaterole, rolcreatedb, rolcanlogin, rolbypassrls]`.
+  - `loader_checks`: `[USAGE schema, CREATE schema, DELETE subdivision, TRUNCATE subdivision, UPDATE subdivision_snapshot, DELETE subdivision_coverage]` para `reference_loader` (falso = denegado donde corresponde).
 - **`05-api-queries.json` y `11-reader-api-queries.json`:** por cada consulta, `status`,
   `pass` y `observed` con los valores comprobados (conteos, coberturas, códigos, locale
   efectivo, `name_is_fallback`, error o estado 405).

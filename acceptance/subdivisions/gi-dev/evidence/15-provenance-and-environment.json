@@ -47,7 +47,7 @@
       "input_evidence": "evidence/01-diff.txt",
       "exit_code": 0,
       "result_summary": "DIFF snapshot_version=1: 8550 cambio(s); 2767 subdivisiones + 5534 nombres + 249 coberturas",
-      "output_sha256": "5d1ea42cc9e67a43bbae6f722f9fbf4e48b6c7194b051abda1b618d855c0bfac"
+      "output_file_sha256": "sha256:761e58adb8c623f2e1271aabc16e5aa82d589cca4423e32578c5d404b983c91b"
     },
     "incorporate": {
       "executed_at_utc_from_db": "2026-12-26T00:02:06.680459+00:00",
