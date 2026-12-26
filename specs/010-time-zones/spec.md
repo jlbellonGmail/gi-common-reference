@@ -133,6 +133,11 @@ transiciones ni motor temporal, no se crea UI nueva.
   desconocido sale con 2 sin escribir; un release posterior que lo agrega da `NO-OP` en lo anterior
   e incorpora Time Zones. Pruebas unitarias y de integración.
 
+- CA-14. Excepciones de alias (D-1): un snapshot que omite un nombre pendiente se admite; una
+  versión posterior puede agregarlo, como alias o como zona; `provenance.alias_exceptions` no invalida
+  el documento; un alias publicado sigue sin poder cambiar ni desaparecer. Pruebas unitarias y de
+  contrato.
+
 ## Decisiones de diseño
 
 - D-1. Fuentes/perfil tzdb (`tzdb-iana-v1`): zonas canónicas = unión de entradas `Zone` de las
@@ -146,6 +151,13 @@ transiciones ni motor temporal, no se crea UI nueva.
   el archivo en `source`; `kind=fixed_offset` para `Etc/*` y alias a ellos, `geographic` para el
   resto. `zone1970.tab` por sí solo **no** es la lista completa de zonas/alias.
   *Decisión humana (responsable, comunicada por el coordinador), tras la revisión independiente.*
+  **Excepciones de alias del perfil** (lista cerrada en `entrega-prep.md`, «Excepciones de alias»):
+  se aplican después de la regla anterior. Cuatro alias toman como destino la zona propia del lugar en
+  vez del destino de su línea `Link`, y siete nombres quedan **pendientes**: el catálogo no los
+  publica. Cambiar la lista requiere decisión humana y un cambio de esta spec. Un nombre pendiente
+  puede publicarse en una versión posterior; un alias ya publicado no cambia (RF-5).
+  *Propuesta pendiente de la aprobación final del responsable; integrar este texto no autoriza a
+  publicar el catálogo.*
 - D-2. Sin CLDR ni `TimeZoneLocale` obligatorio en v1; las localizaciones son aditivas y con fuente
   propia. Se descarta exigir traducciones o inferirlas.
 - D-3. `kind` inmutable; `iana_name` renombrable solo con alias del nombre anterior apuntando al mismo
