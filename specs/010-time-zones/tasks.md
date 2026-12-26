@@ -30,6 +30,9 @@
 - [x] **T10. Release transitorio y correcciones de la revisión independiente.** `timezones` opcional en el release, sobre de error en 404/405, guardas con `subdivisions`, `diff` de metadatos publicados y `.serena/` ignorado. RF-11, RF-20, RF-24
   - Done when: `pytest tests/unit/release tests/integration/test_release_incorporation.py tests/unit/timezones tests/contract tests/integration/timezones` PASS; `ruff`, `mypy` y `git diff --check origin/develop` PASS.
 
+- [x] **T11. Excepciones de alias del perfil (propuesta).** Spec D-1 y CA-14, `entrega-prep.md`, nota de operación y pruebas; sin cambios de código, schema ni migración. RF-5, RF-9
+  - Done when: `pytest tests/unit/timezones tests/contract/timezones` PASS; `sdd validate 010-time-zones` PASS; la lista queda marcada como pendiente de aprobación final.
+
 ## Roadmap de la etapa
 
 - **E1 Diseño y contratos — PASS** (spec, plan, grafo, esquema, OpenAPI, contrato PREP).

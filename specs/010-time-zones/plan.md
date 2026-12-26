@@ -35,6 +35,7 @@ snapshots); ningún módulo anterior importa `timezones`.
 | D10 | Diff de solo lectura reutiliza el plan puro; imprime altas/cambios/relaciones. | RF-11 |
 | D11 | Aceptación local con Postgres + Alembic + CLIs subproceso + API compuesta con `reference_reader` y evidencia sha256; sin UI nueva. | CA-10 |
 | D12 | Transición del release: `OPTIONAL_CATALOGS = {"timezones"}` en `release/manifest.py` es el único lugar. El manifiesto informa `omitted`; el orquestador no los ejecuta, avisa y los resume `OMITIDO`. El orden sigue saliendo del grafo; un omitido no vuelve `provisional` a nadie (el release no lo cambia) y ningún obligatorio depende de él (prueba contra el grafo real). Análisis de compatibilidad en la spec. | RF-24, CA-13 |
+| D13 | Excepciones de alias (D-1): lista cerrada en `entrega-prep.md` que aplica PREP. Reference no cambia código, schema ni migración: omitir y agregar después ya es válido, y la inmutabilidad de lo publicado no cambia. | CA-14 |
 
 ## Datos (migración 0007)
 

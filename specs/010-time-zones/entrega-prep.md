@@ -24,7 +24,8 @@ Campos raíz obligatorios:
   `localizations` si el snapshot incluye esas filas; ningún conflicto sin resolver.
 - `timezones`: todas las zonas (no delta), cada una con `timezone_id` UUID estable asignado por
   PREP, `iana_name` oficial, `kind` (`geographic` | `fixed_offset`), `status` (`active` | `inactive`).
-- `aliases`: todos los alias (`alias`, `timezone_id` destino directo canónico). Sin cadenas/ciclos,
+- `aliases`: todos los alias del perfil, tras las excepciones (`alias`, `timezone_id`
+  destino directo canónico). Sin cadenas/ciclos,
   sin colisión con nombres canónicos, sin alias nuevos para nombres canónicos publicados.
 - `country_timezones`: asociaciones (`country_id` real de Countries, `timezone_id`, `source` sin
   espacios en los bordes).
@@ -47,7 +48,7 @@ Campos raíz obligatorios:
 3. **Alias:** solo los `Link` (de `backward` y de las regiones) cuyo nombre **no** está en `zone.tab`
    ni en `zone1970.tab`. Las cadenas se resuelven hasta el primer nombre canónico según el punto 2,
    con detección de ciclos; registrar el archivo de procedencia a nivel de snapshot. Cuenta el destino
-   de la línea `Link`, no lo que digan sus comentarios.
+   de la línea `Link`, no lo que digan sus comentarios, salvo las excepciones de alias.
 4. **Países:** `zone1970.tab` como fuente preferente; `zone.tab` complementa las zonas/países no
    presentes. Registrar en `source` el archivo (y observación de reconciliación si dos fuentes
    coinciden). No inferir asociaciones por coordenadas ni límites geográficos.
@@ -66,25 +67,64 @@ Campos raíz obligatorios:
    altas (Reference rechaza una asociación país-zona o localización nueva con país o locale
    `inactive`), `search_terms` sin vacíos ni repetidos, provenance completa y `unresolved_conflicts=[]`.
 
+### Excepciones de alias
+
+*Propuesta pendiente de la aprobación final del responsable.*
+
+Lista cerrada. «Destino de la fuente» es el que da la línea `Link` en la edición revisada (2026f).
+
+| Alias | Destino de la fuente | Destino publicado |
+|---|---|---|
+| `Africa/Asmera` | `Africa/Nairobi` | `Africa/Asmara` |
+| `America/Coral_Harbour` | `America/Panama` | `America/Atikokan` |
+| `Pacific/Ponape` | `Pacific/Guadalcanal` | `Pacific/Pohnpei` |
+| `Pacific/Truk` | `Pacific/Port_Moresby` | `Pacific/Chuuk` |
+
+Nombres pendientes, que no se publican ni como zona ni como alias: `Africa/Timbuktu`,
+`America/Rainy_River`, `America/Virgin`, `Antarctica/South_Pole`, `Atlantic/Jan_Mayen`, `Iceland`,
+`Pacific/Yap`. Resolverlos devuelve `identifier_not_found` (404). Las zonas propias de esos lugares
+sí se publican. Destino de cada pendiente en la fuente (tzdata 2026f, `backward`):
+
+| Pendiente | Destino de la fuente |
+|---|---|
+| `Africa/Timbuktu` | `Africa/Abidjan` |
+| `America/Rainy_River` | `America/Winnipeg` |
+| `America/Virgin` | `America/Puerto_Rico` |
+| `Antarctica/South_Pole` | `Pacific/Auckland` |
+| `Atlantic/Jan_Mayen` | `Europe/Berlin` |
+| `Iceland` | `Africa/Abidjan` |
+| `Pacific/Yap` | `Pacific/Port_Moresby` |
+
+`America/Rainy_River` queda pendiente porque tzdata 2026f advierte que el noroeste de
+Ontario podría requerir cambios, y un alias publicado no puede volver a ser zona.
+
+PREP falla cerrado si, para un nombre de la lista, la fuente cambia el destino de su línea `Link`,
+lo convierte en zona o lo retira, o si el destino publicado deja de ser canónico. PREP registra las
+excepciones aplicadas en `provenance.alias_exceptions`
+(`{retargeted:[{alias, source_target, published_target}], withheld:[{alias, source_target}]}`).
+
+### Abreviaturas sin horario de verano
+
+`EST` resuelve a `America/Panama` y `MST` a `America/Phoenix`, que no aplican horario de verano. No
+equivalen a `America/New_York` ni a `America/Denver`, que sí lo aplican. Un consumidor no debe
+presentarlas como «hora del este» u «hora de montaña» de Estados Unidos.
+
 ### Observaciones sobre la regla de nombres
 
-Los puntos 2 y 3 son decisión humana (spec D-1). Aplicados a los datos compilados del paquete
+Los puntos 2 y 3 son decisión humana (spec D-1). Las cifras de este apartado son anteriores a las
+excepciones de alias. Aplicados a los datos compilados del paquete
 `tzdata` 2026.5 (IANA 2026e; `tzdata.zi`, `zone.tab`, `zone1970.tab`): 344 entradas `Zone` (sin
 `Factory`) más 106 nombres de las tablas que además son `Link` dan 450 canónicos y 147 alias, sin
 solapamiento, sin ciclos y sin cadenas de `Link`. Con esos datos:
 
-- `Iceland` queda como alias de `Africa/Abidjan` y `Atlantic/Jan_Mayen` de `Europe/Berlin`, porque
-  esos son los destinos de sus líneas `Link`, aunque `Atlantic/Reykjavik` y `Europe/Oslo` sean
-  canónicos. El destino de un alias publicado es inmutable: conviene confirmarlo antes de publicar.
 - La unión de ambas tablas asocia a `NO`, `SE`, `DK` o `IS` dos zonas (la propia, de `zone.tab`, y la
   compartida, de `zone1970.tab`).
 
 ### Condición para E3: decisión humana sobre alias irreversibles
 
-**Antes de publicar datos mundiales** una persona debe decidir sobre `Iceland` (con la regla vigente
-queda alias de `Africa/Abidjan`) y revisar los demás alias irreversibles (p. ej.
-`Atlantic/Jan_Mayen` -> `Europe/Berlin`): el destino de un alias publicado es inmutable. PREP no debe
-publicar el paquete mundial sin esa decisión registrada.
+**Antes de publicar datos mundiales** una persona debe aprobar la lista de excepciones de alias y el
+resto de los destinos de la edición: el destino de un alias publicado es inmutable. PREP no debe
+publicar el paquete mundial sin esa aprobación registrada.
 
 ## Publicación en un release completo
 

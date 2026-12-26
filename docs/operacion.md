@@ -493,6 +493,11 @@ versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible`
 `zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
 `tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
 
+**Nombres que el catálogo puede no tener.** El perfil propone, pendiente de aprobación final, dejar sin publicar algunos alias
+(`entrega-prep.md`, «Excepciones de alias»): resolverlos devuelve 404 `identifier_not_found`, aunque
+el motor temporal los entienda. Un consumidor con esos nombres guardados debe pedir que se elija la
+zona de nuevo. `EST` y `MST` resuelven a zonas sin horario de verano.
+
 ## 13. Incorporar un release completo
 
 PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
