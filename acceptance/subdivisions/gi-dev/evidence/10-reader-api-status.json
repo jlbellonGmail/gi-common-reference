@@ -1,0 +1,11 @@
+{
+  "status": "BLOCKED",
+  "reason": "No hay credencial local de reference_reader (contraseña/connection string fuera del repositorio); no se cambió ninguna contraseña ni se ampliaron privilegios.",
+  "required_to_close": "Proveer la contraseña o connection string vigente de reference_reader por un canal fuera del repositorio/gestor de secretos, o ejecutar la prueba de API con ese usuario en el entorno donde esté disponible.",
+  "verified_without_login": true,
+  "api_checks_with_loader": {
+    "total": 10,
+    "passed": 10,
+    "note": "API real contra gi-dev conectada como reference_loader (rol con SELECT+escrituras mínimas), no como reference_reader."
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "role": [
+    "reference_reader",
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    -1
+  ],
+  "memberships": [],
+  "schema_privileges": [
+    true,
+    false
+  ],
+  "tables": [
+    {
+      "table": "alembic_version",
+      "privs": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_currency",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_currency_integrity_violation",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_flag",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_recoding",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "country_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "currency",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "currency_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "currency_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "locale_alias",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "locale_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "quantity_kind",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "quantity_kind_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "quantity_kind_unit",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "region",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "region_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "region_recoding",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "region_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision_alias",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision_coverage",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision_recoding",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subdivision_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subregion",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subregion_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subregion_reclassification",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "subregion_recoding",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "unit",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "unit_locale",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "table": "unit_snapshot",
+      "privs": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "non_select_tables": [
+    {
+      "table": "alembic_version",
+      "privs": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "column_non_select_grants": 0,
+  "public_api_grants": [],
+  "reader_explicit_table_grants_count": 33
+}

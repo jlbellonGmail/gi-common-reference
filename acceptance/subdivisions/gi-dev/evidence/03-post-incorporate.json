@@ -1,0 +1,524 @@
+{
+  "identity": [
+    [
+      "postgres",
+      "postgres",
+      "PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+      "2600:1f1e:dbb:f601:df8f:64da:7253:fb90/128",
+      5432
+    ]
+  ],
+  "migration": [
+    [
+      "0006"
+    ]
+  ],
+  "columns": {
+    "subdivision_snapshot": [
+      "snapshot_version",
+      "content_digest",
+      "locale_snapshot_version",
+      "country_snapshot_version",
+      "country_current_snapshot_version",
+      "required_locales_version",
+      "selection_profile_version",
+      "provenance",
+      "artifact",
+      "incorporated_at"
+    ],
+    "subdivision": [
+      "subdivision_id",
+      "country_id",
+      "iso_code",
+      "category",
+      "status",
+      "valid_from",
+      "valid_to",
+      "successor_subdivision_ids",
+      "names_text",
+      "aliases_text",
+      "sort_names",
+      "first_snapshot_version",
+      "codes_snapshot_version",
+      "last_changed_snapshot_version"
+    ],
+    "subdivision_locale": [
+      "subdivision_id",
+      "locale_id",
+      "name",
+      "name_normalized"
+    ],
+    "subdivision_alias": [
+      "subdivision_id",
+      "locale_id",
+      "normalized_alias",
+      "alias"
+    ],
+    "subdivision_coverage": [
+      "snapshot_version",
+      "country_id",
+      "status",
+      "justification"
+    ],
+    "subdivision_recoding": [
+      "subdivision_id",
+      "snapshot_version",
+      "previous_iso_code",
+      "new_iso_code",
+      "provenance"
+    ]
+  },
+  "counts": {
+    "subdivision_snapshot": 1,
+    "subdivision": 2767,
+    "subdivision_locale": 5534,
+    "subdivision_alias": 0,
+    "subdivision_coverage": 249,
+    "subdivision_recoding": 0
+  },
+  "owners": [
+    [
+      "subdivision",
+      "reference_owner"
+    ],
+    [
+      "subdivision_alias",
+      "reference_owner"
+    ],
+    [
+      "subdivision_coverage",
+      "reference_owner"
+    ],
+    [
+      "subdivision_locale",
+      "reference_owner"
+    ],
+    [
+      "subdivision_recoding",
+      "reference_owner"
+    ],
+    [
+      "subdivision_snapshot",
+      "reference_owner"
+    ]
+  ],
+  "snapshot_meta": [
+    [
+      1,
+      "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+      2,
+      1,
+      1,
+      1,
+      "2026-12-26 00:02:06.680459+00:00"
+    ]
+  ],
+  "coverage_statuses": [
+    [
+      "complete",
+      156
+    ],
+    [
+      "not_applicable",
+      93
+    ]
+  ],
+  "coverage_examples": [
+    [
+      "AQ",
+      "not_applicable",
+      "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AQ."
+    ],
+    [
+      "AR",
+      "complete",
+      "Perfil v1: 24 subdivisiones elegibles (autonomous_city: 1, province: 23); cobertura íntegra de las categorías admitidas presentes en la fuente."
+    ],
+    [
+      "CA",
+      "complete",
+      "Perfil v1: 13 subdivisiones elegibles (province: 10, territory: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+    ],
+    [
+      "NA",
+      "complete",
+      "Perfil v1: 14 subdivisiones elegibles (region: 14); cobertura íntegra de las categorías admitidas presentes en la fuente."
+    ],
+    [
+      "PR",
+      "not_applicable",
+      "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PR."
+    ],
+    [
+      "TW",
+      "complete",
+      "Perfil v1: 6 subdivisiones elegibles (special_municipality: 6); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: coun"
+    ],
+    [
+      "US",
+      "complete",
+      "Perfil v1: 57 subdivisiones elegibles (federal_district: 1, state: 50, territory: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+    ]
+  ],
+  "subdivision_summary": [
+    [
+      "active",
+      2767,
+      156,
+      "2026-01-01",
+      "2026-01-01",
+      0,
+      0
+    ]
+  ],
+  "categories": [
+    [
+      "administrative_region",
+      339
+    ],
+    [
+      "autonomous_city",
+      7
+    ],
+    [
+      "autonomous_region",
+      50
+    ],
+    [
+      "canton",
+      38
+    ],
+    [
+      "federal_district",
+      10
+    ],
+    [
+      "prefecture",
+      110
+    ],
+    [
+      "province",
+      1235
+    ],
+    [
+      "region",
+      505
+    ],
+    [
+      "special_municipality",
+      104
+    ],
+    [
+      "state",
+      313
+    ],
+    [
+      "territory",
+      56
+    ]
+  ],
+  "names_locales": [
+    [
+      "1d806402-a823-4580-9f4d-958c6e5a5354",
+      2767
+    ],
+    [
+      "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      2767
+    ]
+  ],
+  "locale_codes": [
+    [
+      "en",
+      "1d806402-a823-4580-9f4d-958c6e5a5354",
+      2767
+    ],
+    [
+      "es",
+      "7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      2767
+    ]
+  ],
+  "country_subdivision_counts": [
+    [
+      "AR",
+      24
+    ],
+    [
+      "CA",
+      13
+    ],
+    [
+      "ES",
+      69
+    ],
+    [
+      "NA",
+      14
+    ],
+    [
+      "TW",
+      6
+    ],
+    [
+      "US",
+      57
+    ]
+  ],
+  "ar_codes": [
+    [
+      "AR-A",
+      "province",
+      "active"
+    ],
+    [
+      "AR-B",
+      "province",
+      "active"
+    ],
+    [
+      "AR-C",
+      "autonomous_city",
+      "active"
+    ],
+    [
+      "AR-D",
+      "province",
+      "active"
+    ],
+    [
+      "AR-E",
+      "province",
+      "active"
+    ],
+    [
+      "AR-F",
+      "province",
+      "active"
+    ],
+    [
+      "AR-G",
+      "province",
+      "active"
+    ],
+    [
+      "AR-H",
+      "province",
+      "active"
+    ],
+    [
+      "AR-J",
+      "province",
+      "active"
+    ],
+    [
+      "AR-K",
+      "province",
+      "active"
+    ],
+    [
+      "AR-L",
+      "province",
+      "active"
+    ],
+    [
+      "AR-M",
+      "province",
+      "active"
+    ],
+    [
+      "AR-N",
+      "province",
+      "active"
+    ],
+    [
+      "AR-P",
+      "province",
+      "active"
+    ],
+    [
+      "AR-Q",
+      "province",
+      "active"
+    ],
+    [
+      "AR-R",
+      "province",
+      "active"
+    ],
+    [
+      "AR-S",
+      "province",
+      "active"
+    ],
+    [
+      "AR-T",
+      "province",
+      "active"
+    ],
+    [
+      "AR-U",
+      "province",
+      "active"
+    ],
+    [
+      "AR-V",
+      "province",
+      "active"
+    ],
+    [
+      "AR-W",
+      "province",
+      "active"
+    ],
+    [
+      "AR-X",
+      "province",
+      "active"
+    ],
+    [
+      "AR-Y",
+      "province",
+      "active"
+    ],
+    [
+      "AR-Z",
+      "province",
+      "active"
+    ]
+  ],
+  "reader_privileges": [
+    [
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  ],
+  "loader_table_privileges": {
+    "subdivision_snapshot": "INSERT,SELECT",
+    "subdivision": "INSERT,SELECT",
+    "subdivision_locale": "INSERT,SELECT",
+    "subdivision_alias": "INSERT,SELECT",
+    "subdivision_coverage": "INSERT,SELECT",
+    "subdivision_recoding": "INSERT,SELECT"
+  },
+  "loader_column_updates": {
+    "subdivision_snapshot": null,
+    "subdivision": "aliases_text,category,codes_snapshot_version,iso_code,last_changed_snapshot_version,names_text,sort_names,status,successor_subdivision_ids,valid_from,valid_to",
+    "subdivision_locale": "name,name_normalized",
+    "subdivision_alias": "alias",
+    "subdivision_coverage": null,
+    "subdivision_recoding": null
+  },
+  "loader_checks": [
+    [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  ],
+  "public_api_privileges": [],
+  "currency_integrity_violations": [
+    [
+      0
+    ]
+  ],
+  "reader_set_role_test": {
+    "error": "InsufficientPrivilege",
+    "sqlstate": "42501"
+  },
+  "role_attrs": [
+    [
+      "reference_loader",
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      "reference_owner",
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      "reference_reader",
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  ],
+  "member_of_loader": [],
+  "member_of_reader": [],
+  "member_of_owner": [],
+  "noop": {
+    "exit": 0,
+    "output": "NO-OP snapshot_version=1 ya incorporado",
+    "before": {
+      "subdivision_snapshot": [
+        1,
+        "e8d05fc3b44470251e681806e68ec2b7"
+      ],
+      "subdivision": [
+        2767,
+        "0820b22727ca9a464c3ad3c1e78e4415"
+      ],
+      "subdivision_locale": [
+        5534,
+        "6c98cb0c4a2bfb6d031812910462f439"
+      ],
+      "subdivision_alias": [
+        0,
+        ""
+      ],
+      "subdivision_coverage": [
+        249,
+        "0bd28edad58b36b7a60b6db27e85d197"
+      ],
+      "subdivision_recoding": [
+        0,
+        ""
+      ]
+    },
+    "after": {
+      "subdivision_snapshot": [
+        1,
+        "e8d05fc3b44470251e681806e68ec2b7"
+      ],
+      "subdivision": [
+        2767,
+        "0820b22727ca9a464c3ad3c1e78e4415"
+      ],
+      "subdivision_locale": [
+        5534,
+        "6c98cb0c4a2bfb6d031812910462f439"
+      ],
+      "subdivision_alias": [
+        0,
+        ""
+      ],
+      "subdivision_coverage": [
+        249,
+        "0bd28edad58b36b7a60b6db27e85d197"
+      ],
+      "subdivision_recoding": [
+        0,
+        ""
+      ]
+    },
+    "identical": true
+  }
+}

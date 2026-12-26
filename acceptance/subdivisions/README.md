@@ -65,5 +65,7 @@ subproceso, una instalación editable del worktree (o `PYTHONPATH` apuntando a s
 
 - Aceptación visual/teclado en un consumidor frontend reutilizable: **pendiente**.
 - Dataset mundial real: su incorporación verificada con la CLI real y PostgreSQL
-  descartable está en [`prep-v1/README.md`](prep-v1/README.md); aceptación de producción,
-  Supabase remoto/`gi-dev` y release: **no tocados**.
+  descartable está en [`prep-v1/README.md`](prep-v1/README.md); la incorporación en Supabase
+  `gi-dev` (migración `0006`, evidencia y bloqueo pendiente de la prueba con
+  `reference_reader`) está en [`gi-dev/README.md`](gi-dev/README.md). Aceptación de producción
+  y release: **no tocados**.

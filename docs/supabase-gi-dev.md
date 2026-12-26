@@ -16,8 +16,9 @@ Registro inicial del 2026-12-07; conexión restringida verificada el 2026-12-08.
 |---|---|
 | Proyecto Supabase | `gi-dev`, ref `gletzbwuvmwjkmoufmyj`, región `sa-east-1` |
 | Conexión | Session pooler: `aws-0-sa-east-1.pooler.supabase.com:5432`, base `postgres` |
-| Migración | `0005 (head)` |
-| Release cargado | PREP v1.0.0: Locales v2, Regions v1 (5 + 17), Countries v1 (249, con bandera), Currencies v1 (176 monedas, 262 asociaciones), Units v1 (50 unidades, 14 magnitudes); integridad `INTEGRO` |
+| Migración | `0006` aplicada (0007 de Time Zones no aplicada) |
+| Release cargado | PREP v1.0.0: Locales v2, Regions v1 (5 + 17), Countries v1 (249, con bandera), Currencies v1 (176 monedas, 262 asociaciones), Units v1 (50 unidades, 14 magnitudes) y Administrative Subdivisions v1 (2767 subdivisiones, 5534 nombres, 249 coberturas); integridad `INTEGRO` |
+| Cierre REFE-11 | Evidencia en `acceptance/subdivisions/gi-dev/`; API probada 10/10 con `reference_loader`; prueba con `reference_reader` pendiente por falta de credencial local |
 
 ## Qué hicimos y por qué (2026-12-07)
 

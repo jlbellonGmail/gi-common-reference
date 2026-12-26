@@ -118,6 +118,33 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `develop` (sí se integró `origin/develop` en la rama); la aceptación de producción y la
   aprobación humana del PR quedan pendientes.
 
+## Cierre en Supabase gi-dev (REFE-11, 2026-12-26)
+
+- **Destino verificado:** proyecto `gi-dev` (`gletzbwuvmwjkmoufmyj`), Session pooler
+  `aws-0-sa-east-1.pooler.supabase.com:5432`, base `postgres`, PostgreSQL 17.12, TLS
+  `verify-full` con huella de CA coincidente. Sin acceso a otros proyectos.
+- **Migración:** `0005 → 0006` con `REFERENCE_MIGRATION_ROLE=reference_owner`; no se aplicó
+  `0007` (Time Zones). Objetos de `reference` con dueño `reference_owner`.
+- **Dependencias:** Locales v2, Regions v1 y Countries v1 presentes con los digests aprobados;
+  249 países, 8159 locales, integridad de Currency sin violaciones.
+- **Snapshot e incorporación:** snapshot PREP v1 del commit `cc73158` con SHA-256/digest
+  aprobados; `diff` real 8550 cambios; `incorporate` real `INCORPORADO snapshot_version=1`
+  (2767 subdivisiones, 5534 nombres, 249 coberturas, 0 recodificaciones). Estado persistido
+  verificado (156 `complete` / 93 `not_applicable`), `artifact` con digest coincidente,
+  48 constraints y 20/20 triggers habilitados. Segunda incorporación `NO-OP` con huellas de
+  las 6 tablas idénticas. Evidencia en `acceptance/subdivisions/gi-dev/evidence/`.
+- **Permisos:** `reference_loader` con `SELECT`/`INSERT` en las 6 tablas de Subdivisions,
+  `UPDATE` solo de columnas permitidas, sin `DELETE`/`TRUNCATE`/`CREATE`; `reference_reader`
+  solo `SELECT` en las 33 tablas/vistas de catálogo y sin escrituras; `PUBLIC`/`anon`/
+  `authenticated` sin privilegios de tabla.
+- **Consultas representativas:** 10/10 PASS contra la API real sobre `gi-dev`, conectada como
+  `reference_loader` (la contraseña de `reference_reader` no está disponible localmente).
+- **Pendiente real:** prueba de la API conectada como `reference_reader` **BLOQUEADA** por
+  falta de su credencial vigente fuera del repositorio; no se cambió ninguna contraseña ni
+  privilegio. Se necesita la contraseña/connection string de `reference_reader` por el canal
+  privado o ejecutar la prueba donde esté disponible. Detalle y evidencia en
+  `acceptance/subdivisions/gi-dev/README.md`.
+
 ## Decisiones y arquitectura registradas
 
 - Modelo: `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`,

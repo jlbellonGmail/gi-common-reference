@@ -1,0 +1,77 @@
+# Cierre REFE-11 en Supabase `gi-dev`
+
+Evidencia de la incorporación del snapshot mundial aprobado de Administrative Subdivisions PREP v1
+en `gi-dev` y de la verificación posterior. **No contiene credenciales ni URLs de conexión**; los
+secretos permanecen fuera del repositorio.
+
+## Identidad y estado verificado
+
+- Proyecto: `gi-dev`, ref `gletzbwuvmwjkmoufmyj`, Session pooler
+  `aws-0-sa-east-1.pooler.supabase.com:5432`, base `postgres`, PostgreSQL `17.12`.
+- TLS `verify-full`; huella SHA-256 (DER) de la CA comprobada:
+  `80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`.
+- Migración al iniciar: `0005`. Se aplicó la migración prevista **`0006`** con
+  `REFERENCE_MIGRATION_ROLE=reference_owner`; estado final `0006`. No se aplicó `0007`
+  (Time Zones).
+- Dependencias presentes: Locales v2 (`sha256:39fe0b00…`), Regions v1 (`sha256:752b8bb7…`),
+  Countries v1 (`sha256:552e04c2…`), 249 países, 8159 locales, integridad de Currency sin
+  violaciones.
+- Snapshot PREP v1 (commit fuente `cc731586c74add7f74746126b1def9c3fb22dc6d`):
+  - SHA-256 archivo: `sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec`.
+  - `content_digest`: `sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386`.
+
+## Incorporación y verificación
+
+- `diff` CLI real: `DIFF snapshot_version=1: 8550 cambio(s)` = 2767 subdivisiones + 5534 nombres +
+  249 coberturas (exit 0; salida completa en `01-diff.txt`).
+- `incorporate` CLI real: `INCORPORADO snapshot_version=1` (2767 nuevas, 0 actualizaciones,
+  0 recodificaciones, 249 coberturas).
+- Estado persistido: 1 snapshot, 2767 subdivisiones activas, 5534 nombres (`en` 2767 / `es` 2767),
+  0 alias, 249 coberturas (156 `complete`, 93 `not_applicable`), 0 recodificaciones; digest del
+  `artifact` recalculado coincide con el aprobado.
+- Integridad: 48 constraints, 20/20 triggers habilitados, 0 huérfanos/faltantes/inconsistencias
+  de cobertura, 0 violaciones de Currency, objetos con dueño `reference_owner`.
+- Permisos: `reference_loader` con `SELECT`/`INSERT` en las 6 tablas, `UPDATE` solo de columnas
+  permitidas, sin `DELETE`/`TRUNCATE`/`CREATE`; `reference_reader` solo `SELECT` (sin escritura ni
+  `CREATE` sobre el schema); `PUBLIC`/`anon`/`authenticated` sin privilegios de tabla.
+- Segunda incorporación: `NO-OP snapshot_version=1 ya incorporado`; huellas de las 6 tablas
+  idénticas antes/después.
+- API real sobre `gi-dev`: 10/10 consultas representativas PASS (listado 2767, AR `complete`,
+  PR `not_applicable`, búsqueda `cordoba` con homónimos AR-X/ES-CO, detalle `es`, fallback
+  `fr → en`, `resolve ar-b`, cobertura histórica, 404 y 405). Esa corrida usó `reference_loader`
+  como usuario de conexión porque la contraseña de `reference_reader` no está disponible localmente.
+
+## Bloqueo para la prueba con `reference_reader`
+
+`reference_reader` está configurado correctamente (rol `LOGIN` sin privilegios elevados ni
+membresías, `USAGE` en `reference`, `SELECT` en las 33 tablas/vistas de catálogo y ningún permiso
+de escritura; `alembic_version` sin acceso). Sin embargo, **no hay credencial local de
+`reference_reader`** (contraseña o connection string fuera del repositorio) y no se cambió ni se
+supo ninguna contraseña.
+
+- **Estado:** prueba de la API conectada como `reference_reader` **BLOQUEADA / PENDIENTE**.
+- **Dato o acción necesaria:** aportar la contraseña vigente de `reference_reader` por el canal
+  privado fuera del repositorio (o ejecutar la prueba en el entorno donde esté disponible) para
+  repetir las consultas representativas con ese usuario.
+
+## Evidencia
+
+- `evidence/01-diff.txt`: salida completa del `diff` real.
+- `evidence/02-incorporate.txt`: salida de la incorporación.
+- `evidence/03-post-incorporate.json`: conteos, cobertura, integridad y permisos consultados.
+- `evidence/04-noop.txt`: salida de la segunda incorporación.
+- `evidence/05-api-queries.json`: 10 consultas API reales y resultado.
+- `evidence/06-uvicorn.log`: log del servidor de prueba (sin secretos).
+- `evidence/07-integrity-permissions.json`: integridad del artefacto, constraints, triggers y
+  privilegios.
+- `evidence/08-manifest-sha256.txt`: SHA-256 de todos los archivos de evidencia.
+- `evidence/09-reader-config.json`: configuración y privilegios verificados de `reference_reader`.
+- `evidence/10-reader-api-status.json`: estado del bloqueo y dato necesario.
+
+Los archivos de `evidence/` se preservan con bytes exactos (`-text` en `.gitattributes`).
+
+## Límites
+
+- No se aplicó la migración `0007` de Time Zones.
+- No se tocaron otros proyectos, entornos, tags ni releases.
+- No se cambiaron contraseñas ni privilegios para sortear el bloqueo de `reference_reader`.

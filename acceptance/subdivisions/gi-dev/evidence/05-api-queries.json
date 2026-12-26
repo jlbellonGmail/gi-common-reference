@@ -1,0 +1,76 @@
+{
+  "role_for_api_connection": "reference_loader (SELECT sobre reference; password de reference_reader no disponible localmente)",
+  "checks": [
+    {
+      "check": "listado mundial paginado",
+      "method": "GET",
+      "path": "/v1/subdivisions?limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "AR 24 y cobertura complete",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "PR vacío y not_applicable",
+      "method": "GET",
+      "path": "/v1/subdivisions?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "búsqueda cordoba homónimos AR-X y ES-CO",
+      "method": "GET",
+      "path": "/v1/subdivisions?q=cordoba&limit=100",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "detalle AR-B con es",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=7d74e7f4-4dd7-4a85-a540-09d2393b9a91",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "fallback fr -> en",
+      "method": "GET",
+      "path": "/v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=b8756f67-cbc0-4499-b3b6-453605c505b2",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "resolve ar-b",
+      "method": "GET",
+      "path": "/v1/subdivisions/resolve?code=ar-b",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura histórica AR snapshot_version=1",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "check": "cobertura versión inexistente 404",
+      "method": "GET",
+      "path": "/v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=2",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "check": "escritura POST 405",
+      "method": "POST",
+      "path": "/v1/subdivisions",
+      "status": 405,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}
