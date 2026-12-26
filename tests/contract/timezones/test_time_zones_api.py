@@ -130,7 +130,7 @@ def test_runtime_tzdb_version_may_be_null_when_undetectable() -> None:
 def test_tzdata_fallback_used_by_the_runtime_is_a_declared_dependency() -> None:
     # Sin datos de sistema `zoneinfo` depende del paquete: no basta con que llegue como transitiva.
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
-    assert "tzdata" in pyproject["project"]["dependencies"]
+    assert "tzdata>=2026.6" in pyproject["project"]["dependencies"]
 
 
 @pytest.mark.parametrize("path", ["/v1/time-zones", "/v1/time-zones/version"])

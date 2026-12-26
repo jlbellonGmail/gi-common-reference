@@ -11,7 +11,7 @@ dependencies = [
     "jsonschema",
     "sqlalchemy",
     "pydantic",
-    "tzdata",
+    "tzdata>=2026.6",
 ]
 
 [project.optional-dependencies]
