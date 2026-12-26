@@ -493,7 +493,7 @@ versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible`
 `zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
 `tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
 
-**Nombres que el catálogo puede no tener.** El perfil deja pendientes algunos alias
+**Nombres que el catálogo puede no tener.** El perfil propone, pendiente de aprobación final, dejar sin publicar algunos alias
 (`entrega-prep.md`, «Excepciones de alias»): resolverlos devuelve 404 `identifier_not_found`, aunque
 el motor temporal los entienda. Un consumidor con esos nombres guardados debe pedir que se elija la
 zona de nuevo. `EST` y `MST` resuelven a zonas sin horario de verano.

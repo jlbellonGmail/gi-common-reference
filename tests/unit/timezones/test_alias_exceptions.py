@@ -9,7 +9,9 @@ from tests.unit.timezones.test_catalog import plan, state_of
 @pytest.mark.parametrize("kind", ["alias", "zone"])
 def test_a_withheld_name_can_be_published_later_as_alias_or_as_zone(kind: str) -> None:
     without = [a for a in aliases_default() if a["alias"] != "US/Eastern"]
-    published = state_of(build_snapshot(aliases=without))
+    omitting = build_snapshot(aliases=without)
+    assert not plan(omitting).violations
+    published = state_of(omitting)
     if kind == "alias":
         later = build_snapshot(2)
     else:
@@ -21,4 +23,7 @@ def test_a_withheld_name_can_be_published_later_as_alias_or_as_zone(kind: str) -
         }
         later = build_snapshot(2, aliases=without, timezones=[*timezones_default(), zone])
 
-    assert not plan(later, current=published).violations
+    result = plan(later, current=published)
+    assert not result.violations
+    added = result.new_aliases if kind == "alias" else result.new_timezones
+    assert "US/Eastern" in str(added)
