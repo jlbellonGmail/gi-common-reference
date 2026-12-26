@@ -493,6 +493,13 @@ versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible`
 `zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
 `tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
 
+**Qué edición usa el motor.** `zoneinfo` lee primero los datos del sistema (`TZPATH`) y solo si no
+están usa el paquete `tzdata` fijado en `constraints.txt` (2026.6 = IANA 2026f). Actualizar el
+paquete **no alcanza** en un sistema que trae su propia base. En cada despliegue, comprobar
+`data.runtime.tzdb_version` en `/v1/time-zones/version`; si es anterior a la fijada, actualizar la
+base del sistema o arrancar el servicio con `PYTHONTZPATH` vacío para que use el paquete, y
+reiniciar el proceso. PostgreSQL trae su propia base (`AT TIME ZONE`), independiente de esta.
+
 ## 13. Incorporar un release completo
 
 PREP publica cada release (p. ej. v1.0.0: Locales v2, Regions v1, Countries v1, Currencies v1 y Units v1) en una carpeta `catalogs/` con un `index.json` que declara, por catálogo y versión, la ruta del snapshot, su `sha256` y su `content_digest`. Para incorporar el release entero en un solo paso (spec 007), desde la raíz del repositorio y con el rol `reference_loader`:
