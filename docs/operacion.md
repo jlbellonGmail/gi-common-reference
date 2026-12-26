@@ -486,19 +486,19 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
   python -m gi_common_reference.timezones.interfaces.cli diff ruta/al/time-zones.json
 ```
 
-Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
-error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
-versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
-`runtime.unavailable_zones`. `runtime.tzdb_version` es la edición de la fuente que usa
-`zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
-`tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
-
 **Qué edición usa el motor.** `zoneinfo` lee primero los datos del sistema (`TZPATH`) y solo si no
 están usa el paquete `tzdata` fijado en `constraints.txt` (2026.6 = IANA 2026f). Actualizar el
 paquete **no alcanza** en un sistema que trae su propia base. En cada despliegue, comprobar
 `data.runtime.tzdb_version` en `/v1/time-zones/version`; si es anterior a la fijada, actualizar la
 base del sistema o arrancar el servicio con `PYTHONTZPATH` vacío para que use el paquete, y
 reiniciar el proceso. PostgreSQL trae su propia base (`AT TIME ZONE`), independiente de esta.
+
+Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
+error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
+versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
+`runtime.unavailable_zones`. `runtime.tzdb_version` es la edición de la fuente que usa
+`zoneinfo` para las zonas `active` (datos del sistema en `TZPATH` o, si no están, el paquete
+`tzdata`); es `null` si la fuente no declara su edición o si hay varias ediciones.
 
 ## 13. Incorporar un release completo
 
