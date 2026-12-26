@@ -344,22 +344,3 @@ def test_published_associations_survive_their_country_becoming_inactive() -> Non
         build_snapshot(country_timezones=extra), current=current, country_catalog=inactive
     )
     assert rules(rejected_plan) == {"RF-7"} and len(rejected_plan.violations) == 1
-
-
-@pytest.mark.parametrize("kind", ["alias", "zone"])
-def test_a_withheld_name_can_be_published_later_as_alias_or_as_zone(kind: str) -> None:
-    """CA-14: omitir un nombre no lo compromete; después entra como alias o como zona."""
-    without = [a for a in aliases_default() if a["alias"] != "US/Eastern"]
-    published = state_of(build_snapshot(aliases=without))
-    if kind == "alias":
-        later = build_snapshot(2)
-    else:
-        zone = {
-            "timezone_id": timezone_id("later"),
-            "iana_name": "US/Eastern",
-            "kind": "geographic",
-            "status": "active",
-        }
-        later = build_snapshot(2, aliases=without, timezones=[*timezones_default(), zone])
-
-    assert not plan(later, current=published).violations

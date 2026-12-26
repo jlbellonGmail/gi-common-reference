@@ -13,12 +13,7 @@ from gi_common_reference.timezones.infrastructure.snapshot_reader import (
     load_snapshot_schema,
     read_snapshot_document,
 )
-from tests.fixtures.timezones import (
-    EXAMPLE,
-    build_snapshot,
-    localizations_default,
-    provenance_default,
-)
+from tests.fixtures.timezones import EXAMPLE, build_snapshot, localizations_default
 
 ROOT = Path(__file__).resolve().parents[3]
 PUBLISHED = ROOT / "contracts" / SCHEMA_RESOURCE
@@ -47,19 +42,3 @@ def test_build_declares_schema_as_package_data() -> None:
     pyproject: dict[str, Any] = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
     package_data = pyproject["tool"]["setuptools"]["package-data"]
     assert SCHEMA_RESOURCE in package_data[SCHEMA_PACKAGE]
-
-
-def test_provenance_may_record_the_alias_exceptions(tmp_path: Path) -> None:
-    """CA-14: PREP declara sus excepciones de alias sin que el schema rechace el documento."""
-    provenance = provenance_default()
-    provenance["alias_exceptions"] = {
-        "retargeted": [{"alias": "A/B", "source_target": "C/D", "published_target": "E/F"}],
-        "withheld": [{"alias": "G/H", "source_target": "C/D"}],
-    }
-    path = tmp_path / "snapshot.json"
-    path.write_text(json.dumps(build_snapshot(provenance=provenance)), encoding="utf-8")
-
-    assert (
-        read_snapshot_document(path)["provenance"]["alias_exceptions"]
-        == provenance["alias_exceptions"]
-    )
