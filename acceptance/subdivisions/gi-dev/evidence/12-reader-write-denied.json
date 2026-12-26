@@ -1,0 +1,155 @@
+{
+  "role": [
+    "reference_reader",
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "memberships": [],
+  "schema_privileges": [
+    true,
+    false
+  ],
+  "subdivision_table_privileges": {
+    "subdivision_snapshot": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "subdivision": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "subdivision_locale": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "subdivision_alias": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "subdivision_coverage": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "subdivision_recoding": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "column_non_select_grants": 0,
+  "public_api_table_grants": 0,
+  "write_attempts": [
+    {
+      "attempt": "INSERT subdivision (0 filas, rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    },
+    {
+      "attempt": "UPDATE subdivision (WHERE false, rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    },
+    {
+      "attempt": "DELETE subdivision (WHERE false, rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    },
+    {
+      "attempt": "CREATE TABLE en reference (rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    },
+    {
+      "attempt": "UPDATE subdivision_snapshot (rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    },
+    {
+      "attempt": "DELETE subdivision_coverage (rollback)",
+      "blocked": true,
+      "sqlstate": "42501",
+      "error_type": "InsufficientPrivilege"
+    }
+  ],
+  "all_blocked_42501": true,
+  "subdivision_tables_fingerprint_before": {
+    "subdivision_snapshot": [
+      1,
+      "e8d05fc3b44470251e681806e68ec2b7"
+    ],
+    "subdivision": [
+      2767,
+      "0820b22727ca9a464c3ad3c1e78e4415"
+    ],
+    "subdivision_locale": [
+      5534,
+      "6c98cb0c4a2bfb6d031812910462f439"
+    ],
+    "subdivision_alias": [
+      0,
+      ""
+    ],
+    "subdivision_coverage": [
+      249,
+      "0bd28edad58b36b7a60b6db27e85d197"
+    ],
+    "subdivision_recoding": [
+      0,
+      ""
+    ]
+  },
+  "subdivision_tables_fingerprint_after": {
+    "subdivision_snapshot": [
+      1,
+      "e8d05fc3b44470251e681806e68ec2b7"
+    ],
+    "subdivision": [
+      2767,
+      "0820b22727ca9a464c3ad3c1e78e4415"
+    ],
+    "subdivision_locale": [
+      5534,
+      "6c98cb0c4a2bfb6d031812910462f439"
+    ],
+    "subdivision_alias": [
+      0,
+      ""
+    ],
+    "subdivision_coverage": [
+      249,
+      "0bd28edad58b36b7a60b6db27e85d197"
+    ],
+    "subdivision_recoding": [
+      0,
+      ""
+    ]
+  },
+  "tables_unchanged": true
+}

@@ -1,0 +1,58 @@
+{
+  "task": "REFE-11 cierre gi-dev - configuracion autorizada de contrasena reference_reader",
+  "timestamp_utc": "2026-12-26T00:00:00Z",
+  "authorization": "Usuario autorizo configurar una contrasena para reference_reader en Supabase gi-dev (canal de la tarea).",
+  "project": {
+    "name": "gi-dev",
+    "ref": "gletzbwuvmwjkmoufmyj",
+    "host": "aws-0-sa-east-1.pooler.supabase.com",
+    "port": 5432,
+    "database": "postgres",
+    "postgres_version": "17.12",
+    "tls": "verify-full",
+    "ca_fingerprint": "80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA"
+  },
+  "pre_change_verification": {
+    "active_reference_reader_connections": 0,
+    "known_consumers_review": [
+      "docs/supabase-gi-dev.md: reference_reader se usa para API manual/pruebas de aceptacion; no documenta servicio persistente usando la contrasena.",
+      "gi-design-system/scripts/reference/local.mjs: usa su propio contenedor PostgreSQL local y genera su propia contrasena reference_reader; no usa gi-dev ni la contrasena compartida.",
+      "Busqueda en repositorios/configuraciones locales: sin credencial de reference_reader para gi-dev fuera de documentacion/pruebas.",
+      "pg_stat_activity en gi-dev: sin conexiones activas de reference_reader; PostgREST usa authenticator."
+    ],
+    "impact_assessment": "Sin servicio o aplicacion conocido conectado actualmente con reference_reader en gi-dev. Cambiar la contrasena solo afecta a clientes externos no inventariados que siguieran usando la cadena anterior; no se detecto ninguno."
+  },
+  "change": {
+    "statement": "ALTER ROLE reference_reader PASSWORD ... (contrasena unica generada con CSPRNG, >= 32 bytes de entropia; valor no incluido).",
+    "role_attributes_changed": false,
+    "grants_changed": false,
+    "reference_loader_modified": false,
+    "other_users_or_environments_modified": false,
+    "migration_0007_applied": false,
+    "migration_version_after": "0006"
+  },
+  "credential_storage": {
+    "location": "C:\\Users\\jlbel\\.gi\\gi-dev\\reference-reader.json",
+    "outside_repository": true,
+    "acl": "solo M7\\jlbellon FullControl",
+    "secret_in_evidence": false
+  },
+  "post_change_verification": {
+    "reader_login_current_user": "reference_reader",
+    "api_queries_with_reference_reader": {
+      "total": 10,
+      "passed": 10,
+      "all_pass": true
+    },
+    "write_attempts": {
+      "total": 6,
+      "all_blocked_42501": true
+    },
+    "tables_unchanged_after_write_attempts": true,
+    "permissions_after": {
+      "reader_select_only": true,
+      "column_non_select_grants": 0,
+      "public_api_grants": 0
+    }
+  }
+}

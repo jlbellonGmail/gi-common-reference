@@ -137,13 +137,20 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `UPDATE` solo de columnas permitidas, sin `DELETE`/`TRUNCATE`/`CREATE`; `reference_reader`
   solo `SELECT` en las 33 tablas/vistas de catálogo y sin escrituras; `PUBLIC`/`anon`/
   `authenticated` sin privilegios de tabla.
-- **Consultas representativas:** 10/10 PASS contra la API real sobre `gi-dev`, conectada como
-  `reference_loader` (la contraseña de `reference_reader` no está disponible localmente).
-- **Pendiente real:** prueba de la API conectada como `reference_reader` **BLOQUEADA** por
-  falta de su credencial vigente fuera del repositorio; no se cambió ninguna contraseña ni
-  privilegio. Se necesita la contraseña/connection string de `reference_reader` por el canal
-  privado o ejecutar la prueba donde esté disponible. Detalle y evidencia en
-  `acceptance/subdivisions/gi-dev/README.md`.
+- **Consultas representativas iniciales:** 10/10 PASS contra la API real sobre `gi-dev`,
+  conectada como `reference_loader` antes de disponer de la credencial de `reference_reader`.
+- **Cierre con `reference_reader`:** previa verificación de ausencia de conexiones activas y de
+  consumidores conocidos, con autorización humana se configuró una contraseña única y robusta
+  en `gi-dev` (guardada fuera del repositorio en `~/.gi/gi-dev/reference-reader.json`, ACL del
+  usuario; sin secreto en evidencia). No cambiaron atributos/permisos ni otros roles.
+  - API real conectada como `reference_reader`: **10/10 PASS** y `POST /v1/subdivisions` 405.
+  - Intentos directos de `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE`, `UPDATE` de snapshot y
+    `DELETE` de cobertura: **6/6 rechazados** con SQLSTATE `42501`; huellas de las 6 tablas
+    idénticas antes/después.
+  - Evidencia en `acceptance/subdivisions/gi-dev/evidence/` (`10`–`14`); detalle en
+    `acceptance/subdivisions/gi-dev/README.md`.
+- **Pendiente de integración:** revisar e integrar la rama de evidencias
+  `feature/refe-11-gi-dev-evidence` en `develop`; no se tocó `0007`, otros entornos ni roles.
 
 ## Decisiones y arquitectura registradas
 

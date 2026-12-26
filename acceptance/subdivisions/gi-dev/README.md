@@ -38,21 +38,32 @@ secretos permanecen fuera del repositorio.
   idénticas antes/después.
 - API real sobre `gi-dev`: 10/10 consultas representativas PASS (listado 2767, AR `complete`,
   PR `not_applicable`, búsqueda `cordoba` con homónimos AR-X/ES-CO, detalle `es`, fallback
-  `fr → en`, `resolve ar-b`, cobertura histórica, 404 y 405). Esa corrida usó `reference_loader`
-  como usuario de conexión porque la contraseña de `reference_reader` no está disponible localmente.
+  `fr → en`, `resolve ar-b`, cobertura histórica, 404 y 405). La corrida inicial usó
+  `reference_loader` como usuario de conexión porque la contraseña de `reference_reader` no
+  estaba disponible localmente; luego se repitió conectada como `reference_reader`.
 
-## Bloqueo para la prueba con `reference_reader`
+## Prueba con `reference_reader` (completada)
 
-`reference_reader` está configurado correctamente (rol `LOGIN` sin privilegios elevados ni
-membresías, `USAGE` en `reference`, `SELECT` en las 33 tablas/vistas de catálogo y ningún permiso
-de escritura; `alembic_version` sin acceso). Sin embargo, **no hay credencial local de
-`reference_reader`** (contraseña o connection string fuera del repositorio) y no se cambió ni se
-supo ninguna contraseña.
+`reference_reader` está configurado como rol `LOGIN` sin privilegios elevados ni membresías,
+`USAGE` en `reference`, `SELECT` en las 33 tablas/vistas de catálogo y ningún permiso de
+escritura (`alembic_version` sin acceso). Antes de cambiar su credencial se verificó que no
+hubiera conexiones activas de `reference_reader` ni consumidores conocidos usando esa contraseña
+para `gi-dev` (el servicio local de `gi-design-system` usa su propio contenedor y su propia
+contraseña).
 
-- **Estado:** prueba de la API conectada como `reference_reader` **BLOQUEADA / PENDIENTE**.
-- **Dato o acción necesaria:** aportar la contraseña vigente de `reference_reader` por el canal
-  privado fuera del repositorio (o ejecutar la prueba en el entorno donde esté disponible) para
-  repetir las consultas representativas con ese usuario.
+Con autorización explícita del responsable se generó una contraseña única y robusta, se guardó
+fuera del repositorio en `C:\Users\jlbel\.gi\gi-dev\reference-reader.json` (ACL solo del usuario,
+sin secreto en evidencia) y se ejecutó `ALTER ROLE reference_reader PASSWORD` en `gi-dev`. No se
+modificaron atributos, permisos ni otros roles, y la migración permaneció en `0006`.
+
+- **API real conectada como `reference_reader`:** 10/10 consultas representativas PASS y
+  `POST /v1/subdivisions` → 405 (`11-reader-api-queries.json`).
+- **Solo lectura:** los intentos directos como `reference_reader` de `INSERT`, `UPDATE`,
+  `DELETE`, `CREATE TABLE`, `UPDATE subdivision_snapshot` y `DELETE subdivision_coverage` fueron
+  rechazados con `InsufficientPrivilege` / SQLSTATE `42501`; huellas de las 6 tablas idénticas
+  antes/después (`12-reader-write-denied.json`).
+- **Auditoría de la rotación:** condiciones previas, alcance, almacenamiento y resultado en
+  `13-reader-rotation-audit.json`; salida del servidor de prueba en `14-uvicorn-reader.log`.
 
 ## Evidencia
 
@@ -64,9 +75,13 @@ supo ninguna contraseña.
 - `evidence/06-uvicorn.log`: log del servidor de prueba (sin secretos).
 - `evidence/07-integrity-permissions.json`: integridad del artefacto, constraints, triggers y
   privilegios.
-- `evidence/08-manifest-sha256.txt`: SHA-256 de todos los archivos de evidencia.
+- `evidence/08-manifest-sha256.txt`: SHA-256 de los archivos de evidencia.
 - `evidence/09-reader-config.json`: configuración y privilegios verificados de `reference_reader`.
-- `evidence/10-reader-api-status.json`: estado del bloqueo y dato necesario.
+- `evidence/10-reader-api-status.json`: estado final de la verificación (completada).
+- `evidence/11-reader-api-queries.json`: 10 consultas API reales conectadas como `reference_reader`.
+- `evidence/12-reader-write-denied.json`: intentos de escritura rechazados y estado invariante.
+- `evidence/13-reader-rotation-audit.json`: auditoría previa y alcance de la rotación autorizada.
+- `evidence/14-uvicorn-reader.log`: log del servidor de prueba con `reference_reader`.
 
 Los archivos de `evidence/` se preservan con bytes exactos (`-text` en `.gitattributes`).
 
@@ -74,4 +89,6 @@ Los archivos de `evidence/` se preservan con bytes exactos (`-text` en `.gitattr
 
 - No se aplicó la migración `0007` de Time Zones.
 - No se tocaron otros proyectos, entornos, tags ni releases.
-- No se cambiaron contraseñas ni privilegios para sortear el bloqueo de `reference_reader`.
+- No se modificaron `reference_loader`, otros usuarios ni otros entornos; la contraseña nueva
+  quedó solo en el almacén privado fuera del repositorio y nunca en la evidencia.
+- No se exportó ni se cambió la contraseña de `reference_loader`.

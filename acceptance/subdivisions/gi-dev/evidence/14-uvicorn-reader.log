@@ -1,0 +1,15 @@
+INFO:     Started server process [37996]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:61086 (Press CTRL+C to quit)
+INFO:     127.0.0.1:65084 - "GET /v1/subdivisions?limit=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60935 - "GET /v1/subdivisions?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54843 - "GET /v1/subdivisions?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61106 - "GET /v1/subdivisions?country_id=1aa63cb7-a931-4f91-9100-e7adc3d624ab HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63713 - "GET /v1/subdivisions?q=cordoba&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50164 - "GET /v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=7d74e7f4-4dd7-4a85-a540-09d2393b9a91 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50762 - "GET /v1/subdivisions/9546db67-bffd-539a-8762-a4f40acb49e4?locale_id=b8756f67-cbc0-4499-b3b6-453605c505b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55906 - "GET /v1/subdivisions/resolve?code=ar-b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53941 - "GET /v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56233 - "GET /v1/subdivisions/coverage?country_id=e876a29a-fe09-42c1-80d8-8ffd6882d069&snapshot_version=2 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56234 - "POST /v1/subdivisions HTTP/1.1" 405 Method Not Allowed
