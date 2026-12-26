@@ -17,7 +17,7 @@ Registro inicial del 2026-12-07; conexión restringida verificada el 2026-12-08.
 | Proyecto Supabase | `gi-dev`, ref `gletzbwuvmwjkmoufmyj`, región `sa-east-1` |
 | Conexión | Session pooler: `aws-0-sa-east-1.pooler.supabase.com:5432`, base `postgres` |
 | Migración | `0006` aplicada (0007 de Time Zones no aplicada) |
-| Release cargado | PREP v1.0.0: Locales v2, Regions v1 (5 + 17), Countries v1 (249, con bandera), Currencies v1 (176 monedas, 262 asociaciones), Units v1 (50 unidades, 14 magnitudes) y Administrative Subdivisions v1 (2767 subdivisiones, 5534 nombres, 249 coberturas); integridad `INTEGRO` |
+| Catálogos cargados | PREP v1.0.0: Locales v2, Regions v1 (5 + 17), Countries v1 (249, con bandera), Currencies v1 (176 monedas, 262 asociaciones), Units v1 (50 unidades, 14 magnitudes); más Administrative Subdivisions v1 (2767 subdivisiones, 5534 nombres, 249 coberturas) incorporado aparte desde el índice de PREP (PR #11); integridad `INTEGRO` |
 | Cierre REFE-11 | Evidencia en `acceptance/subdivisions/gi-dev/`; contraseña de `reference_reader` configurada con autorización y guardada fuera del repositorio; API probada 10/10 con `reference_reader` y escrituras rechazadas (`42501`) |
 
 ## Qué hicimos y por qué (2026-12-07)
@@ -126,9 +126,10 @@ de Warp. Repetir la entrada en cada ejecución. No imprimir el entorno.
 ```
 
 **Catálogos del release** ([`operacion.md`](operacion.md), §13): `subdivisions` es obligatorio desde
-009, así que un release sin él (como v1.0.0, el cargado hoy) sale con código 2 y no escribe nada.
-`timezones` es opcional hasta que PREP lo publique: si falta, se avisa y aparece `OMITIDO`. Antes de
-cargar un release que incluya `subdivisions` o `timezones`, migrar la base (paso 2; `0006` y `0007`).
+009, así que un release sin él (como el tag original v1.0.0) sale con código 2 y no escribe nada.
+El snapshot de Subdivisions v1 se incorporó aparte desde el índice de PREP con PR #11 y ya está
+cargado en gi-dev; `timezones` es opcional hasta que PREP lo publique: si falta, se avisa y aparece
+`OMITIDO`. Antes de cargar un release que incluya `timezones`, migrar la base (paso 2; `0007`).
 
 Al final muestra `RESUMEN` y `RESULTADO`. Así se interpreta:
 
@@ -154,9 +155,12 @@ select
   (select max(snapshot_version) from reference.locale_snapshot)       as locales,
   (select max(snapshot_version) from reference.region_snapshot)       as regions,
   (select max(snapshot_version) from reference.country_snapshot)      as countries,
+  (select max(snapshot_version) from reference.subdivision_snapshot)  as subdivisions,
   (select max(snapshot_version) from reference.currency_snapshot)     as currencies,
   (select max(snapshot_version) from reference.unit_snapshot)         as units,
-  (select count(*) from reference.country)                            as paises;
+  (select count(*) from reference.country)                            as paises,
+  (select count(*) from reference.subdivision)                        as subdivisiones,
+  (select count(*) from reference.subdivision_coverage)              as coberturas;
 ```
 
 ## Problemas conocidos (Supabase y Warp)
@@ -190,8 +194,11 @@ Para prevenir la recurrencia, aplicar este cambio de Alembic y usar
 `REFERENCE_MIGRATION_ROLE=reference_owner` en las migraciones de gi-dev. La prueba ejecutada por José Luis sobre `541db1b` verificó nueve casos (unitarios e integración):
 `9 passed`. En PostgreSQL descartable, un login sin membresía no pudo asumir el rol; con la
 membresía pudo migrar y todos los objetos comprobados quedaron a nombre de `reference_owner`.
-La prueba no ejercitó la migración mediante el pooler de gi-dev. La ejecución contra gi-dev
-con esta nueva ruta y la revisión del cambio siguen pendientes.
+La prueba no ejercitó la migración mediante el pooler de gi-dev en ese momento; el 2026-12-26
+la ruta se ejecutó en gi-dev para aplicar `0006` desde `0005` con
+`REFERENCE_MIGRATION_ROLE=reference_owner`, y todos los objetos de `reference` quedaron con dueño
+`reference_owner` (evidencia en `acceptance/subdivisions/gi-dev/`). La revisión del cambio de
+Alembic corresponde al PR que lo introdujo.
 
 ## Actualización de PostgreSQL y restauración de prueba
 
@@ -213,7 +220,8 @@ completa de servicios, configuraciones, objetos de Storage, secretos o claves de
 
 ## Pendientes de verificación
 
-- Revisar el cambio y comprobar la nueva ruta en gi-dev cuando corresponda una migración.
+- La ruta `REFERENCE_MIGRATION_ROLE=reference_owner` ya se ejecutó en gi-dev para `0006`; `0007`
+  de Time Zones no se aplicó. No hay otra verificación pendiente de esta ruta para REFE-11.
 
 ## Antes: crear la versión nueva en PREP
 

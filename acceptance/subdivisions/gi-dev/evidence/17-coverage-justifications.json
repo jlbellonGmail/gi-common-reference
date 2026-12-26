@@ -1,0 +1,1496 @@
+[
+  {
+    "alpha2": "AD",
+    "country_id": "f158ccb7-2574-44d8-a6e4-3a497093bfb3",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 7 registros ISO 3166-2 excluidos por perfil (parish: 7)."
+  },
+  {
+    "alpha2": "AE",
+    "country_id": "56c35d1a-56fb-4345-83ab-e920f17d0c31",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (state: 7); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AF",
+    "country_id": "f4efc12b-a780-4702-81d2-2dfe6561488d",
+    "status": "complete",
+    "justification": "Perfil v1: 34 subdivisiones elegibles (province: 34); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AG",
+    "country_id": "e78cc501-ecd9-4f90-b763-df9f9552cee7",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (territory: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: parish: 6."
+  },
+  {
+    "alpha2": "AI",
+    "country_id": "16d4522b-a97c-4122-a3a2-392da0da5383",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AI."
+  },
+  {
+    "alpha2": "AL",
+    "country_id": "070f4095-cccb-4926-80dc-97e197965643",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 12 registros ISO 3166-2 excluidos por perfil (county: 12)."
+  },
+  {
+    "alpha2": "AM",
+    "country_id": "7ebc16db-e32e-4d1d-8497-5c261e51c388",
+    "status": "complete",
+    "justification": "Perfil v1: 11 subdivisiones elegibles (region: 10, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AO",
+    "country_id": "6e53ec50-5977-4713-a6c2-5005a4d5933b",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (province: 18); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AQ",
+    "country_id": "10bcbc00-ac6e-48d1-91da-f0cdcc223f75",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AQ."
+  },
+  {
+    "alpha2": "AR",
+    "country_id": "e876a29a-fe09-42c1-80d8-8ffd6882d069",
+    "status": "complete",
+    "justification": "Perfil v1: 24 subdivisiones elegibles (autonomous_city: 1, province: 23); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AS",
+    "country_id": "f1a933a3-e4a1-4de9-82d4-c12604371208",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AS."
+  },
+  {
+    "alpha2": "AT",
+    "country_id": "b7216dea-4b2e-4c87-a45e-d6cf2b0845c3",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (state: 9); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AU",
+    "country_id": "b3fdf23b-136c-4dfa-b2da-81d4b614c27d",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (state: 6, territory: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "AW",
+    "country_id": "4ca33451-e682-4e7f-9804-29d4d0120ce7",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AW."
+  },
+  {
+    "alpha2": "AX",
+    "country_id": "f8885043-3971-474c-871c-92c5765dde9b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para AX."
+  },
+  {
+    "alpha2": "AZ",
+    "country_id": "602834d2-97be-4bd1-8dd4-80df1e349c91",
+    "status": "complete",
+    "justification": "Perfil v1: 11 subdivisiones elegibles (autonomous_region: 1, special_municipality: 10); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 66, municipality: 1."
+  },
+  {
+    "alpha2": "BA",
+    "country_id": "6346b8d4-eeb3-4723-8801-dedcd470f70e",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (administrative_region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BB",
+    "country_id": "ef05b5da-3612-4056-8613-2826c9f48e53",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 11 registros ISO 3166-2 excluidos por perfil (parish: 11)."
+  },
+  {
+    "alpha2": "BD",
+    "country_id": "4bd04a5c-f0e7-4891-9dfe-09e5b368e8a2",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (administrative_region: 8); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 64."
+  },
+  {
+    "alpha2": "BE",
+    "country_id": "a798ded1-6505-4f4b-883e-99d70bd2dbc2",
+    "status": "complete",
+    "justification": "Perfil v1: 13 subdivisiones elegibles (province: 10, region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BF",
+    "country_id": "a6c7dadd-ed2d-4c91-a186-cda3dc9510df",
+    "status": "complete",
+    "justification": "Perfil v1: 58 subdivisiones elegibles (province: 45, region: 13); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BG",
+    "country_id": "a6cfbee5-0db9-4fd6-ae38-7bc469c8e46e",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 28 registros ISO 3166-2 excluidos por perfil (district: 28)."
+  },
+  {
+    "alpha2": "BH",
+    "country_id": "0a211410-3fc9-4723-866c-459edaeef817",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (administrative_region: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BI",
+    "country_id": "f6deceeb-0748-4311-b844-f8feed981986",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (province: 18); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BJ",
+    "country_id": "d9a95edc-82ed-4380-8b62-71d6db30e51c",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 12 registros ISO 3166-2 excluidos por perfil (department: 12)."
+  },
+  {
+    "alpha2": "BL",
+    "country_id": "23555114-5acf-43fc-8577-37983fd3e6b3",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para BL."
+  },
+  {
+    "alpha2": "BM",
+    "country_id": "8d01b826-748b-4e24-966e-19b0deaa2bc9",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para BM."
+  },
+  {
+    "alpha2": "BN",
+    "country_id": "3fda2f38-368b-4651-bb3c-6630c4f7f965",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 4 registros ISO 3166-2 excluidos por perfil (district: 4)."
+  },
+  {
+    "alpha2": "BO",
+    "country_id": "415be0ed-7065-45e1-9090-042c5866a7d1",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 9 registros ISO 3166-2 excluidos por perfil (department: 9)."
+  },
+  {
+    "alpha2": "BQ",
+    "country_id": "e21b12dd-8d9d-4b3f-af26-f9235ee112e1",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (special_municipality: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BR",
+    "country_id": "01ebacee-43f3-4598-8a80-427f166c5ec7",
+    "status": "complete",
+    "justification": "Perfil v1: 27 subdivisiones elegibles (federal_district: 1, state: 26); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BS",
+    "country_id": "35c2a3a8-b60a-4b37-a83d-15be284bece8",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 32 registros ISO 3166-2 excluidos por perfil (district: 31, not_admitted: 1)."
+  },
+  {
+    "alpha2": "BT",
+    "country_id": "5ecde431-a9de-415c-a148-61637049405a",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 20 registros ISO 3166-2 excluidos por perfil (district: 20)."
+  },
+  {
+    "alpha2": "BV",
+    "country_id": "ed1f216b-6913-4a47-9ec1-426aa755bc81",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para BV."
+  },
+  {
+    "alpha2": "BW",
+    "country_id": "846238c7-c230-49da-8e11-42c84eba0ed5",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 10, locality: 4."
+  },
+  {
+    "alpha2": "BY",
+    "country_id": "c7e23da4-14f8-4d95-8855-42e6f8f75292",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (administrative_region: 6, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "BZ",
+    "country_id": "c0d263f8-524a-4052-8b39-332b39926d04",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 6 registros ISO 3166-2 excluidos por perfil (district: 6)."
+  },
+  {
+    "alpha2": "CA",
+    "country_id": "c3a0b8fd-99af-4166-9c00-203348a02de0",
+    "status": "complete",
+    "justification": "Perfil v1: 13 subdivisiones elegibles (province: 10, territory: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CC",
+    "country_id": "d8a33fe3-7b8b-48e3-823a-69c739f596d3",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para CC."
+  },
+  {
+    "alpha2": "CD",
+    "country_id": "a8ef0671-c930-4002-9ce9-22165f6412be",
+    "status": "complete",
+    "justification": "Perfil v1: 26 subdivisiones elegibles (province: 25, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CF",
+    "country_id": "ec097481-38ee-4ae9-966b-e7b6e7f6b653",
+    "status": "complete",
+    "justification": "Perfil v1: 17 subdivisiones elegibles (prefecture: 16, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CG",
+    "country_id": "15455755-c08b-4e59-81e7-371978656304",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 12 registros ISO 3166-2 excluidos por perfil (department: 12)."
+  },
+  {
+    "alpha2": "CH",
+    "country_id": "172d2408-1560-48a2-aeb3-271a2ef01054",
+    "status": "complete",
+    "justification": "Perfil v1: 26 subdivisiones elegibles (canton: 26); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CI",
+    "country_id": "bd1ccbcc-b1af-49dd-b5fc-8f276f30433d",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (autonomous_region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 12."
+  },
+  {
+    "alpha2": "CK",
+    "country_id": "e864d794-f2c5-42f2-9e15-2fac9ba9177b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para CK."
+  },
+  {
+    "alpha2": "CL",
+    "country_id": "afa97950-13d4-4406-8c75-7586f1f789d6",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (region: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CM",
+    "country_id": "6524d467-e189-48bc-a6f6-c8fbbbb57856",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (region: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CN",
+    "country_id": "342437bf-07c7-47d1-8297-717daedea708",
+    "status": "complete",
+    "justification": "Perfil v1: 34 subdivisiones elegibles (administrative_region: 2, autonomous_region: 5, province: 23, special_municipality: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CO",
+    "country_id": "adb59788-8cf6-4fc7-95e3-9887addbeb2e",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (federal_district: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: department: 32."
+  },
+  {
+    "alpha2": "CR",
+    "country_id": "0f425215-e9f6-4335-8d48-87022b715888",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (province: 7); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CU",
+    "country_id": "9c1cf435-f71d-4158-8861-5ee35d6d9ac0",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (province: 15, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "CV",
+    "country_id": "4556b7f1-9ce6-4929-94d0-26a3d31c387a",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: municipality: 22."
+  },
+  {
+    "alpha2": "CW",
+    "country_id": "4a875d68-3e0d-4e70-9d9d-a99f56a5b621",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para CW."
+  },
+  {
+    "alpha2": "CX",
+    "country_id": "4516632c-ccb2-4720-85b3-ee80da850019",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para CX."
+  },
+  {
+    "alpha2": "CY",
+    "country_id": "ba82368b-04cd-40a2-86fb-962c7e5a5822",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 6 registros ISO 3166-2 excluidos por perfil (district: 6)."
+  },
+  {
+    "alpha2": "CZ",
+    "country_id": "3ea329af-99ca-40f2-a897-fc98734e9a9d",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (region: 13, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 76."
+  },
+  {
+    "alpha2": "DE",
+    "country_id": "2778b45b-ce80-452a-a44f-142469db2d40",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (state: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "DJ",
+    "country_id": "5607b826-0b95-4397-ac14-d7d3fd8fe920",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (region: 5, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "DK",
+    "country_id": "160aa142-9bea-4142-81ee-c161b056c397",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (region: 5); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "DM",
+    "country_id": "0eb84b8b-057b-4c68-9fc8-bbc14ca3b75a",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 10 registros ISO 3166-2 excluidos por perfil (parish: 10)."
+  },
+  {
+    "alpha2": "DO",
+    "country_id": "c565d14f-c817-455e-830f-746716d9f962",
+    "status": "complete",
+    "justification": "Perfil v1: 41 subdivisiones elegibles (province: 31, region: 10); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 1."
+  },
+  {
+    "alpha2": "DZ",
+    "country_id": "fff32b41-cf83-4ffc-834d-d20785e60a88",
+    "status": "complete",
+    "justification": "Perfil v1: 58 subdivisiones elegibles (province: 58); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "EC",
+    "country_id": "c86dbe89-77b3-4172-9720-dc1eb25289ac",
+    "status": "complete",
+    "justification": "Perfil v1: 24 subdivisiones elegibles (province: 24); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "EE",
+    "country_id": "6ccbacbb-ef30-4cd8-8004-c3727fefd52b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 94 registros ISO 3166-2 excluidos por perfil (county: 15, municipality: 79)."
+  },
+  {
+    "alpha2": "EG",
+    "country_id": "c42f5c61-5d1b-441c-99d2-6a2336aebadd",
+    "status": "complete",
+    "justification": "Perfil v1: 27 subdivisiones elegibles (administrative_region: 27); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "EH",
+    "country_id": "718204e1-e9ae-47e9-a14f-15515c8e84a6",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para EH."
+  },
+  {
+    "alpha2": "ER",
+    "country_id": "0d906682-8a57-47ed-a3a2-a8f3ee44eec0",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (region: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "ES",
+    "country_id": "55be7ab6-de85-4f29-a8b0-4c0fc2a8a728",
+    "status": "complete",
+    "justification": "Perfil v1: 69 subdivisiones elegibles (autonomous_city: 2, autonomous_region: 17, province: 50); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "ET",
+    "country_id": "d1d24d05-020c-4ae0-8ef8-46a6cf436967",
+    "status": "complete",
+    "justification": "Perfil v1: 13 subdivisiones elegibles (administrative_region: 2, state: 11); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "FI",
+    "country_id": "ed25b26e-b084-420c-b797-9fc566843b02",
+    "status": "complete",
+    "justification": "Perfil v1: 19 subdivisiones elegibles (region: 19); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "FJ",
+    "country_id": "c88e2657-b6f5-4f96-8adf-0fbe31076785",
+    "status": "complete",
+    "justification": "Perfil v1: 19 subdivisiones elegibles (administrative_region: 4, province: 14, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "FK",
+    "country_id": "f8c84d5f-294d-4f5f-b93f-28295d40264b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para FK."
+  },
+  {
+    "alpha2": "FM",
+    "country_id": "92b3bc0c-e597-40c7-bcea-1d7f192bae77",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (state: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "FO",
+    "country_id": "e1ef2fa4-e16b-44d9-b4fe-44eadfe0c96f",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para FO."
+  },
+  {
+    "alpha2": "FR",
+    "country_id": "ad243753-ac6b-4db5-a9e2-966bfb722f5b",
+    "status": "complete",
+    "justification": "Perfil v1: 26 subdivisiones elegibles (administrative_region: 4, region: 12, territory: 10); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: department: 98."
+  },
+  {
+    "alpha2": "GA",
+    "country_id": "0bf26c5a-0aeb-400a-b0cc-52be2d4165e8",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (province: 9); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GB",
+    "country_id": "ab139e24-67c3-4a25-8c62-46bdb6e00367",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (province: 1, region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: borough: 32, county: 25, district: 47, municipality: 113."
+  },
+  {
+    "alpha2": "GD",
+    "country_id": "b73d99a8-d65a-4663-a43b-879a6a42eff6",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: parish: 6."
+  },
+  {
+    "alpha2": "GE",
+    "country_id": "73918351-9940-4c2b-9a43-29ee1cdd16b1",
+    "status": "complete",
+    "justification": "Perfil v1: 12 subdivisiones elegibles (autonomous_region: 2, region: 9, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GF",
+    "country_id": "7aee010d-5cdc-4258-bb9a-76099d3f04f5",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GF."
+  },
+  {
+    "alpha2": "GG",
+    "country_id": "928f7a60-8257-4d65-a340-9e7a9f3bcb09",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GG."
+  },
+  {
+    "alpha2": "GH",
+    "country_id": "bdebad84-83e6-41b1-9e7e-70e4b993d945",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (region: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GI",
+    "country_id": "a156f81f-1eee-49a1-8ddb-3082a6b23bdd",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GI."
+  },
+  {
+    "alpha2": "GL",
+    "country_id": "13353916-056e-4b95-9fa3-1807e2d8915c",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 5 registros ISO 3166-2 excluidos por perfil (municipality: 5)."
+  },
+  {
+    "alpha2": "GM",
+    "country_id": "330262e2-337a-4926-8ad2-0aaa84f43640",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (administrative_region: 5, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GN",
+    "country_id": "7a18d23f-7735-447e-880a-5777ba17b9fd",
+    "status": "complete",
+    "justification": "Perfil v1: 41 subdivisiones elegibles (administrative_region: 8, prefecture: 33); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GP",
+    "country_id": "e4983e0a-f7e3-44aa-9980-7f69cd8e4954",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GP."
+  },
+  {
+    "alpha2": "GQ",
+    "country_id": "5f83066d-3747-4a89-b3a4-53c120c52d0d",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (province: 8, region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GR",
+    "country_id": "bf910f7f-44b8-4204-972f-93b9b6913e83",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (administrative_region: 13, autonomous_region: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GS",
+    "country_id": "007360dc-eb73-4f26-9ccb-2d25bb90e9b1",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GS."
+  },
+  {
+    "alpha2": "GT",
+    "country_id": "44d99de8-d686-4fd2-afb1-2754ba651c58",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 22 registros ISO 3166-2 excluidos por perfil (department: 22)."
+  },
+  {
+    "alpha2": "GU",
+    "country_id": "290e890c-aa0b-466a-ae9a-650d8bd91642",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para GU."
+  },
+  {
+    "alpha2": "GW",
+    "country_id": "f6048c63-d213-4b13-b1af-217a5c4866de",
+    "status": "complete",
+    "justification": "Perfil v1: 12 subdivisiones elegibles (autonomous_city: 1, province: 3, region: 8); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "GY",
+    "country_id": "162fd9a8-c80d-4ceb-8e39-916b987e31f8",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (region: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "HK",
+    "country_id": "9406b2c7-4468-4839-b763-7e0fc58ab427",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para HK."
+  },
+  {
+    "alpha2": "HM",
+    "country_id": "1675736c-4a5b-4a59-9570-d97151e759f6",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para HM."
+  },
+  {
+    "alpha2": "HN",
+    "country_id": "052d1e35-d1b8-448b-8714-fe73bccd4e90",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 18 registros ISO 3166-2 excluidos por perfil (department: 18)."
+  },
+  {
+    "alpha2": "HR",
+    "country_id": "e7c83376-ad7c-44f5-9793-24c7d7987497",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 20."
+  },
+  {
+    "alpha2": "HT",
+    "country_id": "883641c8-6ff8-479d-b1e3-e95b449a83c0",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 10 registros ISO 3166-2 excluidos por perfil (department: 10)."
+  },
+  {
+    "alpha2": "HU",
+    "country_id": "8a10a157-c294-4aaa-970c-6a97c102684a",
+    "status": "complete",
+    "justification": "Perfil v1: 24 subdivisiones elegibles (special_municipality: 24); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 19."
+  },
+  {
+    "alpha2": "ID",
+    "country_id": "e986f0d4-d0a5-4a25-8bb4-bcfec2a6cf1d",
+    "status": "complete",
+    "justification": "Perfil v1: 38 subdivisiones elegibles (federal_district: 1, province: 36, region: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: not_admitted: 7."
+  },
+  {
+    "alpha2": "IE",
+    "country_id": "c851760d-6c09-4dab-b6fb-3d2ff956958d",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (province: 4); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 26."
+  },
+  {
+    "alpha2": "IL",
+    "country_id": "77aad649-6a25-4c83-8de2-8b2b5622a0a8",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 6 registros ISO 3166-2 excluidos por perfil (district: 6)."
+  },
+  {
+    "alpha2": "IM",
+    "country_id": "d5105cb7-e278-4c87-918d-416959d6d851",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para IM."
+  },
+  {
+    "alpha2": "IN",
+    "country_id": "b924a8e4-5151-4fdb-bea6-515259993823",
+    "status": "complete",
+    "justification": "Perfil v1: 36 subdivisiones elegibles (state: 28, territory: 8); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "IO",
+    "country_id": "0816cef5-282b-414a-b8c3-dd0534088a6d",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para IO."
+  },
+  {
+    "alpha2": "IQ",
+    "country_id": "f66b0b4f-7d27-4d07-89d0-83d8cae92000",
+    "status": "complete",
+    "justification": "Perfil v1: 19 subdivisiones elegibles (administrative_region: 18, region: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "IR",
+    "country_id": "05d95f72-7b17-4dad-b6e6-e904152164b4",
+    "status": "complete",
+    "justification": "Perfil v1: 31 subdivisiones elegibles (province: 31); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "IS",
+    "country_id": "a62c02dc-a373-49a6-9646-d48737aa2a49",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (region: 8); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: municipality: 64."
+  },
+  {
+    "alpha2": "IT",
+    "country_id": "1fcb446f-62df-43b5-b316-e1655a06b1c6",
+    "status": "complete",
+    "justification": "Perfil v1: 126 subdivisiones elegibles (autonomous_region: 5, province: 106, region: 15); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "JE",
+    "country_id": "22fa31a9-07bf-4241-803f-d4618fef57c2",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para JE."
+  },
+  {
+    "alpha2": "JM",
+    "country_id": "c1c5120f-96ff-4a3b-9496-b5622f9c2d27",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 14 registros ISO 3166-2 excluidos por perfil (parish: 14)."
+  },
+  {
+    "alpha2": "JO",
+    "country_id": "be3dd392-ac59-454d-99e2-bcb541ae5542",
+    "status": "complete",
+    "justification": "Perfil v1: 12 subdivisiones elegibles (administrative_region: 12); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "JP",
+    "country_id": "15c0e62d-da6c-42f0-80dc-2684b2abca2d",
+    "status": "complete",
+    "justification": "Perfil v1: 47 subdivisiones elegibles (prefecture: 47); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KE",
+    "country_id": "f9e93024-e81c-42ae-b274-9315a0cabd34",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 47 registros ISO 3166-2 excluidos por perfil (county: 47)."
+  },
+  {
+    "alpha2": "KG",
+    "country_id": "829fb764-9b1e-47b6-b4bc-dbcaccb30e36",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (region: 7, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KH",
+    "country_id": "be47c68a-2e2e-4e1e-b3f4-6198f047a7ea",
+    "status": "complete",
+    "justification": "Perfil v1: 25 subdivisiones elegibles (province: 24, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KI",
+    "country_id": "0f6a2e21-84d7-41ab-bbdd-2613129ee31d",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (administrative_region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KM",
+    "country_id": "332acb7e-af11-4c37-928a-9cb3102d1543",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (autonomous_region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KN",
+    "country_id": "2b78b8c3-fe29-449c-9164-207a26bb03ea",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (state: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: parish: 14."
+  },
+  {
+    "alpha2": "KP",
+    "country_id": "ff2b4bca-e3cc-44da-9021-c6e4bb782768",
+    "status": "complete",
+    "justification": "Perfil v1: 13 subdivisiones elegibles (province: 11, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KR",
+    "country_id": "56a705fb-2029-4067-adb0-954036265d8a",
+    "status": "complete",
+    "justification": "Perfil v1: 17 subdivisiones elegibles (autonomous_city: 1, province: 15, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KW",
+    "country_id": "38b751ef-d0dd-4302-a10a-9f62c75c0abe",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (administrative_region: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "KY",
+    "country_id": "8c9b4530-c22e-4e9e-863c-8607cf4f6b05",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para KY."
+  },
+  {
+    "alpha2": "KZ",
+    "country_id": "82241d18-6552-47ce-aaff-7204fc310661",
+    "status": "complete",
+    "justification": "Perfil v1: 20 subdivisiones elegibles (region: 17, special_municipality: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "LA",
+    "country_id": "296ad364-00bc-47d3-b0ac-9203fd626014",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (prefecture: 1, province: 17); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "LB",
+    "country_id": "cc11c77a-769a-40a0-8d74-e4d56ac957df",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (administrative_region: 8); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "LC",
+    "country_id": "8ba15ca9-085a-44a6-806e-1bcd3e37901b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 10 registros ISO 3166-2 excluidos por perfil (district: 10)."
+  },
+  {
+    "alpha2": "LI",
+    "country_id": "b0137fea-8e01-4ee4-869d-e00e08b57ef3",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 11 registros ISO 3166-2 excluidos por perfil (commune: 11)."
+  },
+  {
+    "alpha2": "LK",
+    "country_id": "fe7d97cd-9321-4161-b263-928cdb061895",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (province: 9); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 25."
+  },
+  {
+    "alpha2": "LR",
+    "country_id": "24271ced-168c-49dc-a4cb-db5b29400a8b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 15 registros ISO 3166-2 excluidos por perfil (county: 15)."
+  },
+  {
+    "alpha2": "LS",
+    "country_id": "50c80649-df0f-45d1-8046-cb5201324285",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 10 registros ISO 3166-2 excluidos por perfil (district: 10)."
+  },
+  {
+    "alpha2": "LT",
+    "country_id": "25420397-792d-4e74-ae04-129b6ec40df7",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 70 registros ISO 3166-2 excluidos por perfil (county: 10, municipality: 60)."
+  },
+  {
+    "alpha2": "LU",
+    "country_id": "483645cf-74c2-4417-97a9-5d6380aba044",
+    "status": "complete",
+    "justification": "Perfil v1: 12 subdivisiones elegibles (canton: 12); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "LV",
+    "country_id": "d0066ea5-c6d6-4a2c-962b-b7de36b85880",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (special_municipality: 7); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: municipality: 36."
+  },
+  {
+    "alpha2": "LY",
+    "country_id": "ee2e79e2-02f3-45a4-a583-384b92d70eec",
+    "status": "complete",
+    "justification": "Perfil v1: 22 subdivisiones elegibles (administrative_region: 22); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MA",
+    "country_id": "747d3f81-7cb8-4f93-889c-3ad838e288b1",
+    "status": "complete",
+    "justification": "Perfil v1: 87 subdivisiones elegibles (prefecture: 13, province: 62, region: 12); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MC",
+    "country_id": "1c411744-9dfa-4f61-a2db-adb01a44c3bd",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 17 registros ISO 3166-2 excluidos por perfil (locality: 17)."
+  },
+  {
+    "alpha2": "MD",
+    "country_id": "4c3f2f9f-3b8c-4995-abf6-5c0f2c2a0cb4",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (administrative_region: 1, autonomous_region: 1, special_municipality: 3); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 32."
+  },
+  {
+    "alpha2": "ME",
+    "country_id": "b25b0ddc-2f6a-46b2-991c-9e30fd484c99",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 25 registros ISO 3166-2 excluidos por perfil (municipality: 25)."
+  },
+  {
+    "alpha2": "MF",
+    "country_id": "b6dcf9c1-d682-448a-9d5e-9b722593c6a8",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para MF."
+  },
+  {
+    "alpha2": "MG",
+    "country_id": "7cb395d0-1fda-4f5f-84bd-c48cff3c2bdd",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (province: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MH",
+    "country_id": "2a463712-f28e-49f3-8329-4522f4c6820c",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 26 registros ISO 3166-2 excluidos por perfil (municipality: 24, not_admitted: 2)."
+  },
+  {
+    "alpha2": "MK",
+    "country_id": "f8d0cf61-536e-47bf-930e-f3ba0a44cfac",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 80 registros ISO 3166-2 excluidos por perfil (municipality: 80)."
+  },
+  {
+    "alpha2": "ML",
+    "country_id": "c96cce16-6763-4265-a0cd-08d1e00117c7",
+    "status": "complete",
+    "justification": "Perfil v1: 11 subdivisiones elegibles (federal_district: 1, region: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MM",
+    "country_id": "567cf3b0-4dc9-425e-ba4d-c9f9a0d75bcf",
+    "status": "complete",
+    "justification": "Perfil v1: 15 subdivisiones elegibles (region: 7, state: 7, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MN",
+    "country_id": "07be4728-41f1-4909-960d-0874cf338994",
+    "status": "complete",
+    "justification": "Perfil v1: 22 subdivisiones elegibles (province: 21, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MO",
+    "country_id": "01ea559b-7842-4ddc-9f05-c391e5424e84",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para MO."
+  },
+  {
+    "alpha2": "MP",
+    "country_id": "a2d4e0de-0c7b-4ef2-b243-920ebffa90f7",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para MP."
+  },
+  {
+    "alpha2": "MQ",
+    "country_id": "0af74353-041a-4818-a04f-dda993d17a8a",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para MQ."
+  },
+  {
+    "alpha2": "MR",
+    "country_id": "ae5a3c4a-7bc4-4689-b8a8-353149357892",
+    "status": "complete",
+    "justification": "Perfil v1: 15 subdivisiones elegibles (region: 15); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MS",
+    "country_id": "c76b3f0b-4577-4828-81b8-59247069feee",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para MS."
+  },
+  {
+    "alpha2": "MT",
+    "country_id": "b4fe43d6-d0fb-41d9-b700-4469baa48c65",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 68 registros ISO 3166-2 excluidos por perfil (municipality: 68)."
+  },
+  {
+    "alpha2": "MU",
+    "country_id": "5090dc6b-bafb-491b-a294-4999d0e1f27e",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (territory: 3); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 9."
+  },
+  {
+    "alpha2": "MV",
+    "country_id": "ba00573a-8bf0-418b-a0cd-97a91e9460e9",
+    "status": "complete",
+    "justification": "Perfil v1: 21 subdivisiones elegibles (administrative_region: 19, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MW",
+    "country_id": "22c92e5a-2b76-4c0d-ac02-ba3015423b8b",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 28."
+  },
+  {
+    "alpha2": "MX",
+    "country_id": "451c3f2b-6ec0-4e1a-a4d7-46e6216758a1",
+    "status": "complete",
+    "justification": "Perfil v1: 32 subdivisiones elegibles (federal_district: 1, state: 31); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MY",
+    "country_id": "a454284b-d72f-49d6-a67a-62f28b4b5e03",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (state: 13, territory: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "MZ",
+    "country_id": "eaea2c82-14d9-4a8f-ae68-93e4d877a508",
+    "status": "complete",
+    "justification": "Perfil v1: 11 subdivisiones elegibles (province: 10, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NA",
+    "country_id": "1eff3faf-97db-451e-8f3f-2e25bf89cf18",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (region: 14); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NC",
+    "country_id": "5c180c21-4c4b-45db-8cb3-8b9fc5a930c5",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para NC."
+  },
+  {
+    "alpha2": "NE",
+    "country_id": "f221895f-9d7b-4b53-8b4b-433f4acd9005",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (region: 7, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NF",
+    "country_id": "ee57431a-4255-4822-b1d8-08362c0a687e",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para NF."
+  },
+  {
+    "alpha2": "NG",
+    "country_id": "b5259b02-a265-4967-8d82-31d119cbf937",
+    "status": "complete",
+    "justification": "Perfil v1: 37 subdivisiones elegibles (state: 36, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NI",
+    "country_id": "be1bb892-81ff-4533-88c1-e8a9eed87926",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (autonomous_region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: department: 15."
+  },
+  {
+    "alpha2": "NL",
+    "country_id": "6e9882ec-a4e4-4cb5-8b79-dc3a55c52cbe",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (province: 12, region: 3, special_municipality: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NO",
+    "country_id": "53b3841d-479d-4231-bf77-c13490e8a044",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 11."
+  },
+  {
+    "alpha2": "NP",
+    "country_id": "849b4f59-c30e-4e3c-97d9-13cac6e32ea2",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (province: 7); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "NR",
+    "country_id": "d7f9d93f-c5c0-42e4-ab6d-7986b4fffabf",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 14 registros ISO 3166-2 excluidos por perfil (district: 14)."
+  },
+  {
+    "alpha2": "NU",
+    "country_id": "5fd6a021-65c8-45ae-b993-c0dbe838d119",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para NU."
+  },
+  {
+    "alpha2": "NZ",
+    "country_id": "928e5666-fb68-4b5a-b032-351aa26f745a",
+    "status": "complete",
+    "justification": "Perfil v1: 17 subdivisiones elegibles (region: 16, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "OM",
+    "country_id": "248f9524-85ea-4306-9a7a-5733ae7ba98c",
+    "status": "complete",
+    "justification": "Perfil v1: 11 subdivisiones elegibles (administrative_region: 11); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PA",
+    "country_id": "7bec62f9-a71a-4146-84c9-abc79182098d",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (province: 10, region: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PE",
+    "country_id": "615eb8d0-72dc-4f54-8626-5e624a44cc94",
+    "status": "complete",
+    "justification": "Perfil v1: 26 subdivisiones elegibles (region: 25, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PF",
+    "country_id": "f87f0cc8-a553-4c7c-ade4-363d7623e422",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PF."
+  },
+  {
+    "alpha2": "PG",
+    "country_id": "853291bf-696e-4434-9824-8468f8780cd8",
+    "status": "complete",
+    "justification": "Perfil v1: 22 subdivisiones elegibles (autonomous_region: 1, federal_district: 1, province: 20); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PH",
+    "country_id": "6179bd1a-4a21-485a-a304-a8ea4abd1edf",
+    "status": "complete",
+    "justification": "Perfil v1: 99 subdivisiones elegibles (province: 82, region: 17); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PK",
+    "country_id": "00bd081a-91af-45b5-a100-da11df1d7fc4",
+    "status": "complete",
+    "justification": "Perfil v1: 7 subdivisiones elegibles (federal_district: 1, province: 4, territory: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PL",
+    "country_id": "085d49e4-39c7-4745-9533-bb57b76db06a",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (province: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PM",
+    "country_id": "02ec996f-dde6-4cbb-9372-fbea86ff63dd",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PM."
+  },
+  {
+    "alpha2": "PN",
+    "country_id": "f491eb98-0a17-474e-bb30-7d0d27ff0e59",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PN."
+  },
+  {
+    "alpha2": "PR",
+    "country_id": "1aa63cb7-a931-4f91-9100-e7adc3d624ab",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para PR."
+  },
+  {
+    "alpha2": "PS",
+    "country_id": "4831f603-061f-4c6c-8d79-cfb5c792f34a",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (administrative_region: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PT",
+    "country_id": "245a1188-d6d5-4504-b6f0-f7fdd98960b9",
+    "status": "complete",
+    "justification": "Perfil v1: 2 subdivisiones elegibles (autonomous_region: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 18."
+  },
+  {
+    "alpha2": "PW",
+    "country_id": "3279f549-05be-4877-9cb6-229f94ff8815",
+    "status": "complete",
+    "justification": "Perfil v1: 16 subdivisiones elegibles (state: 16); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "PY",
+    "country_id": "a869e371-bace-4b4e-8c4f-a6831a653a4f",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (federal_district: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: department: 17."
+  },
+  {
+    "alpha2": "QA",
+    "country_id": "0fc986aa-cdcc-4788-b90e-db324afe3402",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 8 registros ISO 3166-2 excluidos por perfil (municipality: 8)."
+  },
+  {
+    "alpha2": "RE",
+    "country_id": "f0067f84-e9fa-4682-bad9-1f4cebe597fc",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para RE."
+  },
+  {
+    "alpha2": "RO",
+    "country_id": "db5e0e48-f59b-45e7-bdc6-4fe18c29685f",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: department: 41."
+  },
+  {
+    "alpha2": "RS",
+    "country_id": "48a57387-888a-44fc-b61c-bf4041bc7760",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (province: 2, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 29."
+  },
+  {
+    "alpha2": "RU",
+    "country_id": "c54a4671-916f-40e6-8364-81a453b8b80f",
+    "status": "complete",
+    "justification": "Perfil v1: 83 subdivisiones elegibles (administrative_region: 76, autonomous_city: 2, autonomous_region: 5); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "RW",
+    "country_id": "8039fc94-50ba-41fb-9553-05f792598427",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (province: 4, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SA",
+    "country_id": "f6b13952-380e-43d9-828b-64e918ad9e72",
+    "status": "complete",
+    "justification": "Perfil v1: 13 subdivisiones elegibles (region: 13); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SB",
+    "country_id": "bacf7dee-73d0-40bb-8c3a-e0de5cf3820f",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (province: 9, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SC",
+    "country_id": "89efab52-79e3-45ff-9a8a-02f592dd0762",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 27 registros ISO 3166-2 excluidos por perfil (district: 27)."
+  },
+  {
+    "alpha2": "SD",
+    "country_id": "40fbfb38-14ad-4007-9521-51ef787d988a",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (state: 18); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SE",
+    "country_id": "8b07c2b8-0dbc-4737-a860-e2662b24fea9",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 21 registros ISO 3166-2 excluidos por perfil (county: 21)."
+  },
+  {
+    "alpha2": "SG",
+    "country_id": "98968e10-5c42-425c-a640-242a20e58474",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 5 registros ISO 3166-2 excluidos por perfil (district: 5)."
+  },
+  {
+    "alpha2": "SH",
+    "country_id": "39e6a174-7eaa-4acd-8999-aee3fc165b32",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (administrative_region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SI",
+    "country_id": "1f9da0ca-5a13-4ba5-b3c0-a1c9e7e5a0ae",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 212 registros ISO 3166-2 excluidos por perfil (municipality: 212)."
+  },
+  {
+    "alpha2": "SJ",
+    "country_id": "b1e89fc0-f54b-4855-8e5e-ef0036411cc8",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para SJ."
+  },
+  {
+    "alpha2": "SK",
+    "country_id": "59c123e8-bd99-48b8-a4f1-1fae913ecbc3",
+    "status": "complete",
+    "justification": "Perfil v1: 8 subdivisiones elegibles (region: 8); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SL",
+    "country_id": "0121920d-2b85-4dcc-8425-ed33382154a7",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (administrative_region: 1, province: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SM",
+    "country_id": "abd67a73-3bd5-4d77-bac0-918665759bcc",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 9 registros ISO 3166-2 excluidos por perfil (municipality: 9)."
+  },
+  {
+    "alpha2": "SN",
+    "country_id": "44cab826-b171-471a-b920-9cf82000603a",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (region: 14); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SO",
+    "country_id": "3ffa6509-c57d-456e-875e-26309bd84c21",
+    "status": "complete",
+    "justification": "Perfil v1: 18 subdivisiones elegibles (region: 18); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SR",
+    "country_id": "431d2674-c96a-4d10-8565-24bf1f306dd7",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 10 registros ISO 3166-2 excluidos por perfil (district: 10)."
+  },
+  {
+    "alpha2": "SS",
+    "country_id": "049c10d4-2100-4862-8925-4914f0d6b38e",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (state: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "ST",
+    "country_id": "5d188fad-eb54-4817-b188-1e69b279b8f9",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (autonomous_region: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 6."
+  },
+  {
+    "alpha2": "SV",
+    "country_id": "f6c65f9c-6ea5-43d1-af37-8ed75730f915",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 14 registros ISO 3166-2 excluidos por perfil (department: 14)."
+  },
+  {
+    "alpha2": "SX",
+    "country_id": "43cbb0b6-7b8d-4b2f-84ed-b74b3eaea8bd",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para SX."
+  },
+  {
+    "alpha2": "SY",
+    "country_id": "fa4e5ebc-081b-45a8-bf32-9e19426d7565",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (province: 14); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "SZ",
+    "country_id": "72819dd6-e07e-44ff-8b66-3bc0fbb933de",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (region: 4); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TC",
+    "country_id": "4d0ad25b-ecd5-4d7a-ae04-9bfae0e23c29",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para TC."
+  },
+  {
+    "alpha2": "TD",
+    "country_id": "73e4a0ae-c4da-46bb-bc05-e90799d71a8e",
+    "status": "complete",
+    "justification": "Perfil v1: 23 subdivisiones elegibles (province: 23); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TF",
+    "country_id": "14d62586-852e-4d7e-850e-a472c430df45",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para TF."
+  },
+  {
+    "alpha2": "TG",
+    "country_id": "65a324cd-1252-4cbc-9383-05ee941a94fc",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (region: 5); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TH",
+    "country_id": "70b6e6f1-96af-4c8a-8f0d-e25f7d762b49",
+    "status": "complete",
+    "justification": "Perfil v1: 78 subdivisiones elegibles (province: 76, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TJ",
+    "country_id": "e965880f-e2b0-4b6c-93fc-f65720ef7a10",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (administrative_region: 1, autonomous_region: 1, region: 2, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TK",
+    "country_id": "70190cf9-dc24-4e6e-9e88-201d520d7c7c",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para TK."
+  },
+  {
+    "alpha2": "TL",
+    "country_id": "434a9f9c-a07e-4a9c-9055-3cdf2e8a3e68",
+    "status": "complete",
+    "justification": "Perfil v1: 1 subdivisiones elegibles (administrative_region: 1); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: municipality: 12."
+  },
+  {
+    "alpha2": "TM",
+    "country_id": "c9590e4d-e6f4-4bf1-9a08-65665d44baca",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (region: 5, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TN",
+    "country_id": "9dde2366-5c48-4228-a8d2-1f718408466a",
+    "status": "complete",
+    "justification": "Perfil v1: 24 subdivisiones elegibles (administrative_region: 24); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TO",
+    "country_id": "70d6beeb-63f0-4bb5-a571-82a2a8c88dae",
+    "status": "complete",
+    "justification": "Perfil v1: 5 subdivisiones elegibles (administrative_region: 5); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TR",
+    "country_id": "2701496b-9f4e-4bc2-8d7c-9801b9eba229",
+    "status": "complete",
+    "justification": "Perfil v1: 81 subdivisiones elegibles (province: 81); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "TT",
+    "country_id": "e5f540e2-3020-4b5c-a7ea-3bad64b2fbf2",
+    "status": "complete",
+    "justification": "Perfil v1: 12 subdivisiones elegibles (autonomous_region: 1, region: 9, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: borough: 3."
+  },
+  {
+    "alpha2": "TV",
+    "country_id": "21ac6f09-3159-4422-9caa-306be784496c",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 8 registros ISO 3166-2 excluidos por perfil (municipality: 8)."
+  },
+  {
+    "alpha2": "TW",
+    "country_id": "4d77ccb7-d263-4133-a94f-9deaa6d5962d",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (special_municipality: 6); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: county: 13, municipality: 3."
+  },
+  {
+    "alpha2": "TZ",
+    "country_id": "5ede62b9-a526-4f73-bedc-291d8c6e9de4",
+    "status": "complete",
+    "justification": "Perfil v1: 31 subdivisiones elegibles (region: 31); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "UA",
+    "country_id": "49267ea4-8730-43bb-b615-6dda4733c6d6",
+    "status": "complete",
+    "justification": "Perfil v1: 27 subdivisiones elegibles (administrative_region: 1, region: 24, special_municipality: 2); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "UG",
+    "country_id": "56f58752-e3aa-4b85-828c-8588e95e7256",
+    "status": "complete",
+    "justification": "Perfil v1: 4 subdivisiones elegibles (region: 4); cobertura íntegra de las categorías admitidas presentes en la fuente. Excluidos por perfil: district: 134, municipality: 1."
+  },
+  {
+    "alpha2": "UM",
+    "country_id": "036e8061-242a-4faf-bc18-59bc78fa9725",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (territory: 9); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "US",
+    "country_id": "e4483c14-b889-4027-9247-591437e29e16",
+    "status": "complete",
+    "justification": "Perfil v1: 57 subdivisiones elegibles (federal_district: 1, state: 50, territory: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "UY",
+    "country_id": "53c0e673-f9b0-4f72-a5be-cb3c7ef7a6fc",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 19 registros ISO 3166-2 excluidos por perfil (department: 19)."
+  },
+  {
+    "alpha2": "UZ",
+    "country_id": "9287eb6d-8e70-48cf-b4f1-2f54509fe262",
+    "status": "complete",
+    "justification": "Perfil v1: 14 subdivisiones elegibles (administrative_region: 1, region: 12, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "VA",
+    "country_id": "b0470ab6-bb04-4016-b174-ba682d484afc",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para VA."
+  },
+  {
+    "alpha2": "VC",
+    "country_id": "cec5e5fe-2b6d-4fa5-9914-d7aed49f47b4",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 6 registros ISO 3166-2 excluidos por perfil (parish: 6)."
+  },
+  {
+    "alpha2": "VE",
+    "country_id": "478719da-f38d-47d0-b727-a7159a762967",
+    "status": "complete",
+    "justification": "Perfil v1: 25 subdivisiones elegibles (federal_district: 1, state: 23, territory: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "VG",
+    "country_id": "f001f8be-9e63-4444-b05c-29fd7a03a26f",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para VG."
+  },
+  {
+    "alpha2": "VI",
+    "country_id": "5d712e6d-3cd5-48d7-ac5e-4927855557ac",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para VI."
+  },
+  {
+    "alpha2": "VN",
+    "country_id": "97045c9e-e6ae-4e9b-85ff-0685d08f9282",
+    "status": "complete",
+    "justification": "Perfil v1: 63 subdivisiones elegibles (province: 58, special_municipality: 5); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "VU",
+    "country_id": "10000584-0e45-496d-94c3-59218c378b26",
+    "status": "complete",
+    "justification": "Perfil v1: 6 subdivisiones elegibles (province: 6); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "WF",
+    "country_id": "6c124e74-aa07-4b37-86e4-acba3297579b",
+    "status": "complete",
+    "justification": "Perfil v1: 3 subdivisiones elegibles (administrative_region: 3); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "WS",
+    "country_id": "1967943c-f462-4c0b-8d90-2be04d6eb155",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; 11 registros ISO 3166-2 excluidos por perfil (district: 11)."
+  },
+  {
+    "alpha2": "YE",
+    "country_id": "8e97dda9-d27d-466f-9807-4565143020f2",
+    "status": "complete",
+    "justification": "Perfil v1: 22 subdivisiones elegibles (administrative_region: 21, special_municipality: 1); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "YT",
+    "country_id": "b496a24c-05ac-4855-9ec4-c28ea320311b",
+    "status": "not_applicable",
+    "justification": "Perfil v1: sin subdivisiones elegibles; ISO 3166-2 (iso-codes 4.20.1) no publica registros para YT."
+  },
+  {
+    "alpha2": "ZA",
+    "country_id": "e62b8b7d-0adb-4c34-a6f4-9ae3cba98a38",
+    "status": "complete",
+    "justification": "Perfil v1: 9 subdivisiones elegibles (province: 9); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "ZM",
+    "country_id": "f71724fd-555c-414a-8542-e031944f199e",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (province: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  },
+  {
+    "alpha2": "ZW",
+    "country_id": "1e167258-d656-4530-b441-81d5e5d21eeb",
+    "status": "complete",
+    "justification": "Perfil v1: 10 subdivisiones elegibles (province: 10); cobertura íntegra de las categorías admitidas presentes en la fuente."
+  }
+]

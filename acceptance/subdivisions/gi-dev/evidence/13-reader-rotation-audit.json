@@ -1,6 +1,6 @@
 {
   "task": "REFE-11 cierre gi-dev - configuracion autorizada de contrasena reference_reader",
-  "timestamp_utc": "2026-12-26T00:00:00Z",
+  "timestamp_utc": "2026-12-26T02:13:17.083112+00:00",
   "authorization": "Usuario autorizo configurar una contrasena para reference_reader en Supabase gi-dev (canal de la tarea).",
   "project": {
     "name": "gi-dev",
@@ -32,9 +32,9 @@
     "migration_version_after": "0006"
   },
   "credential_storage": {
-    "location": "C:\\Users\\jlbel\\.gi\\gi-dev\\reference-reader.json",
+    "location": "~/.gi/gi-dev/reference-reader.json",
     "outside_repository": true,
-    "acl": "solo M7\\jlbellon FullControl",
+    "acl": "solo la cuenta local del usuario (FullControl)",
     "secret_in_evidence": false
   },
   "post_change_verification": {
@@ -54,5 +54,11 @@
       "column_non_select_grants": 0,
       "public_api_grants": 0
     }
+  },
+  "phases_utc": {
+    "migration_0006_executed": "2026-12-26T00:00:51Z",
+    "snapshot_incorporated_at": "2026-12-26T00:02:06.680459+00:00",
+    "reader_password_credential_file_mtime": "2026-12-26T02:13:17.083112+00:00",
+    "reader_verification_capture": "2026-12-26T04:13:29.235006+00:00"
   }
 }

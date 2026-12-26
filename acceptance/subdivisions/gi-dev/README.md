@@ -30,17 +30,19 @@ secretos permanecen fuera del repositorio.
   0 alias, 249 coberturas (156 `complete`, 93 `not_applicable`), 0 recodificaciones; digest del
   `artifact` recalculado coincide con el aprobado.
 - Integridad: 48 constraints, 20/20 triggers habilitados, 0 huérfanos/faltantes/inconsistencias
-  de cobertura, 0 violaciones de Currency, objetos con dueño `reference_owner`.
+  de cobertura, 0 violaciones de Currency, 85 relaciones y 40 rutinas de `reference` con dueño
+  `reference_owner` (0 objetos con otro dueño). La procedencia, la secuencia de migración y las
+  dependencias (versiones, digests y conteos) están en `15-provenance-and-environment.json`.
 - Permisos: `reference_loader` con `SELECT`/`INSERT` en las 6 tablas, `UPDATE` solo de columnas
   permitidas, sin `DELETE`/`TRUNCATE`/`CREATE`; `reference_reader` solo `SELECT` (sin escritura ni
   `CREATE` sobre el schema); `PUBLIC`/`anon`/`authenticated` sin privilegios de tabla.
 - Segunda incorporación: `NO-OP snapshot_version=1 ya incorporado`; huellas de las 6 tablas
   idénticas antes/después.
-- API real sobre `gi-dev`: 10/10 consultas representativas PASS (listado 2767, AR `complete`,
-  PR `not_applicable`, búsqueda `cordoba` con homónimos AR-X/ES-CO, detalle `es`, fallback
-  `fr → en`, `resolve ar-b`, cobertura histórica, 404 y 405). La corrida inicial usó
-  `reference_loader` como usuario de conexión porque la contraseña de `reference_reader` no
-  estaba disponible localmente; luego se repitió conectada como `reference_reader`.
+- API real sobre `gi-dev`: 10/10 consultas representativas PASS en ambas conexiones (`05` y
+  `11`), con los valores observados por consulta guardados en esos archivos: listado 2767,
+  AR `complete` con 24 códigos, PR `not_applicable`, búsqueda `cordoba` con homónimos AR-X y
+  ES-CO, detalle `es`, fallback `fr → en`, `resolve ar-b`, cobertura histórica, 404 y 405. La
+  corrida inicial usó `reference_loader`; la final se conectó como `reference_reader`.
 
 ## Prueba con `reference_reader` (completada)
 
@@ -52,8 +54,8 @@ para `gi-dev` (el servicio local de `gi-design-system` usa su propio contenedor 
 contraseña).
 
 Con autorización explícita del responsable se generó una contraseña única y robusta, se guardó
-fuera del repositorio en `C:\Users\jlbel\.gi\gi-dev\reference-reader.json` (ACL solo del usuario,
-sin secreto en evidencia) y se ejecutó `ALTER ROLE reference_reader PASSWORD` en `gi-dev`. No se
+fuera del repositorio en `~/.gi/gi-dev/reference-reader.json` (ACL solo de la cuenta local, sin
+secreto en evidencia) y se ejecutó `ALTER ROLE reference_reader PASSWORD` en `gi-dev`. No se
 modificaron atributos, permisos ni otros roles, y la migración permaneció en `0006`.
 
 - **API real conectada como `reference_reader`:** 10/10 consultas representativas PASS y
@@ -71,17 +73,25 @@ modificaron atributos, permisos ni otros roles, y la migración permaneció en `
 - `evidence/02-incorporate.txt`: salida de la incorporación.
 - `evidence/03-post-incorporate.json`: conteos, cobertura, integridad y permisos consultados.
 - `evidence/04-noop.txt`: salida de la segunda incorporación.
-- `evidence/05-api-queries.json`: 10 consultas API reales y resultado.
-- `evidence/06-uvicorn.log`: log del servidor de prueba (sin secretos).
+- `evidence/05-api-queries.json`: 10 consultas API reales (rol `reference_loader`) con valores
+  observados por consulta.
+- `evidence/06-uvicorn.log`: log del servidor de prueba inicial (sin secretos).
 - `evidence/07-integrity-permissions.json`: integridad del artefacto, constraints, triggers y
   privilegios.
-- `evidence/08-manifest-sha256.txt`: SHA-256 de los archivos de evidencia.
+- `evidence/08-manifest-sha256.txt`: SHA-256 de los 17 archivos `01`–`07` y `09`–`17` (incluye
+  los dos `15-*`; el manifiesto no se incluye a sí mismo).
 - `evidence/09-reader-config.json`: configuración y privilegios verificados de `reference_reader`.
 - `evidence/10-reader-api-status.json`: estado final de la verificación (completada).
-- `evidence/11-reader-api-queries.json`: 10 consultas API reales conectadas como `reference_reader`.
+- `evidence/11-reader-api-queries.json`: 10 consultas API reales conectadas como `reference_reader`,
+  con los valores observados por consulta.
 - `evidence/12-reader-write-denied.json`: intentos de escritura rechazados y estado invariante.
-- `evidence/13-reader-rotation-audit.json`: auditoría previa y alcance de la rotación autorizada.
+- `evidence/13-reader-rotation-audit.json`: auditoría previa, fases con marcas UTC reales y
+  alcance de la rotación autorizada.
 - `evidence/14-uvicorn-reader.log`: log del servidor de prueba con `reference_reader`.
+- `evidence/15-provenance-and-environment.json`: proceso de migración, roles, dueños, dependencias
+  y fuente exacta del snapshot.
+- `evidence/16-evidence-notes.md`: instrucciones de reproducción y semántica de campos.
+- `evidence/17-coverage-justifications.json`: justificaciones completas de los 249 países.
 
 Los archivos de `evidence/` se preservan con bytes exactos (`-text` en `.gitattributes`).
 

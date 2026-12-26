@@ -1,9 +1,10 @@
 # Status 009 — Administrative Subdivisions (REFE-08)
 
 Estado vivo y verificable. El estado real sale de este archivo, `tasks.md`, git y los
-comandos citados. **No hay aceptación de producción** en esta etapa: la entrega original de
-REFERENCE validó con fixtures sintéticos y la incorporación local del snapshot mundial PREP v1
-se documenta en la sección REFE-11 (sin Supabase remoto ni release).
+comandos citados. **No hay aceptación de producción ni release** en esta etapa: la entrega
+original de REFERENCE validó con fixtures sintéticos; la incorporación del snapshot mundial
+PREP v1 se verificó localmente (REFE-11) y en Supabase `gi-dev` (sección Cierre en Supabase
+gi-dev), sin tocar producción ni otros entornos.
 
 - **Rama / worktree:** `feature/009-administrative-subdivisions` en
   `D:\proyectos\worktrees\gi-common-references\feature-009-administrative-subdivisions`
@@ -224,7 +225,9 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
   Supabase remoto.
 - **CI Linux:** el repositorio no tiene workflow CI definido; no se agregaron Windows/macOS.
   La verificación fue local con Docker en Windows (venv auxiliar del worktree).
-- **Supabase remoto / producción / privacidad / facturación:** no tocados.
+- **Producción / privacidad / facturación:** no tocados. **Supabase `gi-dev`:** la
+  incorporación real de Subdivisions y la verificación de `reference_reader` están documentadas
+  en la sección «Cierre en Supabase gi-dev»; no se tocaron otros proyectos ni entornos.
 - **`acceptance/cross-module/evidence/`:** conserva la línea base histórica de 006; la
   corrida actualizada de 6 catálogos/head 0006 está registrada en este status y en
   `acceptance/subdivisions/`.
@@ -238,7 +241,8 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
 
 ## Siguiente paso
 
-El PR #21 de la spec 009 fue mergeado en `develop` (`ebdfd19`) y la etapa PREP produjo el
-snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya incorporación real quedó verificada en
-REFE-11 (ver sección anterior). Queda la revisión humana del PR #23 de REFE-11; no se hizo
-release, tag, merge del PR a `develop` ni importación a Supabase remoto.
+El PR #21 de la spec 009 y el PR #23 de REFE-11 fueron mergeados en `develop` (`ebdfd19` y
+`9f0ddf8`), y la etapa PREP produjo el snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya
+incorporación se verificó en local y en Supabase `gi-dev` (sección Cierre en Supabase gi-dev).
+Queda revisar e integrar la rama de evidencias `feature/refe-11-gi-dev-evidence`; no se hizo
+release, tag ni importación a producción u otro entorno remoto.
