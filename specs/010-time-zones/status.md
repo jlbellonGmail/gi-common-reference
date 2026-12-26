@@ -475,7 +475,8 @@ medirlo en el despliegue de destino.
 - Cambio: spec D-1 y CA-14, `plan.md` D13, `tasks.md` T11, `entrega-prep.md`, `docs/operacion.md` y
   dos pruebas. Sin cambios de código, schema ni migración.
 - PREP (`feature/007-time-zones`) probó estas reglas con el código de Reference sobre Postgres
-  descartable: candidato de 446 zonas y 140 alias.
+  descartable: candidato de 446 zonas y 140 alias (tzdata 2026f; commit `72d38df` de PREP,
+  `acceptance/time-zones/evidence/03-results.json`; evidencia de PREP, no reproducida en Reference).
 - Validaciones y revisión de esta revisión: en `reviews.jsonl` y en el PR.
 - El motor (`tzdata`) se corrige aparte, en `fix/tzdata-2026f-runtime`.
 

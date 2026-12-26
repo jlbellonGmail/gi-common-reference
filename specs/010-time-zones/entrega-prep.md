@@ -83,7 +83,19 @@ Lista cerrada. «Destino de la fuente» es el que da la línea `Link` en la edic
 Nombres pendientes, que no se publican ni como zona ni como alias: `Africa/Timbuktu`,
 `America/Rainy_River`, `America/Virgin`, `Antarctica/South_Pole`, `Atlantic/Jan_Mayen`, `Iceland`,
 `Pacific/Yap`. Resolverlos devuelve `identifier_not_found` (404). Las zonas propias de esos lugares
-sí se publican. `America/Rainy_River` queda pendiente porque tzdata 2026f advierte que el noroeste de
+sí se publican. Destino de cada pendiente en la fuente (tzdata 2026f, `backward`):
+
+| Pendiente | Destino de la fuente |
+|---|---|
+| `Africa/Timbuktu` | `Africa/Abidjan` |
+| `America/Rainy_River` | `America/Winnipeg` |
+| `America/Virgin` | `America/Puerto_Rico` |
+| `Antarctica/South_Pole` | `Pacific/Auckland` |
+| `Atlantic/Jan_Mayen` | `Europe/Berlin` |
+| `Iceland` | `Africa/Abidjan` |
+| `Pacific/Yap` | `Pacific/Port_Moresby` |
+
+`America/Rainy_River` queda pendiente porque tzdata 2026f advierte que el noroeste de
 Ontario podría requerir cambios, y un alias publicado no puede volver a ser zona.
 
 PREP falla cerrado si, para un nombre de la lista, la fuente cambia el destino de su línea `Link`,
