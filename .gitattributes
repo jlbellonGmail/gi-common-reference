@@ -17,6 +17,7 @@ acceptance/cross-module/evidence/* -text
 
 # Evidencia de la incorporación real PREP v1 de Subdivisions (REFE-11): bytes exactos.
 acceptance/subdivisions/prep-v1/evidence/* -text
+acceptance/subdivisions/gi-dev/evidence/* -text
 
 # Artefacto vendorizado del GI Design System (spec 008, RF-9): bytes exactos, verificados contra SHA256SUMS.
 web/vendor/gi-design-system/* -text

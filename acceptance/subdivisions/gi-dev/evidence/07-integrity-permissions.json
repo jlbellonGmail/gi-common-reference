@@ -1,0 +1,72 @@
+{
+  "artifact_content_digest_computed": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+  "artifact_content_digest_stored": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+  "artifact_matches": true,
+  "constraints": 48,
+  "triggers_enabled": [
+    20,
+    20
+  ],
+  "reader_all_tables": {
+    "subdivision_snapshot": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    },
+    "subdivision": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    },
+    "subdivision_locale": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    },
+    "subdivision_alias": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    },
+    "subdivision_coverage": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    },
+    "subdivision_recoding": {
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false
+    }
+  },
+  "loader_forbidden": [
+    false,
+    false,
+    false
+  ],
+  "coverage_orphans": 0,
+  "coverage_missing_countries": 0,
+  "coverage_inconsistent": 0,
+  "name_locale_counts": [
+    [
+      "en",
+      2767
+    ],
+    [
+      "es",
+      2767
+    ]
+  ],
+  "invalid_status_validity": 0,
+  "distinct_ids_ok": [
+    2767,
+    2767,
+    2767
+  ]
+}

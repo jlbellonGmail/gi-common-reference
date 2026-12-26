@@ -1,9 +1,10 @@
 # Status 009 — Administrative Subdivisions (REFE-08)
 
 Estado vivo y verificable. El estado real sale de este archivo, `tasks.md`, git y los
-comandos citados. **No hay aceptación de producción** en esta etapa: la entrega original de
-REFERENCE validó con fixtures sintéticos y la incorporación local del snapshot mundial PREP v1
-se documenta en la sección REFE-11 (sin Supabase remoto ni release).
+comandos citados. **No hay aceptación de producción ni release** en esta etapa: la entrega
+original de REFERENCE validó con fixtures sintéticos; la incorporación del snapshot mundial
+PREP v1 se verificó localmente (REFE-11) y en Supabase `gi-dev` (sección Cierre en Supabase
+gi-dev), sin tocar producción ni otros entornos.
 
 - **Rama / worktree:** `feature/009-administrative-subdivisions` en
   `D:\proyectos\worktrees\gi-common-references\feature-009-administrative-subdivisions`
@@ -118,6 +119,40 @@ se documenta en la sección REFE-11 (sin Supabase remoto ni release).
   `develop` (sí se integró `origin/develop` en la rama); la aceptación de producción y la
   aprobación humana del PR quedan pendientes.
 
+## Cierre en Supabase gi-dev (REFE-11, 2026-12-26)
+
+- **Destino verificado:** proyecto `gi-dev` (`gletzbwuvmwjkmoufmyj`), Session pooler
+  `aws-0-sa-east-1.pooler.supabase.com:5432`, base `postgres`, PostgreSQL 17.12, TLS
+  `verify-full` con huella de CA coincidente. Sin acceso a otros proyectos.
+- **Migración:** `0005 → 0006` con `REFERENCE_MIGRATION_ROLE=reference_owner`; no se aplicó
+  `0007` (Time Zones). Objetos de `reference` con dueño `reference_owner`.
+- **Dependencias:** Locales v2, Regions v1 y Countries v1 presentes con los digests aprobados;
+  249 países, 8159 locales, integridad de Currency sin violaciones.
+- **Snapshot e incorporación:** snapshot PREP v1 del commit `cc73158` con SHA-256/digest
+  aprobados; `diff` real 8550 cambios; `incorporate` real `INCORPORADO snapshot_version=1`
+  (2767 subdivisiones, 5534 nombres, 249 coberturas, 0 recodificaciones). Estado persistido
+  verificado (156 `complete` / 93 `not_applicable`), `artifact` con digest coincidente,
+  48 constraints y 20/20 triggers habilitados. Segunda incorporación `NO-OP` con huellas de
+  las 6 tablas idénticas. Evidencia en `acceptance/subdivisions/gi-dev/evidence/`.
+- **Permisos:** `reference_loader` con `SELECT`/`INSERT` en las 6 tablas de Subdivisions,
+  `UPDATE` solo de columnas permitidas, sin `DELETE`/`TRUNCATE`/`CREATE`; `reference_reader`
+  solo `SELECT` en las 33 tablas/vistas de catálogo y sin escrituras; `PUBLIC`/`anon`/
+  `authenticated` sin privilegios de tabla.
+- **Consultas representativas iniciales:** 10/10 PASS contra la API real sobre `gi-dev`,
+  conectada como `reference_loader` antes de disponer de la credencial de `reference_reader`.
+- **Cierre con `reference_reader`:** previa verificación de ausencia de conexiones activas y de
+  consumidores conocidos, con autorización humana se configuró una contraseña única y robusta
+  en `gi-dev` (guardada fuera del repositorio en `~/.gi/gi-dev/reference-reader.json`, ACL del
+  usuario; sin secreto en evidencia). No cambiaron atributos/permisos ni otros roles.
+  - API real conectada como `reference_reader`: **10/10 PASS** y `POST /v1/subdivisions` 405.
+  - Intentos directos de `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE`, `UPDATE` de snapshot y
+    `DELETE` de cobertura: **6/6 rechazados** con SQLSTATE `42501`; huellas de las 6 tablas
+    idénticas antes/después.
+  - Evidencia en `acceptance/subdivisions/gi-dev/evidence/` (`10`–`14`); detalle en
+    `acceptance/subdivisions/gi-dev/README.md`.
+- **Pendiente de integración:** revisar e integrar la rama de evidencias
+  `feature/refe-11-gi-dev-evidence` en `develop`; no se tocó `0007`, otros entornos ni roles.
+
 ## Decisiones y arquitectura registradas
 
 - Modelo: `subdivision_snapshot`, `subdivision`, `subdivision_locale`, `subdivision_alias`,
@@ -190,7 +225,9 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
   Supabase remoto.
 - **CI Linux:** el repositorio no tiene workflow CI definido; no se agregaron Windows/macOS.
   La verificación fue local con Docker en Windows (venv auxiliar del worktree).
-- **Supabase remoto / producción / privacidad / facturación:** no tocados.
+- **Producción / privacidad / facturación:** no tocados. **Supabase `gi-dev`:** la
+  incorporación real de Subdivisions y la verificación de `reference_reader` están documentadas
+  en la sección «Cierre en Supabase gi-dev»; no se tocaron otros proyectos ni entornos.
 - **`acceptance/cross-module/evidence/`:** conserva la línea base histórica de 006; la
   corrida actualizada de 6 catálogos/head 0006 está registrada en este status y en
   `acceptance/subdivisions/`.
@@ -204,7 +241,8 @@ No quedan hallazgos bloqueantes ni pendientes de revisión independiente del alc
 
 ## Siguiente paso
 
-El PR #21 de la spec 009 fue mergeado en `develop` (`ebdfd19`) y la etapa PREP produjo el
-snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya incorporación real quedó verificada en
-REFE-11 (ver sección anterior). Queda la revisión humana del PR #23 de REFE-11; no se hizo
-release, tag, merge del PR a `develop` ni importación a Supabase remoto.
+El PR #21 de la spec 009 y el PR #23 de REFE-11 fueron mergeados en `develop` (`ebdfd19` y
+`9f0ddf8`), y la etapa PREP produjo el snapshot mundial v1 (PR #11 de PREP, `cc73158`), cuya
+incorporación se verificó en local y en Supabase `gi-dev` (sección Cierre en Supabase gi-dev).
+Queda revisar e integrar la rama de evidencias `feature/refe-11-gi-dev-evidence`; no se hizo
+release, tag ni importación a producción u otro entorno remoto.

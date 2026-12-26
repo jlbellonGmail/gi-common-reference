@@ -1,0 +1,143 @@
+{
+  "captured_at_utc": "2026-12-26T04:12:32.290525+00:00",
+  "project": {
+    "name": "gi-dev",
+    "ref": "gletzbwuvmwjkmoufmyj",
+    "host": "aws-0-sa-east-1.pooler.supabase.com",
+    "port": 5432,
+    "database": "postgres",
+    "username_connection_scheme": "<rol>.gletzbwuvmwjkmoufmyj",
+    "postgres_version": "PostgreSQL 17.12",
+    "tls": "verify-full",
+    "ca_sha256_fingerprint": "80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA"
+  },
+  "read_only_capture_role": "postgres",
+  "migration": {
+    "command_sequence": [
+      "python -m alembic current -> 0005",
+      "python -m alembic upgrade 0006 -> exit 0",
+      "python -m alembic current -> 0006"
+    ],
+    "executed_at_utc_from_session": "2026-12-26T00:00:51Z",
+    "client_role": "postgres",
+    "effective_role": "reference_owner",
+    "role_env": "REFERENCE_MIGRATION_ROLE=reference_owner",
+    "current_version": "0006",
+    "alembic_current_now": {
+      "exit": 0,
+      "output": "0006",
+      "evidence": "evidence/15-alembic-current.txt"
+    },
+    "all_reference_relations_owner": [
+      85,
+      "reference_owner"
+    ],
+    "all_reference_routines_owner": [
+      40,
+      "reference_owner"
+    ],
+    "non_owner_relations": [],
+    "non_owner_routines": []
+  },
+  "cli_operations": {
+    "diff": {
+      "executed_at_utc_from_session": "2026-12-26T00:01:38Z",
+      "executable": "python -m gi_common_reference.subdivisions.interfaces.cli diff <snapshot>",
+      "database_role": "reference_loader",
+      "input_evidence": "evidence/01-diff.txt",
+      "exit_code": 0,
+      "result_summary": "DIFF snapshot_version=1: 8550 cambio(s); 2767 subdivisiones + 5534 nombres + 249 coberturas",
+      "output_file_sha256": "sha256:761e58adb8c623f2e1271aabc16e5aa82d589cca4423e32578c5d404b983c91b"
+    },
+    "incorporate": {
+      "executed_at_utc_from_db": "2026-12-26T00:02:06.680459+00:00",
+      "executable": "python -m gi_common_reference.subdivisions.interfaces.cli incorporate <snapshot>",
+      "database_role": "reference_loader",
+      "input_evidence": "evidence/02-incorporate.txt",
+      "exit_code": 0,
+      "result_summary": "INCORPORADO snapshot_version=1 (2767 nuevas, 0 actualizaciones, 0 recodificaciones, 249 coberturas)"
+    },
+    "noop": {
+      "database_role": "reference_loader",
+      "input_evidence": "evidence/04-noop.txt",
+      "exit_code": 0,
+      "result_summary": "NO-OP snapshot_version=1 ya incorporado"
+    }
+  },
+  "dependencies": {
+    "locales": {
+      "snapshot_version": 2,
+      "content_digests": [
+        "sha256:39fe0b00249a94214a95a182e9c4df24583f267a562b8676b00f9f189a94e3f7"
+      ],
+      "locale_count": 8159
+    },
+    "regions": {
+      "snapshot_version": 1,
+      "content_digests": [
+        "sha256:752b8bb7c7ebb80b788ba2fb1ff888ec482a5411fef732f26a3c7b1d600c8a4a"
+      ]
+    },
+    "countries": {
+      "snapshot_version": 1,
+      "content_digests": [
+        "sha256:552e04c2ddf27196beb7df6c05c520ec38d8071c6eb5f72b6c1d45cc2dba3401"
+      ],
+      "country_count": 249
+    }
+  },
+  "snapshot_source": {
+    "prep_commit": "cc731586c74add7f74746126b1def9c3fb22dc6d",
+    "path": "catalogs/subdivisions/subdivision-snapshot.v1.json",
+    "file_sha256": "sha256:904ee3e365128238f12269d7bb607198d14a75aab28096e342a8d16ca46985ec",
+    "declared_content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    "computed_content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    "snapshot_version": 1,
+    "country_snapshot_version": 1,
+    "selection_profile_version": 1,
+    "counts": {
+      "subdivisions": 2767,
+      "names": 5534,
+      "coverage": 249
+    }
+  },
+  "subdivision_snapshot_row": {
+    "snapshot_version": 1,
+    "content_digest": "sha256:c0d42fa6058630d8474527bc2bbdb29f3986a93f0c384c19a20194996ff74386",
+    "locale_snapshot_version": 2,
+    "country_snapshot_version": 1,
+    "selection_profile_version": 1
+  },
+  "loader_and_reader_roles_labeled": {
+    "reference_loader": {
+      "rolname": "reference_loader",
+      "rolsuper": false,
+      "rolinherit": true,
+      "rolcreaterole": false,
+      "rolcreatedb": false,
+      "rolcanlogin": true,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "rolconnlimit": -1
+    },
+    "reference_reader": {
+      "rolname": "reference_reader",
+      "rolsuper": false,
+      "rolinherit": true,
+      "rolcreaterole": false,
+      "rolcreatedb": false,
+      "rolcanlogin": true,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "rolconnlimit": -1
+    }
+  },
+  "loader_checks_labeled": {
+    "schema_usage": true,
+    "schema_create": false,
+    "table_delete": false,
+    "table_truncate": false,
+    "snapshot_update": false,
+    "coverage_delete": false
+  }
+}

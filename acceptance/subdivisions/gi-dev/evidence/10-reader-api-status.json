@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETED",
+  "initial_status": "BLOCKED_BY_MISSING_CREDENTIAL",
+  "initial_block": "No habia credencial local de reference_reader; se solicito autorizacion y configuracion de contrasena.",
+  "resolution": "Con autorizacion del usuario se genero y guardo una contrasena unica fuera del repositorio y se configuro reference_reader en gi-dev; sin cambios de atributos, permisos ni otros roles.",
+  "password_changed": true,
+  "password_storage": "~/.gi/gi-dev/reference-reader.json (fuera del repositorio; ACL solo de la cuenta local)",
+  "api_verified_with": "reference_reader",
+  "api_queries": {
+    "total": 10,
+    "passed": 10,
+    "all_pass": true
+  },
+  "write_denied_sqlstate": "42501",
+  "tables_unchanged": true,
+  "secret_in_evidence": false,
+  "verified_at_utc": "2026-12-26T04:12:31.848891+00:00",
+  "reader_api_capture_utc": "2026-12-26T04:12:31.848891+00:00",
+  "rotation_credential_mtime_utc": "2026-12-26T02:13:17.083112+00:00"
+}

@@ -1,0 +1,1 @@
+INCORPORADO snapshot_version=1 (locale_snapshot_version=2; country_snapshot_version=1; 2767 subdivisiones nuevas, 0 actualizaciones, 0 recodificaciones, 249 coberturas)

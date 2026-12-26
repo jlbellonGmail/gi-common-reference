@@ -1,0 +1,3 @@
+$ python -m alembic current
+exit=0
+0006
