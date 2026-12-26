@@ -14,6 +14,7 @@ import sys
 import zoneinfo
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
+from importlib import resources
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -214,3 +215,15 @@ def test_tzdb_version_is_null_without_system_data_nor_package(
 ) -> None:
     monkeypatch.setitem(sys.modules, "tzdata", None)  # el import falla
     assert ZoneInfoRuntime().tzdb_version(ZONES) is None
+
+
+def test_the_pinned_tzdata_package_keeps_cuba_on_daylight_time_after_november_2026() -> None:
+    """tzdata 2026f (paquete 2026.6): Cuba no atrasa el reloj el 2026-11-01 y sigue en -04.
+
+    Lee los datos del paquete, no los del sistema: en Linux `zoneinfo` preferiría los del sistema.
+    """
+    data = resources.files("tzdata.zoneinfo.America").joinpath("Havana")
+    with data.open("rb") as stream:
+        havana = ZoneInfo.from_file(stream, key="America/Havana")
+
+    assert datetime(2026, 11, 15, 12, tzinfo=havana).utcoffset() == timedelta(hours=-4)

@@ -486,6 +486,22 @@ REFERENCE_DATABASE_URL=postgresql://reference_loader:...@host/base \
   python -m gi_common_reference.timezones.interfaces.cli diff ruta/al/time-zones.json
 ```
 
+**Qué edición usa el motor.** `zoneinfo` lee primero los datos del sistema (`TZPATH`) y solo si no
+están usa el paquete `tzdata` (mínimo 2026.6 = IANA 2026f). Desplegar con
+`pip install -c constraints.txt ...`. Actualizar el paquete **no alcanza** en un sistema que trae su
+propia base. En cada despliegue, comprobar `data.runtime.tzdb_version` en `/v1/time-zones/version`.
+Si es anterior a 2026f, o es `null` (sin edición declarada o fuentes mezcladas), comprobar además con
+el mismo intérprete y entorno del servicio:
+
+```text
+python -c "from datetime import datetime as d; from zoneinfo import ZoneInfo as Z; print(d(2026,11,15,12,tzinfo=Z('America/Havana')).utcoffset())"
+```
+
+Debe imprimir `-1 day, 20:00:00` (UTC-4). Si imprime `-1 day, 19:00:00`, actualizar la base del
+sistema o arrancar el servicio con `PYTHONTZPATH` vacío para que use el paquete, y reiniciar el
+proceso. PostgreSQL usa su propia base o la del sistema según cómo se compiló (`AT TIME ZONE`): se
+comprueba aparte.
+
 Códigos: `0` incorporado/no-op/diff; `1` snapshot inválido o rechazado (violaciones `RF-n`); `2`
 error operativo. La versión del catálogo (`snapshot_version`) es distinta de `tzdb_version` y de la
 versión tzdb del runtime; `/v1/time-zones/version` informa `runtime.compatible` y
